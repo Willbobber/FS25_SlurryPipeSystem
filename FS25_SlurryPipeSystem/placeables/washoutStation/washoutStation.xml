@@ -70,7 +70,7 @@
             <handle node="dirtyWaterHandle" cleanRotation="0 0 0" dirtyRotation="0 -90 0"/>
         </washoutStation>
         <sprayerPipeCouplings>
-            <sprayerPipeCoupling id="1" mountNodeName="SPS_liquidPipeCoupler01" flowDirection="BOTH" maxPipeLength="7.5"/>
+            <sprayerPipeCoupling id="1" mountNodeName="SPS_sprayerPipeCoupler01" flowDirection="BOTH" maxPipeLength="7.5"/>
         </sprayerPipeCouplings>
     </sprayerPipeSystem>
 
@@ -92,10 +92,10 @@
 		<i3dMapping id="tipOcclusionUpdateAreaEnd01" node="0>3|0|0"/>
 		<i3dMapping id="station" node="0>4"/>
 		<i3dMapping id="storage" node="0>4|0"/>
-		<i3dMapping id="SPS_liquidPipeCoupler01" node="0>5"/>
-		<i3dMapping id="SPS_liquidPipeCoupler01Arcs" node="0>5|0"/>
-		<i3dMapping id="SPS_liquidPipeCoupler01Arc01" node="0>5|0|0"/>
-		<i3dMapping id="SPS_liquidPipeCoupler01Arc02" node="0>5|0|1"/>
+		<i3dMapping id="SPS_sprayerPipeCoupler01" node="0>5"/>
+		<i3dMapping id="SPS_sprayerPipeCoupler01Arcs" node="0>5|0"/>
+		<i3dMapping id="SPS_sprayerPipeCoupler01Arc01" node="0>5|0|0"/>
+		<i3dMapping id="SPS_sprayerPipeCoupler01Arc02" node="0>5|0|1"/>
 		<i3dMapping id="inNode" node="0>5|1"/>
 		<i3dMapping id="outNode" node="0>5|2"/>
 		<i3dMapping id="concreteSlab" node="0>6"/>

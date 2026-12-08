@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<!-- FS25_SlurryPipeSystem - default tanker gravity-flow sound (SPSFillSound). -->
+<!-- Plays while slurry leaves a tanker through a pipe / coupler WITHOUT its pump: gravity unloading, a leak with the -->
+<!-- valve open, stored pressure easing off after the pump stops. While the pump runs, the tanker's own discharge -->
+<!-- (pump) sound plays instead. -->
+<!-- A tanker can override it in its SPS config: <slurryPipeSystem><sounds><gravityFlow .../></sounds></slurryPipeSystem> -->
+<sounds>
+    <!-- liquid pouring out of a pipe (base game: rice field pump outlet), pitched down for slurry -->
+    <gravityFlow file="$data/sounds/placeables/generators/riceFieldPumpWater.ogg" innerRadius="2" outerRadius="30" fadeIn="0.3" fadeOut="0.6">
+        <volume indoor="0.35" outdoor="0.9"/>
+        <pitch indoor="0.8" outdoor="0.8"/>
+        <lowpassGain indoor="0.5" outdoor="1.0"/>
+    </gravityFlow>
+</sounds>

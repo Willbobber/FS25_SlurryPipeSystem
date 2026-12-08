@@ -70,6 +70,7 @@
 		<text name="warning_slurryEngineOff" 			text="Nejprve nastartujte motor"/>
 		<text name="warning_spsConnectHydraulics"		text="Nejprve připojte hydraulické hadice" />
 		<text name="warning_spsSetToPressure"			text="Nejprve nastavte čerpadlo na Výtlak (Tlak)" />
+		<text name="warning_spsSetToVacuum"			text="Nejprve nastavte čerpadlo na Sání (Podtlak)" />
 		<text name="warning_spsSlurryNeedsMix"   		text="Kejda se usadila — doporučuje se promíchání" />
 		
         <!-- PTO Slurry Pump vehicle -->
@@ -143,6 +144,14 @@
 		<text name="input_SPS_TOGGLE_PUMP_SPRAYER"		text="Spustit průtok | Zastavit průtok" />
 		<text name="input_SPS_TOGGLE_DIRECTION_SPRAYER"	text="Plnit | Vyprazdňovat" />
 		<text name="input_SPS_SELECT_TANK"				text="Další nádrž" />
+		<text name="input_SPS_REMOVE_EMPTY"				text="Odstranit prázdnou nádobu" />
+		<text name="input_SPS_FILL_TARGET"	text="Naplnit do: pevná množství" />
+		<text name="input_SPS_FILL_TARGET_TYPE"	text="Naplnit do: zadat množství" />
+		<text name="action_spsFillTarget"	text="Naplnit do: %s" />
+		<text name="action_spsFillTargetType"	text="Zadat množství" />
+		<text name="sps_fillTargetFull"	text="Plná" />
+		<text name="sps_fillTargetAsk"	text="Naplnit do kolika litrů? (nádrž má %d l - prázdné = plná)" />
+		<text name="sps_fillTargetAlready"	text="Tato hladina je již dosažena (%d l v nádrži)" />
 		<text name="action_sprayerCoverClosed"			text="Kryt: ZAVŘENÝ" />
 		<text name="action_sprayerCoverOpen"			text="Kryt: OTEVŘENÝ" />
 		<text name="action_sprayerFlowOff"				text="Průtok: ZASTAVEN" />
@@ -210,6 +219,8 @@
 		<!-- IBCs -->
 		<text name="sps_settingsIbcPersist" 			text="Ponechat IBC kontejner i po vyprázdnění"/>
 		<text name="sps_settingsIbcPersistTooltip" 		text="Ano: Prázdné IBC kontejnery zůstanou na mapě (můžete je vrátit do obchodu nebo znovu naplnit). Ne: Po vyprázdnění zmizí (výchozí)."/>
+		<text name="sps_settingsTubPersist" 			text="Ruční kanystry zůstávají prázdné"/>
+		<text name="sps_settingsTubPersistTooltip" 		text="Ano: vyprázdněné ruční kanystry a barely (chemie, nafta, DEF) zůstávají na mapě; odstraníte je, když u nich stojíte. Ne: po vyprázdnění zmizí (výchozí)."/>
 		<text name="sps_settingsPhysicalPipes" 			text="Fyzické hadice"/>
 		<text name="sps_settingsPhysicalPipesTooltip" 	text="Ne: původní systém - pokládání a připojování hadic u spojek, řetězů, postřikovačů a vedení vody/mléka; kupované hadice jsou v obchodě skryté. Ano: jen fyzické hadice - hadice koupíte v obchodě a nosíte je v rukou; všechny původní volby hadic jsou vypnuté. Oba systémy nikdy neběží současně."/>
 		<text name="sps_settingsChemMixing"			text="Míchání chemie (postřikovače)"/>
@@ -364,6 +375,41 @@
 		<text name="action_spsFittingValveClose"		text="Zavřít ventil" />
 		<text name="warning_spsFittingValveClosed"		text="Nejprve otevřete ventily na obou přípojkách" />
 		<text name="warning_spsCloseValveFirst"		text="Před odpojením trubky zavřete ventil" />
+		<!-- [SPS 1.0.2.1] dosing bowser (SPSM_Dosing) -->
+		<text name="sps_doseIbcLine"	text="IBC %d: %s, %d l, ventil %s" />
+		<text name="sps_doseValveOpen"	text="otevřen" />
+		<text name="sps_doseValveClosed"	text="zavřen" />
+		<text name="sps_doseEmpty"	text="prázdný" />
+		<text name="sps_doseFittingIbc"	text="IBC %d" />
+		<text name="sps_doseFittingWater"	text="Přívod vody" />
+		<text name="sps_doseFittingOut"	text="Do postřikovače" />
+		<text name="warning_spsDoseOneChemical"	text="Jiná chemikálie: nejprve zavřete druhý ventil IBC" />
+		<text name="warning_spsDoseNoWater"	text="V nádrži není voda k míchání" />
+		<text name="warning_spsDoseWaterInOnly"	text="Tento přívod přijímá pouze vodu" />
+		<text name="warning_spsDoseDoorClosed"	text="Nejprve otevřete zadní dveře" />
+		<text name="action_spsDoseSource"	text="Zdroj: %s" />
+		<text name="sps_doseSrcWater"	text="Voda" />
+		<text name="sps_doseSrcIbc"	text="IBC %d: %s" />
+		<text name="sps_doseSrcAuto"	text="Automatická směs: %s + voda" />
+		<text name="sps_doseSrcAutoNone"	text="Automatická směs (žádný IBC není připojen)" />
+		<text name="sps_doseNotConnected"	text="nepřipojen" />
+		<text name="warning_spsDoseIbcValve"	text="Nejprve otevřete ventil IBC" />
+		<text name="warning_spsDoseIbcMissing"	text="Vybraný IBC není připojen nebo je prázdný" />
+		<text name="action_spsRemoveEmpty"	text="Odstranit prázdný %s" />
+		<text name="action_spsFillTub"	text="Naplnit %s z %s" />
+		<text name="action_spsSiloFillStart"	text="Naplnit %s (%s)" />
+		<text name="action_spsSiloFillStop"	text="Zastavit plnění %s" />
+		<text name="sps_siloFillIbcFull"	text="IBC je plný" />
+		<text name="sps_siloFillSiloEmpty"	text="Nádrž sila je prázdná" />
+		<text name="sps_siloFillWrongProduct"	text="IBC nemůže obsahovat tento produkt" />
+		<text name="sps_siloFillNoAccess"	text="K tomuto silu nemáte přístup" />
+		<text name="sps_siloFillBuyStation"	text="IBC nelze plnit z nákupní stanice" />
+		<text name="warning_spsSiloValveClosed"	text="Nejprve otevřete ventil na sile" />
+		<text name="sps_tubFillSourceEmpty"	text="%s je prázdný" />
+		<text name="sps_tubFillTubFull"	text="%s je plný" />
+		<text name="sps_tubFillWrongProduct"	text="%s nemůže obsahovat %s" />
+		<text name="sps_removeEmptyTitle"	text="Odstranit prázdnou nádobu" />
+		<text name="sps_removeEmptyAsk"	text="Trvale odstranit tento prázdný %s? Peníze se nevracejí." />
 		<text name="sps_laneTransfer"					text="Z cisterny do cisterny" />
 		<text name="sps_laneBowserToTanker"				text="Z cisternového vozu do cisterny" />
 		<text name="sps_laneTankerToBowser"				text="Z cisterny do cisternového vozu" />

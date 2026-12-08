@@ -1047,26 +1047,11 @@ function SlurryPipeSystemOverride.showInfo(self, superFunc, box)
     end
 
     -- Label parity with the spreader HUD: a rate-model tanker reads "HVP" / "Pump";
-    -- a pressure-model tanker switches label to match its current state — "Vacuum"
-    -- while it holds suction (stored pressure negative, fill side) and "Pressure"
-    -- while it holds positive pressure (discharge side). At ~0 bar (nothing built
-    -- yet) the label follows the direction the tank is SET to, so a tank set to
-    -- vacuum still reads "Vacuum" before the gauge moves. Sign/direction convention
-    -- per SlurryPipeManager: + = pressure (discharge), - = vacuum (fill).
+    -- a pressure-model tanker reads "Vacuum" / "Pressure" from its current state
+    -- (SlurryPipeManager:getPressureLabelKey, shared with the spreader HUD).
     local label
     if g_slurryPipeManager.usesPressureModel ~= nil and g_slurryPipeManager:usesPressureModel(self) then
-        local st = g_slurryPipeManager:getVehicleState(self)
-        local p  = (st ~= nil and st.pressure) or 0
-        local isVacuum
-        if p <= -0.05 then
-            isVacuum = true
-        elseif p >= 0.05 then
-            isVacuum = false
-        else
-            -- Neutral: fall back to the set direction (FILL = vacuum, DISCHARGE = pressure).
-            isVacuum = (st == nil) or (st.direction ~= SPS_DIRECTION_DISCHARGE)
-        end
-        label = isVacuum and g_i18n:getText("sps_hudVacuum") or g_i18n:getText("sps_hudPressure")
+        label = g_i18n:getText(g_slurryPipeManager:getPressureLabelKey(self))
     else
         local pumpType = (g_slurryPipeManager.getPumpType ~= nil) and g_slurryPipeManager:getPumpType(self) or nil
         label = (pumpType == "HVP") and g_i18n:getText("sps_hudHVP") or g_i18n:getText("sps_hudPump")

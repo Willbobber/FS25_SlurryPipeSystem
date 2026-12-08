@@ -296,3 +296,96 @@ function SlurryPipeManager:onIbcSpawnedForConnect(vehicles, loadState, args)
     end
     SlurryPipeManager.log("onIbcSpawnedForConnect: spawned + connected IBC %s", tostring(ibc.configFileName))
 end
+
+-- ---------------------------------------------------------------------------
+-- [SPS 1.0.2.1] HAND TUBS (William 2026-12-07): canisters, jerry cans, small barrels of ANY mod, found by what they
+-- are, never by a mod name or a list. Six reference mods, 37 hand-liftable items, one signature: vehicle type "pallet"
+-- (spec_pallet) + <base><supportsPickUp>true (Vehicle.lua:616 -> vehicle.supportsPickUp) + <fillUnits
+-- removeVehicleIfEmpty="true">. The same signature also carries seed and feed bags, so the fill unit must take a
+-- sprayer chemical, DIESEL or DEF. Own setting "tubPersistWhenEmpty" (separate from the IBC one); every tub gets the
+-- "Remove empty <name>" prompt (SPSEmptyContainerActivatable). Deletion-on-empty is server side (FillUnit.lua:1267).
+-- ---------------------------------------------------------------------------
+local function isTubFillType(ft)
+    if ft == nil or ft == FillType.UNKNOWN then return false end
+    if ft == FillType.DIESEL or ft == FillType.DEF or ft == FillType.LIQUIDFERTILIZER or ft == FillType.HERBICIDE then return true end
+    if SPSChemMix ~= nil and (SPSChemMix.isChemBase(ft) or SPSChemMix.isConcentrate(ft)) then return true end
+    local fm = g_fillTypeManager
+    if fm ~= nil and fm.getIsFillTypeInCategory ~= nil then
+        return fm:getIsFillTypeInCategory(ft, "LIQUIDFERTILIZER") == true or fm:getIsFillTypeInCategory(ft, "HERBICIDE") == true
+    end
+    return false
+end
+
+function SlurryPipeManager.isHandTub(vehicle)
+    if vehicle == nil or vehicle.spec_pallet == nil or vehicle.supportsPickUp ~= true or vehicle.spec_fillUnit == nil then return false end
+    if vehicle.propertyState == VehiclePropertyState.MISSION or vehicle.propertyState == VehiclePropertyState.SHOP_CONFIG then return false end
+    for i, _ in ipairs(vehicle:getFillUnits()) do
+        for ft, ok in pairs(vehicle:getFillUnitSupportedFillTypes(i) or {}) do
+            if ok and isTubFillType(ft) then return true end
+        end
+    end
+    return false
+end
+
+function SlurryPipeManager:registerHandTub(vehicle)
+    self.registeredHandTubs = self.registeredHandTubs or {}
+    if self.registeredHandTubs[vehicle] ~= nil then return end
+    local spec = vehicle.spec_fillUnit
+    local tub = { origRemoveIfEmpty = spec.removeVehicleIfEmpty }
+    self.registeredHandTubs[vehicle] = tub
+    if self.tubPersistWhenEmpty == true then spec.removeVehicleIfEmpty = false end
+    if SPSEmptyContainerActivatable ~= nil and g_currentMission ~= nil and g_currentMission.activatableObjectsSystem ~= nil then
+        tub.removeEmptyActivatable = SPSEmptyContainerActivatable.new(vehicle, {})
+        g_currentMission.activatableObjectsSystem:addActivatable(tub.removeEmptyActivatable)
+    end
+    if SPSTubFillActivatable ~= nil and g_currentMission ~= nil and g_currentMission.activatableObjectsSystem ~= nil then
+        tub.fillActivatable = SPSTubFillActivatable.new(vehicle)   -- "Fill <tub> from <IBC>"
+        g_currentMission.activatableObjectsSystem:addActivatable(tub.fillActivatable)
+    end
+    spsInfo(string.format("[SPS TUB] hand tub found: %s (keep when empty: %s)", tostring(vehicle.configFileName), tostring(self.tubPersistWhenEmpty == true)))
+end
+
+function SlurryPipeManager:unregisterHandTub(vehicle)
+    local tub = self.registeredHandTubs ~= nil and self.registeredHandTubs[vehicle] or nil
+    if tub == nil then return end
+    if tub.removeEmptyActivatable ~= nil then tub.removeEmptyActivatable:delete() end
+    if tub.fillActivatable ~= nil then tub.fillActivatable:delete() end
+    self.registeredHandTubs[vehicle] = nil
+end
+
+-- settings callback / savegame load: every tub on the map follows the switch (off = the mod's own value back)
+function SlurryPipeManager:applyTubPersistSetting()
+    local persist = self.tubPersistWhenEmpty == true
+    for vehicle, tub in pairs(self.registeredHandTubs or {}) do
+        local spec = vehicle.spec_fillUnit
+        if spec ~= nil then
+            if persist then spec.removeVehicleIfEmpty = false else spec.removeVehicleIfEmpty = tub.origRemoveIfEmpty end
+        end
+    end
+end
+
+-- ---------------------------------------------------------------------------
+-- [SPS 1.0.2.1] A kept-empty tub could only be dragged, never lifted (William 2026-12-07). Vehicle:updateMass writes a
+-- component's mass to the physics only when it moved more than 0.02 t since the last write (Vehicle.lua:2369), so a
+-- canister emptied in small steps keeps up to 20 kg in the physics while its script mass says 1 kg. The hand's hold
+-- joint is sized from the script mass (springs mass * 60, HandToolHands.lua:645), i.e. up to 20 times too weak.
+-- The game never meets this: its tubs are deleted when empty. Server, at pick-up: write the true mass first.
+-- ---------------------------------------------------------------------------
+if HandToolHands ~= nil and not SlurryPipeManager._tubMassHooked then
+    SlurryPipeManager._tubMassHooked = true
+    HandToolHands.pickUpTarget = Utils.overwrittenFunction(HandToolHands.pickUpTarget, function(hands, superFunc, target, noEventSend)
+        local mgr = g_slurryPipeManager
+        local obj = hands.isServer and target ~= nil and target.node ~= nil and g_currentMission ~= nil and g_currentMission:getNodeObject(target.node) or nil
+        if obj ~= nil and mgr ~= nil and mgr.registeredHandTubs ~= nil and mgr.registeredHandTubs[obj] ~= nil then
+            mgr.registeredHandTubs[obj].heldBy = hands   -- whose hands (SPSTubFillActivatable re-sizes the hold joint for a fill)
+            for _, component in ipairs(obj.components or {}) do
+                if component.isDynamic and component.mass ~= nil and component.lastMass ~= component.mass then
+                    spsInfo(string.format("[SPS TUB] %s: physics mass %.4f t -> %.4f t before the pick-up", tostring(obj.configFileName), getMass(component.node), component.mass))
+                    setMass(component.node, component.mass)
+                    component.lastMass = component.mass
+                end
+            end
+        end
+        return superFunc(hands, target, noEventSend)
+    end)
+end

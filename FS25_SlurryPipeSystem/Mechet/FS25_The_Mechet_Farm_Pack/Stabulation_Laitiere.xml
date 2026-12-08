@@ -878,6 +878,12 @@
 		<pipeCouplings>
             <pipeCoupling id="1" mountNodeName="SPS_pipeCoupler01" flowDirection="BOTH" valveType="NONE" deployable="false" maxPipeLength="4.0" connector="male" headHeightNodeName="headHeight01"/>
         </pipeCouplings>
+        <!-- [SPS 1.0.2.1] milk outlet: SPS_milkPipeCoupler01 was in the nodeTree but had no config, so it never registered -->
+        <milkPipeSystem>
+            <milkPipeCouplings>
+                <milkPipeCoupling id="1" mountNodeName="SPS_milkPipeCoupler01" maxPipeLength="7.5" connectorAnimation="3"/>
+            </milkPipeCouplings>
+        </milkPipeSystem>
     </slurryPipeSystem>
 	
     <i3dMappings>

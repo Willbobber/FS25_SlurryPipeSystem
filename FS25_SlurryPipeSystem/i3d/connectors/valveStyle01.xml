@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<!-- valveStyle01.i3d - GE preview xml for SPS_VehicleAnimPreview (nothing in the mod loads this file).
+     Open valveStyle01.i3d in GIANTS Editor, Scripts > SPS_VehicleAnimPreview: it finds this xml by the
+     <base><filename> and plays every <animation> below on the i3d's nodes.
+     Layout (14:38 export): nested chain rootValveStyle01Bone > valveStem01Bone (short link, pivots on the fixed body
+     pin) > valveStem02Bone (long lever + grip, pivots on the link pin) > valveStem03Bone (stem rod, rest local Y 0.007).
+     The live animation block lives in connectorAnimations_REFERENCE.xml (style valveStyle01.i3d). -->
+<vehicle type="trailer">
+    <base>
+        <filename>valveStyle01.i3d</filename>
+    </base>
+
+    <animations>
+        <!-- valve open: grip lifts, stem top rises 0.190 m STRAIGHT UP (world Y 0.5469 -> 0.7369, x / z fixed).
+             Rest = closed (stem down, lever flat). Link +26.231 about Z on its pin; lever -75.541 relative to the
+             link; stem +49.31 relative to the lever = the counter-rotation that keeps the rod upright (03 inherits
+             01 + 02, so its own rotation cancels them: world tilt stays 0). 03's translation never changes.
+             Keyed every 5 deg of link. -->
+        <animation name="valveStyle01Valve">
+            <part node="valveStem01Bone" startTime="0.0000" endTime="0.0953" startRot="0 0 0"  endRot="0 0 5"/>
+            <part node="valveStem01Bone" startTime="0.0953" endTime="0.1906" startRot="0 0 5"  endRot="0 0 10"/>
+            <part node="valveStem01Bone" startTime="0.1906" endTime="0.2859" startRot="0 0 10" endRot="0 0 15"/>
+            <part node="valveStem01Bone" startTime="0.2859" endTime="0.3812" startRot="0 0 15" endRot="0 0 20"/>
+            <part node="valveStem01Bone" startTime="0.3812" endTime="0.4765" startRot="0 0 20" endRot="0 0 25"/>
+            <part node="valveStem01Bone" startTime="0.4765" endTime="0.5000" startRot="0 0 25" endRot="0 0 26.231"/>
+
+            <part node="valveStem02Bone" startTime="0.0000" endTime="0.0953" startRot="0 0 0"       endRot="0 0 -23.849"/>
+            <part node="valveStem02Bone" startTime="0.0953" endTime="0.1906" startRot="0 0 -23.849" endRot="0 0 -37.98"/>
+            <part node="valveStem02Bone" startTime="0.1906" endTime="0.2859" startRot="0 0 -37.98"  endRot="0 0 -50.374"/>
+            <part node="valveStem02Bone" startTime="0.2859" endTime="0.3812" startRot="0 0 -50.374" endRot="0 0 -61.905"/>
+            <part node="valveStem02Bone" startTime="0.3812" endTime="0.4765" startRot="0 0 -61.905" endRot="0 0 -72.897"/>
+            <part node="valveStem02Bone" startTime="0.4765" endTime="0.5000" startRot="0 0 -72.897" endRot="0 0 -75.541"/>
+
+            <part node="valveStem03Bone" startTime="0.0000" endTime="0.0953" startRot="0 0 0"      endRot="0 0 18.849"/>
+            <part node="valveStem03Bone" startTime="0.0953" endTime="0.1906" startRot="0 0 18.849" endRot="0 0 27.98"/>
+            <part node="valveStem03Bone" startTime="0.1906" endTime="0.2859" startRot="0 0 27.98"  endRot="0 0 35.374"/>
+            <part node="valveStem03Bone" startTime="0.2859" endTime="0.3812" startRot="0 0 35.374" endRot="0 0 41.905"/>
+            <part node="valveStem03Bone" startTime="0.3812" endTime="0.4765" startRot="0 0 41.905" endRot="0 0 47.897"/>
+            <part node="valveStem03Bone" startTime="0.4765" endTime="0.5000" startRot="0 0 47.897" endRot="0 0 49.31"/>
+        </animation>
+    </animations>
+
+    <i3dMappings>
+        <i3dMapping id="valveStyle01" node="0>" />
+        <i3dMapping id="rootValveStyle01Bone" node="0>0" />
+        <i3dMapping id="valveStem01Bone" node="0>0|0" />
+        <i3dMapping id="valveStem02Bone" node="0>0|0|0" />
+        <i3dMapping id="valveStem03Bone" node="0>0|0|0|0" />
+        <i3dMapping id="valveStyle01Shape" node="0>1" />
+        <i3dMapping id="valveStyle01Decal" node="0>1|0" />
+    </i3dMappings>
+</vehicle>

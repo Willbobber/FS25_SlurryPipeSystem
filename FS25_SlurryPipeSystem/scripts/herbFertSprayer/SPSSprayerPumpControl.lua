@@ -247,6 +247,19 @@ function SPSSprayerPumpControl:update(dt)
         end
     end
 
+    -- [SPS 1.0.2.1] "Fill to" amount: only while connected and set to LOAD
+    if self._eventIds.target ~= nil then
+        local st   = connected and g_slurryPipeManager:getSprayerObjectState(self.object) or nil
+        local show = st ~= nil and st.direction == SPS_SPRAYER_DIRECTION_FILL
+        g_inputBinding:setActionEventActive(self._eventIds.target, show)
+        g_inputBinding:setActionEventTextVisibility(self._eventIds.target, show)
+        if show then g_inputBinding:setActionEventText(self._eventIds.target, g_slurryPipeManager:fillTargetText(self.object, 0)) end
+        if self._eventIds.targetType ~= nil then
+            g_inputBinding:setActionEventActive(self._eventIds.targetType, show)
+            g_inputBinding:setActionEventTextVisibility(self._eventIds.targetType, show)
+        end
+    end
+
     -- SPS_TOGGLE_DIRECTION (Y): load/unload — only when connected
     if self._eventIds.dir ~= nil then
         g_inputBinding:setActionEventTextVisibility(self._eventIds.dir, connected)
@@ -333,6 +346,38 @@ function SPSSprayerPumpControl:registerCustomInput(inputContext)
         g_inputBinding:setActionEventTextPriority(dirId, GS_PRIO_VERY_HIGH)
         g_inputBinding:setActionEventTextVisibility(dirId, false)
         self._eventIds.dir = dirId
+    end
+
+    -- [SPS 1.0.2.1] "Fill to" amount (SPSM_FillTarget): one key steps the set amounts, one opens the number box
+    if InputAction.SPS_FILL_TARGET ~= nil and g_slurryPipeManager ~= nil and g_slurryPipeManager.requestFillTarget ~= nil then
+        local _, tgtId = g_inputBinding:registerActionEvent(
+            InputAction.SPS_FILL_TARGET, self,
+            function(target, actionName, inputValue, callbackState, isAnalog)
+                if inputValue > 0 then
+                    local m = g_slurryPipeManager
+                    m:requestFillTarget(target.object, 0, m:fillTargetNextPreset(target.object, 0))
+                end
+            end,
+            false, true, false, true, nil, true, false
+        )
+        if tgtId ~= nil then
+            g_inputBinding:setActionEventTextPriority(tgtId, GS_PRIO_HIGH)
+            g_inputBinding:setActionEventTextVisibility(tgtId, false)
+            self._eventIds.target = tgtId
+        end
+        local _, typeId = g_inputBinding:registerActionEvent(
+            InputAction.SPS_FILL_TARGET_TYPE, self,
+            function(target, actionName, inputValue, callbackState, isAnalog)
+                if inputValue > 0 then g_slurryPipeManager:fillTargetAskAmount(target.object, 0) end
+            end,
+            false, true, false, true, nil, true, false
+        )
+        if typeId ~= nil then
+            g_inputBinding:setActionEventText(typeId, g_i18n:getText("action_spsFillTargetType"))
+            g_inputBinding:setActionEventTextPriority(typeId, GS_PRIO_NORMAL)
+            g_inputBinding:setActionEventTextVisibility(typeId, false)
+            self._eventIds.targetType = typeId
+        end
     end
 
     -- [SPS CHEM 2026-11-07] Wash out on foot (William: a sprayer with no water on board washes out at a washout

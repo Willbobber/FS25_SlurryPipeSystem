@@ -627,7 +627,8 @@
         <i3dMapping id="fillTrigger" node="0>0|2|1" />
         <i3dMapping id="dischargeTrigger" node="0>0|2|2" />
         <i3dMapping id="dischargeNode" node="0>0|2|3" />
-        <i3dMapping id="workAreaStart" node="0>0|4|0" />
+        <i3dMapping id="workArea01" node="0>0|4" />
+		<i3dMapping id="workAreaStart" node="0>0|4|0" />
         <i3dMapping id="workAreaWidth" node="0>0|4|1" />
         <i3dMapping id="workAreaHeight" node="0>0|4|2" />
         <i3dMapping id="aiMarkerLeft" node="0>0|5|0" />

@@ -148,6 +148,16 @@ function SlurryPipeManager:getBlockageEntries(vehicle)
     return entry.blockageEntries or {}
 end
 
+-- [SPS 1.0.2.0] Single owner of "is this outlet in play". An outlet's band is out of play when its
+-- ground reference is lifted by the mode / cover animation (splash plate vs dribble bar). The
+-- ground reference state is computed on the server and streamed to clients (GroundReference.lua),
+-- so this is valid for the HUD on every peer. Used by the blockage roll and the spreader HUD.
+function SlurryPipeManager:isBlockageOutletInPlay(b)
+    if b == nil or b.isMacerator then return false end
+    local grn = b.workArea ~= nil and b.workArea.groundReferenceNode or nil
+    return grn == nil or grn.isActive ~= false
+end
+
 function SlurryPipeManager:isMaceratorBlocked(vehicle)
     for _, b in ipairs(self:getBlockageEntries(vehicle)) do
         if b.isMacerator and b.blocked then return true end
@@ -293,11 +303,8 @@ function SlurryPipeManager:updateBlockages(dt)
                         -- roughly 6 loads in 10 of perfectly clean, freshly mixed slurry.
                         local open = {}
                         for _, b in ipairs(list) do
-                            -- [SPS 1.0.2.0] an outlet whose band is out of play (its ground reference lifted by the mode /
-                            -- cover animation: splash plate vs dribble bar) cannot clog - nothing flows through it.
-                            local grn = b.workArea ~= nil and b.workArea.groundReferenceNode or nil
-                            local inPlay = grn == nil or grn.isActive ~= false
-                            if not b.isMacerator and not b.blocked and inPlay then
+                            -- [SPS 1.0.2.0] an outlet whose band is out of play cannot clog - nothing flows through it.
+                            if not b.isMacerator and not b.blocked and self:isBlockageOutletInPlay(b) then
                                 open[#open + 1] = b
                             end
                         end

@@ -295,6 +295,9 @@
 		<!-- Lizard water trailers (base game; the tank takes MILK BUFFALOMILK WATER LIQUIDFERTILIZER HERBICIDE) -->
 		<vehicle path="data/vehicles/lizard/mks8/mks8.xml"/>
 		<vehicle path="data/vehicles/lizard/mks32/mks32.xml"/>
+		<!-- [SPS 1.0.2.1] Bailey Bowser (RossN Mods): water in the tank, chem IBCs on the front deck -->
+		<vehicle path="FS25_BaileyBowser/bowser.xml"
+			configFolder="mods/FS25_BaileyBowser"/>
 	</liquidVehicleConfigs>
 
 	<liquidPlaceableConfigs>

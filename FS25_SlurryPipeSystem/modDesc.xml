@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<modDesc descVersion="115">
+<modDesc descVersion="117">
 
     <author>Oscar Mods</author>
-    <version>1.0.2.0</version>
+    <version>1.0.2.1</version>
     <title>
         <en>Slurry Pipe System</en>
         <de>Gülle-Rohrsystem</de>
@@ -241,6 +241,8 @@ Funkce:
 		<sourceFile filename="scripts/liquidLanes/SPSLiquidLaneEvents.lua"/>
 		<sourceFile filename="scripts/liquidLanes/SPSLiquidLaneControl.lua"/>
 		<sourceFile filename="scripts/liquidLanes/SPSLaneValveActivatable.lua"/>
+		<sourceFile filename="scripts/liquidLanes/SPSEmptyContainerActivatable.lua"/>   <!-- [SPS 1.0.2.1] "Remove empty IBC" walk-up prompt -->
+		<sourceFile filename="scripts/liquidLanes/SPSTubFillActivatable.lua"/>   <!-- [SPS 1.0.2.1] "Fill <tub> from <IBC>" walk-up prompt -->
 
 		<!-- water -->
 		<sourceFile filename="scripts/water/SPSWaterPlaneManager.lua"/>
@@ -266,6 +268,9 @@ Funkce:
 		<sourceFile filename="scripts/manager/SPSM_FrontMount.lua"/>
 		<sourceFile filename="scripts/manager/SPSM_LiquidLanes.lua"/>
 		<sourceFile filename="scripts/manager/SPSM_PhysPipes.lua"/>
+		<sourceFile filename="scripts/manager/SPSM_Dosing.lua"/>   <!-- [SPS 1.0.2.1] dosing bowser: IBC lines + water in + sprayer out -->
+		<sourceFile filename="scripts/manager/SPSM_SiloFill.lua"/>   <!-- [SPS 1.0.2.1] fill an IBC from a silo: button at the silo coupler -->
+		<sourceFile filename="scripts/manager/SPSM_FillTarget.lua"/>   <!-- [SPS 1.0.2.1] "Fill to" amount: sprayer loading + silo Fill IBC -->
 		<sourceFile filename="scripts/manager/SPSM_Leaks.lua"/>   <!-- [SPS 1.0.2.0] store / 80 mm fitting leaks + leak streams -->
 		<sourceFile filename="scripts/manager/SPSM_Drawbar.lua"/>   <!-- [SPS 1.0.2.0] drawbar suspension (Supercis 800 SPS) -->
 		<sourceFile filename="scripts/manager/SPSM_Gauges.lua"/>   <!-- [SPS 1.0.2.0] pressure gauges (display, Phase A) -->
@@ -286,6 +291,7 @@ Funkce:
 		<sourceFile filename="scripts/overrides/ManureBarrelOverride.lua"/>
 		<sourceFile filename="scripts/overrides/PlaceableOverride.lua"/>
 
+		<sourceFile filename="scripts/util/SPSInteractiveControl.lua"/>
 		<sourceFile filename="scripts/init.lua"/>
 	</extraSourceFiles>
 	
@@ -309,6 +315,9 @@ Funkce:
 		<action name="SPS_BOWSER_HOSE"				axisType="HALF"/>   <!-- [2026-11-10] H: take / put back the 550 bowser's wash hose (original mode); its own key - X is the hands' secondary action too -->
 		<action name="SPS_CHEM_WASHOUT"				axisType="HALF"/>
 		<action name="SPS_SELECT_TANK"				axisType="HALF"/>   <!-- [2026-11-11] Shift+Y: next tank of a multi-tank fitting (MKS 8 Dual Tank) -->
+		<action name="SPS_REMOVE_EMPTY"			axisType="HALF"/>   <!-- [2026-12-07] Ctrl+R (was Shift+R, key conflict): remove an empty IBC / hand tub (R alone fills a held tub) -->
+		<action name="SPS_FILL_TARGET"			axisType="HALF"/>   <!-- [2026-12-07] Ctrl+B: "Fill to" set amounts (sprayer loading / silo Fill IBC) -->
+		<action name="SPS_FILL_TARGET_TYPE"		axisType="HALF"/>   <!-- [2026-12-07] Ctrl+T: type the "Fill to" amount -->
 	</actions>
 	
 	<inputBinding>
@@ -335,6 +344,15 @@ Funkce:
 		</actionBinding>
 		<actionBinding action="SPS_BOWSER_HOSE">
 			<binding device="KB_MOUSE_DEFAULT" input="KEY_h" axisComponent="+" index="1" />
+		</actionBinding>
+		<actionBinding action="SPS_FILL_TARGET">
+			<binding device="KB_MOUSE_DEFAULT" input="KEY_lctrl KEY_b" axisComponent="+" index="1" />
+		</actionBinding>
+		<actionBinding action="SPS_FILL_TARGET_TYPE">
+			<binding device="KB_MOUSE_DEFAULT" input="KEY_lctrl KEY_t" axisComponent="+" index="1" />
+		</actionBinding>
+		<actionBinding action="SPS_REMOVE_EMPTY">
+			<binding device="KB_MOUSE_DEFAULT" input="KEY_lctrl KEY_r" axisComponent="+" index="1" />
 		</actionBinding>
 		<actionBinding action="SPS_SELECT_TANK">
 			<binding device="KB_MOUSE_DEFAULT" input="KEY_lshift KEY_y" axisComponent="+" index="1" />

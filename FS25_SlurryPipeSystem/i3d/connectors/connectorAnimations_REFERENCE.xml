@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<!--
+    SPS connector animations - REFERENCE ONLY.
+    Nothing loads this file. The live library is configs/couplerAnimations.xml (SPSCouplerAnimator), which
+    is left unchanged. Copy a block from here into that file, or into a config's own <couplerAnimations>
+    block, when a style goes live.
+
+    Format = the couplerAnimations format: one <part> per node, startTime/endTime in seconds,
+    startRot/endRot in degrees (X Y Z, the node's local axes in GIANTS Editor), optional startTrans/endTrans.
+    SPSCouplerAnimator plays ONE straight segment per node (start -> end). It does not chain several parts
+    on the same node, so a part that has to follow a curve only hits its exact pose at the start and the end.
+-->
+<connectorAnimationsReference>
+
+    <!-- ===================================================================================================
+         connections.i3d (existing styles). Originals copied from configs/couplerAnimations.xml.
+         =================================================================================================== -->
+    <style i3d="connections.i3d">
+
+        <!-- slurryPipeConnectors04Coupler: clampHandle > clampHandle01 > clampHandle02 > clampHandle03.
+             clampHandle03 has no part (rides on clampHandle02). Used as connectorAnimation="1" (27 configs). -->
+        <couplerAnimation id="1" name="clampHandle" shapes="slurryPipeConnectors04Coupler">
+            <part node="clampHandle01" startTime="0" endTime="0.5" startRot="125 0 0" endRot="0 0 0"/>
+            <part node="clampHandle02" startTime="0" endTime="0.5" startRot="-105 0 0" endRot="0 0 0"/>
+        </couplerAnimation>
+
+        <!-- slurryPipeConnectors04Coupler: valveHandle > valveHandle01 > valveHandle02.
+             Used as valveAnimation="2" (27 configs). -->
+        <couplerAnimation id="2" name="valveHandle" shapes="slurryPipeConnectors04Coupler">
+            <part node="valveHandle01" startTime="0" endTime="0.5" startRot="0 0 0" endRot="20 0 0"/>
+            <part node="valveHandle02" startTime="0" endTime="0.5" startRot="0 0 0" endRot="-20 0 0"/>
+        </couplerAnimation>
+
+        <!-- sprayerConnector > sprayerConnectorHandle (also inside SPS_liquidPipeCoupler01).
+             Used as connectorAnimation="3" (45 configs). -->
+        <couplerAnimation id="3" name="sprayerConnectorHandle" shapes="sprayerConnector">
+            <part node="sprayerConnectorHandle" startTime="0" endTime="0.5" startRot="0 0 0" endRot="0 -90 0"/>
+        </couplerAnimation>
+
+        <!-- waterHoseConnector01..03 > ballValve > handle. Quarter turn about the stem (+Z of ballValve).
+             Used as connectorAnimation="4" (5 configs) and valveAnimation="4" (6 configs). -->
+        <couplerAnimation id="4" name="ballValveHandle" shapes="waterHoseConnector01 waterHoseConnector02 waterHoseConnector03">
+            <part node="handle" startTime="0" endTime="0.5" startRot="0 0 0" endRot="0 0 -90"/>
+        </couplerAnimation>
+
+        <!-- No animation: slurryFemaleConnector01..03, slurryMaleConnector01..03, slurryHoseConnetorMale01,
+             tankerConnectionPipes (coupler + fill pipes). -->
+    </style>
+
+
+    <!-- ===================================================================================================
+         couplerStyle01.i3d (asset pack start). Skinned shape couplerStyle01, bones under root:
+           valve01Bone > valve02Bone > valve03Bone      (handle > link > stem)
+           clamp01Bone > clamp02Bone > clamp03Bone > clamp03BoneRef   (lever > link > hook > hook end)
+           clamp03BoneTargetRef (fixed, under root - where the hook end must stay)
+         All bones are unrotated at rest; every movement is about X (axis 1).
+
+         VALVE - solved from the bone positions:
+           crank (valve01 -> valve02) 0.178917 m, link (valve02 -> valve03) 0.138203 m,
+           stem line Z = -0.107549 (in root space). valve03 world movement = Y ONLY.
+           valve03 stays a child of valve02: its translation never changes (0 0.11052 -0.0829788); its
+           rotation just keeps the stem upright (= -(valve01 + valve02)).
+           Turn the handle NEGATIVE: +90 drives the link nearly flat (almost locks).
+         The id numbers below are placeholders; give them free ids when copied into the live file.
+         =================================================================================================== -->
+    <style i3d="couplerStyle01.i3d">
+
+        <!-- SPS nodes in couplerStyle01.i3d (coupling point = 0 0 -0.328426, pipe leaves along -Z):
+               SPS_pipeCoupler01                  mount node (mountNodeName)
+                 SPS_pipeCoupler01Arcs            apex at the coupling point, turned to face out (180 0 180)
+                   SPS_pipeCoupler01Arc01/02      connect triangle corners (-1.5 0 2.5 / 1.5 0 2.5)
+                 couplerStyle01                   skinned coupler + bones (animations find them by name)
+                 inNode                           +Z into the coupler - the pipe end lands here
+                 outNode                          +Z out along the pipe
+                 headHeight                       optional gravity-head node (headHeightNodeName)
+             Example coupling (male pipe end plugs in, own valve):
+             <pipeCoupling id="1" mountNodeName="SPS_pipeCoupler01" valveType="MANUAL" connector="male"
+                           connectorAnimation="102" valveAnimation="101"/>
+             or with the keyframed vehicle animations:
+                           connectorAnimationName="couplerStyle01Clamp" valveAnimationName="couplerStyle01Valve" -->
+
+        <!-- Handle -60: stem lifts 0.1955 m. A single straight segment ends exact; mid-way the link end
+             drifts up to 22 mm off the stem line (use the keyframed version below for an exact path). -->
+        <couplerAnimation id="101" name="couplerStyle01Valve60" shapes="couplerStyle01">
+            <part node="valve01Bone" startTime="0" endTime="0.5" startRot="0 0 0" endRot="-60 0 0"/>
+            <part node="valve02Bone" startTime="0" endTime="0.5" startRot="0 0 0" endRot="80.957 0 0"/>
+            <part node="valve03Bone" startTime="0" endTime="0.5" startRot="0 0 0" endRot="-20.957 0 0"/>
+        </couplerAnimation>
+
+        <!-- Handle -60, KEYFRAMED every 10 deg (stem stays within 0.7 mm of its line).
+             Vehicle <animations> format (AnimatedVehicle chains several parts on one node); node = the
+             vehicle's i3dMapping id. Use it through the coupling's valveAnimationName="couplerStyle01Valve". -->
+        <vehicleAnimation name="couplerStyle01Valve">
+            <part node="valve01Bone" startTime="0.0000" endTime="0.0833" startRot="0 0 0"   endRot="-10 0 0"/>
+            <part node="valve01Bone" startTime="0.0833" endTime="0.1667" startRot="-10 0 0" endRot="-20 0 0"/>
+            <part node="valve01Bone" startTime="0.1667" endTime="0.2500" startRot="-20 0 0" endRot="-30 0 0"/>
+            <part node="valve01Bone" startTime="0.2500" endTime="0.3333" startRot="-30 0 0" endRot="-40 0 0"/>
+            <part node="valve01Bone" startTime="0.3333" endTime="0.4167" startRot="-40 0 0" endRot="-50 0 0"/>
+            <part node="valve01Bone" startTime="0.4167" endTime="0.5000" startRot="-50 0 0" endRot="-60 0 0"/>
+
+            <part node="valve02Bone" startTime="0.0000" endTime="0.0833" startRot="0 0 0"      endRot="7.014 0 0"/>
+            <part node="valve02Bone" startTime="0.0833" endTime="0.1667" startRot="7.014 0 0"  endRot="16.889 0 0"/>
+            <part node="valve02Bone" startTime="0.1667" endTime="0.2500" startRot="16.889 0 0" endRot="29.642 0 0"/>
+            <part node="valve02Bone" startTime="0.2500" endTime="0.3333" startRot="29.642 0 0" endRot="44.907 0 0"/>
+            <part node="valve02Bone" startTime="0.3333" endTime="0.4167" startRot="44.907 0 0" endRot="62.164 0 0"/>
+            <part node="valve02Bone" startTime="0.4167" endTime="0.5000" startRot="62.164 0 0" endRot="80.957 0 0"/>
+
+            <part node="valve03Bone" startTime="0.0000" endTime="0.0833" startRot="0 0 0"       endRot="2.986 0 0"/>
+            <part node="valve03Bone" startTime="0.0833" endTime="0.1667" startRot="2.986 0 0"   endRot="3.111 0 0"/>
+            <part node="valve03Bone" startTime="0.1667" endTime="0.2500" startRot="3.111 0 0"   endRot="0.358 0 0"/>
+            <part node="valve03Bone" startTime="0.2500" endTime="0.3333" startRot="0.358 0 0"   endRot="-4.907 0 0"/>
+            <part node="valve03Bone" startTime="0.3333" endTime="0.4167" startRot="-4.907 0 0"  endRot="-12.164 0 0"/>
+            <part node="valve03Bone" startTime="0.4167" endTime="0.5000" startRot="-12.164 0 0" endRot="-20.957 0 0"/>
+        </vehicleAnimation>
+
+        <!-- Stem world height for checking in GE (valve03Bone Y in root space):
+             0: 0.39395 | -10: 0.42015 | -20: 0.45115 | -30: 0.48604 | -40: 0.52264 | -50: 0.55808
+             -60: 0.58948 -->
+
+
+        <!-- CLAMP - solved as a four-bar from the bone positions:
+               clamp01Bone = lever (crank, 0.04424 m to clamp02Bone)
+               clamp02Bone = link (0.13025 m to clamp03Bone)
+               clamp03Bone = hook, its end clamp03BoneRef (child, 0.21297 m) stays ON clamp03BoneTargetRef
+                             (-0.118499 -0.375845 in root space) the whole way, so the hook pivots about it.
+             Lever +74.71: hook hangs vertical (0.06 deg / 0.2 mm off true vertical - this is the over-centre
+             lock point, the furthest the hook can swing, so it cannot get closer than that).
+             A single straight segment ends exact; mid-way the hook end drifts up to 7.7 mm off the target
+             (keyframed version below: 0.14 mm). Used as connectorAnimation (plays forward on connect). -->
+        <couplerAnimation id="102" name="couplerStyle01Clamp" shapes="couplerStyle01">
+            <part node="clamp01Bone" startTime="0" endTime="0.5" startRot="0 0 0" endRot="74.71 0 0"/>
+            <part node="clamp02Bone" startTime="0" endTime="0.5" startRot="0 0 0" endRot="-59.865 0 0"/>
+            <part node="clamp03Bone" startTime="0" endTime="0.5" startRot="0 0 0" endRot="-6.844 0 0"/>
+        </couplerAnimation>
+
+        <!-- Clamp KEYFRAMED every 10 deg of lever (vehicle <animations> format, see the valve note above).
+             Use it through the coupling's connectorAnimationName="couplerStyle01Clamp". -->
+        <vehicleAnimation name="couplerStyle01Clamp">
+            <part node="clamp01Bone" startTime="0.0000" endTime="0.0669" startRot="0 0 0"  endRot="10 0 0"/>
+            <part node="clamp01Bone" startTime="0.0669" endTime="0.1339" startRot="10 0 0" endRot="20 0 0"/>
+            <part node="clamp01Bone" startTime="0.1339" endTime="0.2008" startRot="20 0 0" endRot="30 0 0"/>
+            <part node="clamp01Bone" startTime="0.2008" endTime="0.2677" startRot="30 0 0" endRot="40 0 0"/>
+            <part node="clamp01Bone" startTime="0.2677" endTime="0.3346" startRot="40 0 0" endRot="50 0 0"/>
+            <part node="clamp01Bone" startTime="0.3346" endTime="0.4016" startRot="50 0 0" endRot="60 0 0"/>
+            <part node="clamp01Bone" startTime="0.4016" endTime="0.4685" startRot="60 0 0" endRot="70 0 0"/>
+            <part node="clamp01Bone" startTime="0.4685" endTime="0.5000" startRot="70 0 0" endRot="74.71 0 0"/>
+
+            <part node="clamp02Bone" startTime="0.0000" endTime="0.0669" startRot="0 0 0"       endRot="-9.654 0 0"/>
+            <part node="clamp02Bone" startTime="0.0669" endTime="0.1339" startRot="-9.654 0 0"  endRot="-18.748 0 0"/>
+            <part node="clamp02Bone" startTime="0.1339" endTime="0.2008" startRot="-18.748 0 0" endRot="-27.282 0 0"/>
+            <part node="clamp02Bone" startTime="0.2008" endTime="0.2677" startRot="-27.282 0 0" endRot="-35.282 0 0"/>
+            <part node="clamp02Bone" startTime="0.2677" endTime="0.3346" startRot="-35.282 0 0" endRot="-42.804 0 0"/>
+            <part node="clamp02Bone" startTime="0.3346" endTime="0.4016" startRot="-42.804 0 0" endRot="-49.924 0 0"/>
+            <part node="clamp02Bone" startTime="0.4016" endTime="0.4685" startRot="-49.924 0 0" endRot="-56.736 0 0"/>
+            <part node="clamp02Bone" startTime="0.4685" endTime="0.5000" startRot="-56.736 0 0" endRot="-59.865 0 0"/>
+
+            <part node="clamp03Bone" startTime="0.0000" endTime="0.0669" startRot="0 0 0"      endRot="1.616 0 0"/>
+            <part node="clamp03Bone" startTime="0.0669" endTime="0.1339" startRot="1.616 0 0"  endRot="2.443 0 0"/>
+            <part node="clamp03Bone" startTime="0.1339" endTime="0.2008" startRot="2.443 0 0"  endRot="2.435 0 0"/>
+            <part node="clamp03Bone" startTime="0.2008" endTime="0.2677" startRot="2.435 0 0"  endRot="1.595 0 0"/>
+            <part node="clamp03Bone" startTime="0.2677" endTime="0.3346" startRot="1.595 0 0"  endRot="-0.033 0 0"/>
+            <part node="clamp03Bone" startTime="0.3346" endTime="0.4016" startRot="-0.033 0 0" endRot="-2.365 0 0"/>
+            <part node="clamp03Bone" startTime="0.4016" endTime="0.4685" startRot="-2.365 0 0" endRot="-5.292 0 0"/>
+            <part node="clamp03Bone" startTime="0.4685" endTime="0.5000" startRot="-5.292 0 0" endRot="-6.844 0 0"/>
+        </vehicleAnimation>
+    </style>
+
+
+    <!-- ===================================================================================================
+         valveStyle01.i3d (2026-11-03, cut from the Supercis 800 body) - GATE VALVE with a lift lever.
+         Nested chain (14:38 export), bones under the root:
+           rootValveStyle01Bone                     body (fixed)
+             valveStem01Bone                        short LINK, pivots on the fixed body pin (0.0891101 0.393024)
+               valveStem02Bone                      long LEVER + grip, pivots on the link's pin (0.115806 0.147044)
+                 valveStem03Bone                    STEM rod, its pin on the lever (-0.206171 0.00681 0.0027549)
+         Rest = CLOSED (stem down, lever flat). Open = grip lifted, stem top 0.190 m STRAIGHT UP in world
+         (Y 0.546878 -> 0.736878, x / z fixed - the stem never moves any other way). Linkage in the XY plane ->
+         all rotations about Z. Solved from the pin positions (scratch solve_valvestyle01_flat.py, link 0.1872 m,
+         lever pin -> stem 0.2063 m): link +26.231; lever -75.541 relative to the link (= -49.31 in world); stem
+         +49.31 relative to the lever = the counter-rotation that keeps the rod upright (03 inherits 01 + 02).
+         03's translation never changes. Keyed every 5 deg of link: lever end within 2.8 mm of the stem pin.
+         The id number is a placeholder; give it a free id when copied into the live file.
+         =================================================================================================== -->
+    <style i3d="valveStyle01.i3d">
+
+        <!-- ONE straight segment per node: ends exact, mid-way the stem drifts a few mm sideways
+             (use the keyframed version below for the exact straight lift). Plays forward on valve open. -->
+        <couplerAnimation id="103" name="valveStyle01Valve" shapes="valveStyle01">
+            <part node="valveStem01Bone" startTime="0" endTime="0.5" startRot="0 0 0" endRot="0 0 26.231"/>
+            <part node="valveStem02Bone" startTime="0" endTime="0.5" startRot="0 0 0" endRot="0 0 -75.541"/>
+            <part node="valveStem03Bone" startTime="0" endTime="0.5" startRot="0 0 0" endRot="0 0 49.31"/>
+        </couplerAnimation>
+
+        <!-- KEYFRAMED every 5 deg of link (vehicle <animations> format, node = i3dMapping id). Preview in GE with
+             SPS_VehicleAnimPreview: open valveStyle01.i3d, the script picks up valveStyle01.xml beside it. -->
+        <vehicleAnimation name="valveStyle01Valve">
+            <part node="valveStem01Bone" startTime="0.0000" endTime="0.0953" startRot="0 0 0"  endRot="0 0 5"/>
+            <part node="valveStem01Bone" startTime="0.0953" endTime="0.1906" startRot="0 0 5"  endRot="0 0 10"/>
+            <part node="valveStem01Bone" startTime="0.1906" endTime="0.2859" startRot="0 0 10" endRot="0 0 15"/>
+            <part node="valveStem01Bone" startTime="0.2859" endTime="0.3812" startRot="0 0 15" endRot="0 0 20"/>
+            <part node="valveStem01Bone" startTime="0.3812" endTime="0.4765" startRot="0 0 20" endRot="0 0 25"/>
+            <part node="valveStem01Bone" startTime="0.4765" endTime="0.5000" startRot="0 0 25" endRot="0 0 26.231"/>
+
+            <part node="valveStem02Bone" startTime="0.0000" endTime="0.0953" startRot="0 0 0"       endRot="0 0 -23.849"/>
+            <part node="valveStem02Bone" startTime="0.0953" endTime="0.1906" startRot="0 0 -23.849" endRot="0 0 -37.98"/>
+            <part node="valveStem02Bone" startTime="0.1906" endTime="0.2859" startRot="0 0 -37.98"  endRot="0 0 -50.374"/>
+            <part node="valveStem02Bone" startTime="0.2859" endTime="0.3812" startRot="0 0 -50.374" endRot="0 0 -61.905"/>
+            <part node="valveStem02Bone" startTime="0.3812" endTime="0.4765" startRot="0 0 -61.905" endRot="0 0 -72.897"/>
+            <part node="valveStem02Bone" startTime="0.4765" endTime="0.5000" startRot="0 0 -72.897" endRot="0 0 -75.541"/>
+
+            <part node="valveStem03Bone" startTime="0.0000" endTime="0.0953" startRot="0 0 0"      endRot="0 0 18.849"/>
+            <part node="valveStem03Bone" startTime="0.0953" endTime="0.1906" startRot="0 0 18.849" endRot="0 0 27.98"/>
+            <part node="valveStem03Bone" startTime="0.1906" endTime="0.2859" startRot="0 0 27.98"  endRot="0 0 35.374"/>
+            <part node="valveStem03Bone" startTime="0.2859" endTime="0.3812" startRot="0 0 35.374" endRot="0 0 41.905"/>
+            <part node="valveStem03Bone" startTime="0.3812" endTime="0.4765" startRot="0 0 41.905" endRot="0 0 47.897"/>
+            <part node="valveStem03Bone" startTime="0.4765" endTime="0.5000" startRot="0 0 47.897" endRot="0 0 49.31"/>
+        </vehicleAnimation>
+
+        <!-- Stem pin world Y per link key, for a read in GE:
+             0: 0.5469 (closed) | 5: 0.6227 | 10: 0.6607 | 15: 0.6899 | 20: 0.7136 | 25: 0.7328 | 26.231: 0.7369 (open) -->
+    </style>
+
+
+    <!-- ===================================================================================================
+         rubberBoot.i3d - skinned rubber boot (fill-arm docking), same setup as the SPS Docking Station.
+         No couplerAnimation: the rim is driven by SPSBootDeform, not by an animation.
+           rubberBoot (skinned shape, 0.380 m tall)
+             fillarmConnectNode       follow node (rest 0.25) - locks onto the fill-arm tip
+               rubberBootUpper        rim bone
+             rubberBootLower          base bone (held at rest)
+             SPS_rubberBootLower01    FIXED docking window bottom (0.059, at the base bone) - never animate
+             SPS_rubberBootUpper01    FIXED docking window top (0.380, at the rim) - never animate
+         Port:
+         <rubberBootPort id="1" lowerNodeName="SPS_rubberBootLower01" upperNodeName="SPS_rubberBootUpper01"
+                         valveType="NONE" fillUnitIndex="1"
+                         bootFollowNodeName="fillarmConnectNode" bootBaseBoneName="rubberBootLower"/>
+         =================================================================================================== -->
+    <style i3d="rubberBoot.i3d"/>
+
+</connectorAnimationsReference>

@@ -571,6 +571,10 @@ local function llParseCouplings(xmlFile, kp, listKey, owner, isVehicle, lane, fi
                         end
                     end
                 end
+                -- [SPS 1.0.2.1] dosing bowser: role="CHEM" (IBC line) / "WATER" (water in) / "OUT" (to the sprayer) - SPSM_Dosing
+                if SlurryPipeManager.doseParseRole ~= nil then
+                    c.doseRole = SlurryPipeManager.doseParseRole(xmlFile:getString(cKey .. "#role"), ownerLabel, couplingId)
+                end
             else
                 c.placeable = owner
             end
@@ -672,6 +676,20 @@ function SlurryPipeManager:registerLiquidLaneVehicle(vehicle)
     entry.couplings = llParseCouplings(xmlFile, kp, SPS_LL_VEHICLE_COUPLINGS, vehicle, true, nil,
         findLinkedNode, localAnimLibrary, vehicle.configFileName)
 
+    -- [SPS 1.0.2.1] dosing bowser (SPSM_Dosing): four fittings, each with its own valve - the prompt sits at every
+    -- fitting (the control node's R can only work one), named after what the fitting is for
+    if self.doseSetupVehicle ~= nil then
+        self:doseSetupVehicle(entry)
+        if entry.dosing ~= nil and SPSLaneValveActivatable ~= nil and g_currentMission ~= nil and g_currentMission.activatableObjectsSystem ~= nil then
+            for _, c in ipairs(entry.couplings) do
+                if c.hasValve ~= false and c.valveActivatable == nil then
+                    c.valveActivatable = SPSLaneValveActivatable.new(c)
+                    SlurryPipeManager.gateAdd(c.valveActivatable)
+                end
+            end
+        end
+    end
+
     -- Lane set per connector: explicit #lanes, else every lane whose liquid the
     -- fill unit accepts. A connector that ends up with no lane is useless — warn.
     -- A vehicle that is a REAL sprayer (own <sprayerPipeSystem>) keeps its own
@@ -733,6 +751,12 @@ function SlurryPipeManager:registerLiquidLaneVehicle(vehicle)
                 c.loadAnimPlayed    = false
             end
         end
+    end
+
+    -- [SPS 1.0.2.1] <flowDoor/> (the vehicle's own fold = a door nothing flows behind) and disableFillTrigger (SPSM_Dosing)
+    if self.doseReadFlowDoor ~= nil then self:doseReadFlowDoor(xmlFile, kp, vehicle, entry) end
+    if self.doseDisableFillTrigger ~= nil and xmlFile:getBool(kp:sub(1, -2) .. "#disableFillTrigger", false) then
+        self:doseDisableFillTrigger(vehicle)
     end
 
     local pcIndex = 0
@@ -890,6 +914,7 @@ function SlurryPipeManager:unregisterLiquidLaneVehicle(vehicle)
         if entry.object == vehicle then
             for _, c in ipairs(entry.couplings) do
                 if c.isConnected then self:applyLiquidLaneDisconnect(vehicle, c.id, c) end
+                if c.doseLink ~= nil and self._doseBreakLink ~= nil then self:_doseBreakLink(c, "bowser removed") end   -- [SPS 1.0.2.1]
                 if c.valveActivatable ~= nil then c.valveActivatable:delete(); c.valveActivatable = nil end
             end
             for _, pc in ipairs(entry.controls) do
@@ -1120,6 +1145,10 @@ end
 -- ---------------------------------------------------------------------------
 function SlurryPipeManager:findOverlappingLiquidLaneCoupler(coupling)
     if coupling == nil or coupling.isConnected or not coupling.isVehicleSide then return nil end
+    -- [SPS 1.0.2.1] dosing bowser (SPSM_Dosing), original mode: an IBC line never makes a flow connection (its hose is a
+    -- dose link, onDoseOrigToggle); the outlet only meets a sprayer vehicle; the water inlet never an IBC or a sprayer
+    local role = coupling.doseRole
+    if role == "CHEM" then return nil end
     local apexA, arc1A, arc2A = self:_getCouplingArcNodes(coupling)
     if apexA == nil or not entityExists(apexA) then return nil end
     local ax, ay, az = getWorldTranslation(apexA)
@@ -1150,7 +1179,7 @@ function SlurryPipeManager:findOverlappingLiquidLaneCoupler(coupling)
         if d < bestDist then best, bestDist, bestLane = sc, d, lane end
     end
     -- Barn lanes (own registry)
-    for _, pEntry in ipairs(self.registeredLiquidLanePlaceables) do
+    for _, pEntry in ipairs(role ~= "OUT" and self.registeredLiquidLanePlaceables or {}) do
         for _, sc in ipairs(pEntry.couplings) do
             if not sc.isConnected and sc.lane ~= nil and coupling.lanes ~= nil and coupling.lanes[sc.lane.key]
             and llLaneAcceptsHeld(sc.lane, heldFt) then
@@ -1161,10 +1190,11 @@ function SlurryPipeManager:findOverlappingLiquidLaneCoupler(coupling)
     -- Bridge lane: the sprayer lane's sources (silos, IBC tanks, buying stations)
     local spLane = SPS_LIQUID_LANES.SPRAYER
     if coupling.lanes ~= nil and coupling.lanes.SPRAYER and llLaneAcceptsHeld(spLane, heldFt)
-    and self.registeredSprayerPlaceables ~= nil then
+    and self.registeredSprayerPlaceables ~= nil and role ~= "OUT" then
         for _, pEntry in ipairs(self.registeredSprayerPlaceables) do
             for _, sc in ipairs(pEntry.couplings or {}) do
-                if not sc.isConnected then consider(sc, spLane) end
+                -- [SPS 1.0.2.1] never an IBC that hangs on a dosing bowser's line; a bowser's water inlet never an IBC
+                if not sc.isConnected and sc.doseLinkOf == nil and not (role == "WATER" and pEntry.isSourceVehicle) then consider(sc, spLane) end
             end
         end
     end
@@ -1172,11 +1202,12 @@ function SlurryPipeManager:findOverlappingLiquidLaneCoupler(coupling)
     -- has had this through the physical chain since 1.0.1.8 (SPSM_PhysPipes); original mode never offered it. Both connectors
     -- must take water or milk; B pumps, Y = load / unload (onLiquidLaneToggleDirection).
     local trLane = SPS_LIQUID_LANES.TRANSFER
-    if trLane ~= nil and (coupling.lanes == nil or coupling.lanes.WATER or coupling.lanes.MILK or coupling.lanes.TRANSFER) then
+    if trLane ~= nil and role ~= "OUT" and (coupling.lanes == nil or coupling.lanes.WATER or coupling.lanes.MILK or coupling.lanes.TRANSFER) then
         for _, vEntry in ipairs(self.registeredLiquidLaneVehicles or {}) do
             if vEntry.object ~= nil and vEntry.object ~= coupling.object then
                 for _, sc in ipairs(vEntry.couplings or {}) do
                     if sc.isVehicleSide and not sc.isConnected and sc.physPipe == nil and sc.origSuction == nil and sc.origWash == nil
+                    and (sc.doseRole == nil or sc.doseRole == "WATER")   -- [SPS 1.0.2.1] a dosing bowser takes a tanker on its water inlet only
                     and (sc.lanes == nil or sc.lanes.WATER or sc.lanes.MILK or sc.lanes.TRANSFER) then
                         consider(sc, trLane)
                     end
@@ -1188,7 +1219,7 @@ function SlurryPipeManager:findOverlappingLiquidLaneCoupler(coupling)
     -- original mode). Same bridge as a barn's sprayer lane; pipe mode did this through the physical chain already
     -- (SPSM_PhysPipes _physEvaluateChain: a connector that takes WATER). Never this vehicle's own coupler or a bridge entry.
     if coupling.lanes ~= nil and (coupling.lanes.SPRAYER or coupling.lanes.WATER) and llLaneAcceptsHeld(spLane, heldFt)
-    and self.registeredSprayerVehicles ~= nil then
+    and self.registeredSprayerVehicles ~= nil and role ~= "WATER" then
         for _, vEntry in ipairs(self.registeredSprayerVehicles) do
             if not vEntry.isLiquidLaneBridge and vEntry.object ~= nil and vEntry.object ~= coupling.object then
                 for _, sc in ipairs(vEntry.couplings or {}) do
@@ -1850,6 +1881,8 @@ end
 
 function SlurryPipeManager:onLiquidLaneToggleDoor(vehicle)
     local entry = self:getLiquidLaneVehicleEntry(vehicle)
+    -- [SPS 1.0.2.1] a flow door is the vehicle's own fold (SPSM_Dosing): it carries its own event
+    if entry ~= nil and entry.flowDoor ~= nil and self.llFlowDoorToggle ~= nil then self:llFlowDoorToggle(vehicle) return end
     if entry == nil or entry.state.loadAnimName == nil then return end
     local c1 = entry.couplings[1]
     local open = not (c1 ~= nil and c1.loadAnimPlayed)
@@ -1916,6 +1949,10 @@ function SlurryPipeManager:_llEvaluateTransfer(vehicle, c)
     local p     = c ~= nil and c.connectedPartnerCoupling or nil
     local other = (p ~= nil and p.isVehicleSide) and p.object or nil
     if entry == nil or other == nil then return false, nil end
+    -- [SPS 1.0.2.1] a flow door on either tanker (SPSM_Dosing): shut = nothing moves
+    if self.llFlowDoorOpen ~= nil and not (self:llFlowDoorOpen(vehicle) and self:llFlowDoorOpen(other)) then
+        return false, "warning_spsDoseDoorClosed"
+    end
     local oEntry = self:getLiquidLaneVehicleEntry(other)
     if oEntry ~= nil and oEntry.state.valveOpen and not entry.state.valveOpen then return false, "warning_spsTransferPumping" end
     local dir = entry.state.transferDirection or SPS_SPRAYER_DIRECTION_FILL
@@ -1927,6 +1964,13 @@ function SlurryPipeManager:_llEvaluateTransfer(vehicle, c)
     end
     local srcLvl = src.getFillUnitFillLevel ~= nil and (src:getFillUnitFillLevel(srcFui) or 0) or 0
     local ft     = src.getFillUnitFillType ~= nil and src:getFillUnitFillType(srcFui) or nil
+    -- [SPS 1.0.2.1] a dosing bowser's WATER inlet (SPSM_Dosing) on either end: water, and only INTO that bowser
+    do
+        local srcC, dstC = c, p
+        if src == other then srcC, dstC = p, c end
+        if srcC.doseRole ~= nil then return false, "warning_spsDoseWaterInOnly" end
+        if dstC.doseRole ~= nil and srcLvl > 0.001 and ft ~= FillType.WATER then return false, "warning_spsDoseWaterInOnly" end
+    end
     if srcLvl <= 0.001 or ft == nil or ft == FillType.UNKNOWN then
         return false, (src == vehicle) and "warning_spsAnimalWaterEmpty" or "warning_spsTransferOtherEmpty"
     end
@@ -2375,6 +2419,7 @@ function SlurryPipeManager:updateLiquidLanes(dt)
         end
     end
     self:_llReconcileBridges()
+    if self.doseUpdate ~= nil then self:doseUpdate(dt) end   -- [SPS 1.0.2.1] dosing bowser, original mode: IBC hoses
 
     -- Tick coupler animations (connector + valve) for this system's couplings on
     -- EVERY peer. The manager's animator loop only covers slurry and sprayer
@@ -3177,6 +3222,10 @@ function SlurryPipeManager:sendLiquidLaneJoinState(connection)
             end
         end
     end
+    -- [SPS 1.0.2.1] dosing bowsers: the selected source (SPSM_Dosing)
+    if self.doseSendJoinState ~= nil then self:doseSendJoinState(connection) end
+    if self.siloFillSendJoinState ~= nil then self:siloFillSendJoinState(connection) end   -- [SPS 1.0.2.1]
+    if self.fillTargetSendJoinState ~= nil then self:fillTargetSendJoinState(connection) end   -- [SPS 1.0.2.1]
 end
 
 -- Mission end cleanup (called from SlurryPipeManager:delete)
@@ -3239,6 +3288,7 @@ function SlurryPipeManager:_saveLiquidLaneConnections(xmlFile)
             end
         end
     end
+    if self.doseSaveSources ~= nil then self:doseSaveSources(xmlFile) end   -- [SPS 1.0.2.1] dosing bowser source
 end
 
 function SlurryPipeManager:_llApplyPendingTankSelections(vehicle, entry)
@@ -3287,6 +3337,7 @@ function SlurryPipeManager:_loadLiquidLaneConnections(xmlFile)
         })
         tIdx = tIdx + 1
     end
+    if self.doseLoadSources ~= nil then self:doseLoadSources(xmlFile) end   -- [SPS 1.0.2.1] dosing bowser source
 end
 
 function SlurryPipeManager:_findLiquidLaneCouplingAtPos(wx, wy, wz, wantVehicle)

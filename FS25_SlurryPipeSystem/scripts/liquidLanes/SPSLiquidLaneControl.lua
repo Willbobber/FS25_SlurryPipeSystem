@@ -76,7 +76,7 @@ function SPSLiquidLaneControl:getIsActivatable()
     -- [SPS 2026-11-09] not on a GENERATOR vehicle (550 bowser): B starts the engine from the control node, pipe or no pipe
     local llEntry = g_slurryPipeManager:getLiquidLaneVehicleEntry(self.object)
     if g_slurryPipeManager.physicalPipesEnabled == true and coupling.physPipe == nil and not coupling.isConnected
-    and (llEntry == nil or llEntry.generator == nil) then
+    and (llEntry == nil or (llEntry.generator == nil and llEntry.dosing == nil)) then   -- [SPS 1.0.2.1] dosing bowser: always at its node
         local fn = coupling.inNode or coupling.mountNode
         if fn == nil or fn == 0 or not entityExists(fn) then return false end
         local fx, fy, fz = getWorldTranslation(fn)
@@ -97,6 +97,7 @@ function SPSLiquidLaneControl:getIsActivatable()
         return true
     end
     if coupling.isConnected then return true end
+    if llEntry ~= nil and llEntry.dosing ~= nil then return true end   -- [SPS 1.0.2.1] dosing bowser: doors (N) + source (Shift+Y) at any time
     if llEntry ~= nil and llEntry.generator ~= nil then return true end   -- [2026-11-09] 550 bowser: engine / suction / wash prompts
     -- [SPS MKS8 2026-11-10] a door to open or a tank to pick: the node works with nothing in range
     if llEntry ~= nil and (llEntry.state.loadAnimName ~= nil or coupling.tanks ~= nil) then return true end
@@ -132,7 +133,7 @@ function SPSLiquidLaneControl:getDistance(posX, posY, posZ)
     -- [SPS 1.0.2.0] bare fitting: measured from the fitting, pushed back so co-located prompts (spout X) come first
     local coupling = self:_getCoupling()
     if coupling ~= nil and g_slurryPipeManager ~= nil and g_slurryPipeManager.physicalPipesEnabled == true
-       and coupling.physPipe == nil and not coupling.isConnected then
+       and coupling.physPipe == nil and not coupling.isConnected and coupling.doseRole == nil then
         local fn = coupling.inNode or coupling.mountNode
         if fn ~= nil and fn ~= 0 and entityExists(fn) then
             local fx, fy, fz = getWorldTranslation(fn)
@@ -144,7 +145,8 @@ function SPSLiquidLaneControl:getDistance(posX, posY, posZ)
     -- [SPS 2026-11-10] original mode: the nearest of the pump node and the fittings, so the prompt wins where the player stands
     if g_slurryPipeManager ~= nil and g_slurryPipeManager.physicalPipesEnabled ~= true then
         local entry = g_slurryPipeManager:getLiquidLaneVehicleEntry(self.object)
-        for _, c in ipairs(entry ~= nil and entry.couplings or {}) do
+        -- [SPS 1.0.2.1] not on a dosing bowser: each of its fittings has its own connect prompt (SPSLaneValveActivatable)
+        for _, c in ipairs(entry ~= nil and entry.dosing == nil and entry.couplings or {}) do
             local n = c.mountNode
             if n ~= nil and n ~= 0 and entityExists(n) then
                 local mx, my, mz = getWorldTranslation(n)
@@ -212,6 +214,12 @@ function SPSLiquidLaneControl:update(dt)
     -- [SPS 2026-11-09] 550 bowser: B = the engine / pump at any time on a generator vehicle; otherwise a pipe lying in the
     -- water / a wash hose lying free makes it pumpable without a partner (no Y)
     local llEntry = g_slurryPipeManager:getLiquidLaneVehicleEntry(self.object)
+    -- [SPS 1.0.2.1] dosing bowser: the level of every IBC connected by pipe, while standing at the node
+    if llEntry ~= nil and llEntry.dosing ~= nil and g_slurryPipeManager.doseInfoLines ~= nil and g_currentMission ~= nil then
+        for _, line in ipairs(g_slurryPipeManager:doseInfoLines(self.object) or {}) do
+            g_currentMission:addExtraPrintText(line)
+        end
+    end
     local pumpable = connected or (llEntry ~= nil and llEntry.generator ~= nil)
     if not pumpable and llEntry ~= nil and g_slurryPipeManager._llSpecialMode ~= nil then
         for _, cc in ipairs(llEntry.couplings) do
@@ -228,6 +236,7 @@ function SPSLiquidLaneControl:update(dt)
             -- [SPS 1.0.1.8] R = this fitting's ball valve while a pipe is plugged in (William 2026-10-17)
             -- [SPS 1.0.2.0] ...and with no pipe (William 2026-11-02: valves work at any time in pipe mode)
             local visible = coupling.hasValve ~= false   -- [SPS MKS8] a fitting without a valve has no R
+            if coupling.doseRole ~= nil then visible = false end   -- [SPS 1.0.2.1] dosing bowser: every valve is at its own fitting
             g_inputBinding:setActionEventTextVisibility(self._eventIds.activate, visible)
             if visible then
                 g_inputBinding:setActionEventText(self._eventIds.activate,
@@ -240,6 +249,7 @@ function SPSLiquidLaneControl:update(dt)
             -- [SPS 2026-11-09] 550 bowser, nothing to connect to: R lays the suction pipe where the player stands / takes it up
             local suction = coupling.waterSourceKey ~= nil and (coupling.origSuction ~= nil or (not connected and overlap == nil))
             -- [SPS 2026-11-10] away from the node with a pipe in hand: no R (take / connect), only H = put back
+            if coupling.doseRole ~= nil then visible, suction = false, false end   -- [SPS 1.0.2.1] dosing bowser: R is at each fitting
             g_inputBinding:setActionEventTextVisibility(self._eventIds.activate, (visible or suction) and not self:_awayWithPipe())
             if visible then
                 local lane = connected and coupling.activeLane or overlapLane
@@ -298,18 +308,29 @@ function SPSLiquidLaneControl:update(dt)
     end
     local tankLabel = g_slurryPipeManager.llTankLabel ~= nil and g_slurryPipeManager:llTankLabel(self.object, coupling) or nil
     if self._eventIds.tank ~= nil then
-        local show = tankLabel ~= nil and not self:_awayWithPipe()
+        -- [SPS 1.0.2.1] dosing bowser: the same key steps the SOURCE (Water / IBC n / Auto mix), the prompt names it
+        local srcLabel = llEntry ~= nil and llEntry.dosing ~= nil and g_slurryPipeManager.doseSourceLabel ~= nil
+            and g_slurryPipeManager:doseSourceLabel(self.object) or nil
+        local show = (tankLabel ~= nil or srcLabel ~= nil) and not self:_awayWithPipe()
         g_inputBinding:setActionEventTextVisibility(self._eventIds.tank, show)
-        if show then
+        if show and srcLabel ~= nil then
+            g_inputBinding:setActionEventText(self._eventIds.tank, string.format(g_i18n:getText("action_spsDoseSource"), srcLabel))
+        elseif show then
             g_inputBinding:setActionEventText(self._eventIds.tank, string.format(g_i18n:getText("action_spsLaneTank"), tankLabel))
         end
     end
     -- [SPS MKS8 2026-11-10] N: the door (loadAnimation) - open / close, at the node only
     if self._eventIds.door ~= nil then
-        local hasDoor = llEntry ~= nil and llEntry.state.loadAnimName ~= nil
+        local flowDoor = llEntry ~= nil and llEntry.flowDoor or nil   -- [SPS 1.0.2.1] the vehicle's own fold as the door
+        local hasDoor = llEntry ~= nil and (llEntry.state.loadAnimName ~= nil or flowDoor ~= nil)
         local show = hasDoor and not self:_awayWithPipe()
         g_inputBinding:setActionEventTextVisibility(self._eventIds.door, show)
-        if show then
+        if show and flowDoor ~= nil then
+            local open = g_slurryPipeManager:llFlowDoorOpening(self.object)
+            local txt = SlurryPipeManager.llConfigText ~= nil and SlurryPipeManager.llConfigText(open and flowDoor.textClose or flowDoor.textOpen) or nil
+            if txt == nil or txt == "" then txt = g_i18n:getText(open and "action_spsLaneDoorClose" or "action_spsLaneDoorOpen") end
+            g_inputBinding:setActionEventText(self._eventIds.door, txt)
+        elseif show then
             local open = coupling.loadAnimPlayed == true
             local txt = SlurryPipeManager.llConfigText ~= nil and SlurryPipeManager.llConfigText(open and llEntry.doorTextClose or llEntry.doorTextOpen) or nil
             if txt == nil or txt == "" then txt = g_i18n:getText(open and "action_spsLaneDoorClose" or "action_spsLaneDoorOpen") end
@@ -438,12 +459,14 @@ function SPSLiquidLaneControl:_onActivate()
         -- [SPS 1.0.1.8] physical pipes: plug / unplug is the mouse; R here = the plugged fitting's valve
         -- [SPS 1.0.2.0] (or the bare fitting's valve - pipe or no pipe)
         if coupling.hasValve == false then return end   -- [SPS MKS8] nothing to turn
+        if coupling.doseRole ~= nil then return end      -- [SPS 1.0.2.1] dosing bowser: R is at the fittings
         if g_slurryPipeManager.onLaneFittingValveToggle ~= nil then
             log("_onActivate: fitting valve toggle id=%s", tostring(coupling.id))
             g_slurryPipeManager:onLaneFittingValveToggle(coupling)
         end
         return
     end
+    if coupling.doseRole ~= nil then return end   -- [SPS 1.0.2.1] dosing bowser, original mode: R is at each fitting
     if coupling.isConnected then
         log("_onActivate: disconnect id=%s", tostring(coupling.id))
         g_slurryPipeManager:onLiquidLaneDisconnect(self.object, coupling)
@@ -546,6 +569,12 @@ end
 function SPSLiquidLaneControl:_onTank()
     if g_slurryPipeManager == nil or g_slurryPipeManager.onLiquidLaneNextTank == nil then return end
     if self:_awayWithPipe() then return end
+    -- [SPS 1.0.2.1] dosing bowser: next source
+    if g_slurryPipeManager.onDoseNextSource ~= nil and g_slurryPipeManager.isDosingVehicle ~= nil and g_slurryPipeManager:isDosingVehicle(self.object) then
+        log("_onTank: next dose source")
+        g_slurryPipeManager:onDoseNextSource(self.object)
+        return
+    end
     log("_onTank: next")
     g_slurryPipeManager:onLiquidLaneNextTank(self.object)
 end
@@ -563,6 +592,19 @@ function SPSLiquidLaneControl:_getCoupling()
     if g_slurryPipeManager == nil then return nil end
     local entry = g_slurryPipeManager:getLiquidLaneVehicleEntry(self.object)
     if entry == nil or #entry.couplings == 0 then return nil end
+    -- [SPS 1.0.2.1] dosing bowser (SPSM_Dosing): the node runs the water inlet / sprayer outlet, never an IBC line
+    if entry.dosing ~= nil then
+        local plugged, water, first = nil, nil, nil
+        for _, c in ipairs(entry.couplings) do
+            if c.doseRole ~= SPS_DOSE_ROLE_CHEM then
+                if c.isConnected then return c end
+                first = first or c
+                if c.physPipe ~= nil then plugged = plugged or c end
+                if c.doseRole == SPS_DOSE_ROLE_WATER then water = water or c end
+            end
+        end
+        return plugged or water or first or entry.couplings[1]
+    end
     for _, c in ipairs(entry.couplings) do
         if c.isConnected then return c end
     end

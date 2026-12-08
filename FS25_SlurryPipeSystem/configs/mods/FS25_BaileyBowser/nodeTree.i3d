@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+
+<i3D name="nodeTree.i3d" version="1.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://i3d.giants.ch/schema/i3d-1.6.xsd">
+  <Asset>
+    <Export program="GIANTS Editor 64bit" version="10.0.14"/>
+  </Asset>
+
+  <Files>
+    <File fileId="4" filename="$data/shaders/vehicleShader.xml"/>
+    <File fileId="2" filename="$data/shared/default_normal.dds"/>
+    <File fileId="17" filename="$data/shared/default_vmask.png"/>
+    <File fileId="6" filename="$data/shared/detailLibrary/flat_normal.png"/>
+    <File fileId="13" filename="$data/shared/detailLibrary/metallic/scratched_diffuse.png"/>
+    <File fileId="12" filename="$data/shared/detailLibrary/metallic/scratched_specular.png"/>
+    <File fileId="7" filename="$data/shared/detailLibrary/metallic/silverScratched_diffuse.png"/>
+    <File fileId="5" filename="$data/shared/detailLibrary/metallic/silverScratched_specular.png"/>
+    <File fileId="16" filename="$data/shared/detailLibrary/nonMetallic/rubber/rubber_diffuse.png"/>
+    <File fileId="15" filename="$data/shared/detailLibrary/nonMetallic/rubber/rubber_normal.png"/>
+    <File fileId="14" filename="$data/shared/detailLibrary/nonMetallic/rubber/rubber_specular.png"/>
+    <File fileId="1" filename="$data/shared/white_diffuse.png"/>
+    <File fileId="18" filename="waterDecal.png"/>
+    <File fileId="3" filename="../../../i3d/connectors/connectorsValve_vmask.dds"/>
+  </Files>
+
+
+  <Materials>
+    <Material name="brassScratched_mat" materialId="5" customShaderId="4" customShaderVariation="vmaskUV2">
+      <Texture fileId="1"/>
+      <Normalmap fileId="2"/>
+      <Glossmap fileId="3"/>
+      <Custommap name="detailSpecular" fileId="12"/>
+      <Custommap name="detailNormal" fileId="6"/>
+      <Custommap name="detailDiffuse" fileId="13"/>
+      <CustomParameter name="colorScale" value="0.9647 0.7913 0.3095"/>
+    </Material>
+    <Material name="rubber_mat" materialId="6" customShaderId="4" customShaderVariation="vmaskUV2">
+      <Texture fileId="1"/>
+      <Normalmap fileId="2"/>
+      <Glossmap fileId="3"/>
+      <Custommap name="detailSpecular" fileId="14"/>
+      <Custommap name="detailNormal" fileId="15"/>
+      <Custommap name="detailDiffuse" fileId="16"/>
+      <CustomParameter name="colorScale" value="0.02 0.02 0.8"/>
+    </Material>
+    <Material name="silverScratched_mat" materialId="7" customShaderId="4">
+      <Texture fileId="1"/>
+      <Normalmap fileId="2"/>
+      <Glossmap fileId="17"/>
+      <Custommap name="detailSpecular" fileId="5"/>
+      <Custommap name="detailNormal" fileId="6"/>
+      <Custommap name="detailDiffuse" fileId="7"/>
+    </Material>
+    <Material name="silverScratched_mat" materialId="8" customShaderId="4" customShaderVariation="vmaskUV2">
+      <Texture fileId="1"/>
+      <Normalmap fileId="2"/>
+      <Glossmap fileId="3"/>
+      <Custommap name="detailSpecular" fileId="5"/>
+      <Custommap name="detailNormal" fileId="6"/>
+      <Custommap name="detailDiffuse" fileId="7"/>
+    </Material>
+    <Material name="waterDecal_mat" materialId="9" specularColor="0.501961 1 0">
+      <Texture fileId="18"/>
+    </Material>
+  </Materials>
+
+
+  <Shapes externalShapesFile="nodeTree.i3d.shapes">
+  </Shapes>
+
+  <Scene>
+    <TransformGroup name="SPS_baileyBowser" nodeId="16">
+      <TransformGroup name="sprayerPipeCouplers" nodeId="17">
+        <TransformGroup name="bowser_root" nodeId="18">
+          <TransformGroup name="SPS_sprayerPipeCoupler01" translation="1.2981 1.28184 3.30825" rotation="-45 -90 0" nodeId="19">
+            <TransformGroup name="SPS_sprayerPipeCoupler01Arcs" translation="0 0 -0.061" rotation="180 0 -180" nodeId="20">
+              <TransformGroup name="SPS_sprayerPipeCoupler01Arc01" translation="-1.5 0 2.5" nodeId="21"/>
+              <TransformGroup name="SPS_sprayerPipeCoupler01Arc02" translation="1.5 0 2.5" nodeId="22"/>
+            </TransformGroup>
+            <Shape name="waterHoseConnector01" translation="2.38419e-07 0 -0.061" rotation="-90 -0 0" shapeId="1" clipDistance="300" nodeId="23" castsShadows="true" receiveShadows="true" materialIds="8,5">
+              <Shape name="ballValve" translation="0 -0.146139 0" rotation="3.02964e-13 -90 -1.19646e-07" shapeId="2" clipDistance="300" nodeId="24" castsShadows="true" receiveShadows="true" materialIds="8,5,8">
+                <Shape name="handle" translation="0 0 0.078824" shapeId="3" clipDistance="300" nodeId="25" castsShadows="true" receiveShadows="true" materialIds="8,6"/>
+              </Shape>
+            </Shape>
+            <TransformGroup name="inNode" translation="0 0 -0.061" rotation="0 1.4e-05 5e-06" nodeId="26"/>
+            <TransformGroup name="outNode" translation="0 0 -0.061" rotation="180 0 -180" nodeId="27"/>
+          </TransformGroup>
+          <TransformGroup name="SPS_sprayerPipeCoupler02" translation="-1.298 1.28184 3.30825" rotation="-45 90 0" nodeId="28">
+            <TransformGroup name="SPS_sprayerPipeCoupler02Arcs" translation="0 0 -0.061" rotation="180 0 -180" nodeId="29">
+              <TransformGroup name="SPS_sprayerPipeCoupler02Arc01" translation="-1.5 0 2.5" nodeId="30"/>
+              <TransformGroup name="SPS_sprayerPipeCoupler02Arc02" translation="1.5 0 2.5" nodeId="31"/>
+            </TransformGroup>
+            <Shape name="waterHoseConnector01" translation="2.38419e-07 0 -0.061" rotation="-90 -0 0" shapeId="1" clipDistance="300" nodeId="32" castsShadows="true" receiveShadows="true" materialIds="8,5">
+              <Shape name="ballValve" translation="0 -0.146139 0" rotation="3.60858e-12 90 1.42838e-05" shapeId="2" clipDistance="300" nodeId="33" castsShadows="true" receiveShadows="true" materialIds="8,5,8">
+                <Shape name="handle" translation="0 0 0.078824" shapeId="3" clipDistance="300" nodeId="34" castsShadows="true" receiveShadows="true" materialIds="8,6"/>
+              </Shape>
+            </Shape>
+            <TransformGroup name="inNode" translation="0 0 -0.061" rotation="0 1.4e-05 5e-06" nodeId="35"/>
+            <TransformGroup name="outNode" translation="0 0 -0.061" rotation="180 0 -180" nodeId="36"/>
+          </TransformGroup>
+          <TransformGroup name="SPS_sprayerPipeCoupler03" translation="1.21284 1.16974 -3.62564" rotation="-0 -90 0" nodeId="37">
+            <TransformGroup name="SPS_sprayerPipeCoupler03Arcs" translation="-1.00697e-07 0 0" rotation="-180 1.22133e-12 180" nodeId="1122">
+              <TransformGroup name="SPS_sprayerPipeCoupler03Arc01" translation="-1.5 0 2.5" nodeId="1123"/>
+              <TransformGroup name="SPS_sprayerPipeCoupler03Arc02" translation="0 0 2.5" nodeId="1124"/>
+            </TransformGroup>
+            <TransformGroup name="inNode" translation="-1.06029e-07 0 0" rotation="-1.45594e-19 1.4e-05 5e-06" nodeId="1125"/>
+            <TransformGroup name="outNode" translation="-1.06029e-07 0 0" rotation="-180 1.22133e-12 180" nodeId="1126"/>
+            <Shape name="waterHoseConnector01" translation="-1.06029e-07 0 0" rotation="-90 -4.07111e-13 3.64247e-06" shapeId="1" clipDistance="300" nodeId="1159" castsShadows="true" receiveShadows="true" materialIds="8,5"/>
+          </TransformGroup>
+          <TransformGroup name="SPS_sprayerPipeCoupler04" translation="1.2145 1.24004 -4.26583" rotation="-0 -90 0" nodeId="43">
+            <TransformGroup name="SPS_sprayerPipeCoupler04Arcs" translation="-1.12684e-07 0 0" rotation="-180 1.22133e-12 180" nodeId="1185">
+              <TransformGroup name="SPS_sprayerPipeCoupler04Arc01" translation="0 0 2.5" nodeId="1186"/>
+              <TransformGroup name="SPS_sprayerPipeCoupler04Arc02" translation="1.5 0 2.5" nodeId="1187"/>
+            </TransformGroup>
+            <TransformGroup name="inNode" translation="-1.12684e-07 0 0" rotation="-1.45594e-19 1.4e-05 5e-06" nodeId="1188"/>
+            <TransformGroup name="outNode" translation="-1.12684e-07 0 0" rotation="-180 1.22133e-12 180" nodeId="1189"/>
+            <Shape name="waterHoseConnector01" translation="-1.07352e-07 0 0" rotation="-90 -4.07111e-13 3.64247e-06" shapeId="1" clipDistance="300" nodeId="1222" castsShadows="true" receiveShadows="true" materialIds="8,5"/>
+          </TransformGroup>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="liquidPumpControls" nodeId="49">
+        <TransformGroup name="bowser_root" nodeId="50">
+          <TransformGroup name="SPS_liquidControlNode" translation="0 0 -5.51496" nodeId="51"/>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="visuals" nodeId="52">
+        <TransformGroup name="bowser_root" nodeId="53">
+          <Shape name="pipework" shapeId="4" clipDistance="300" nodeId="54" castsShadows="true" receiveShadows="true" materialIds="7"/>
+          <Shape name="waterDecal" rotation="0 -0 -90" shapeId="5" nodeId="55" castsShadows="true" receiveShadows="true" materialIds="9"/>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="pipeHolders" nodeId="323">
+        <TransformGroup name="bowser_root" nodeId="324">
+          <TransformGroup name="pipeHolder" nodeId="325">
+            <TransformGroup name="SPS_pipeHolder01" translation="1.07651 1.46075 0" nodeId="326">
+              <TransformGroup name="water01" translation="0 0 0.0809097" nodeId="352">
+                <TransformGroup name="p01" translation="0 0 -2.11956" nodeId="353"/>
+                <TransformGroup name="p02" translation="0 0 -1.78622" nodeId="354"/>
+                <TransformGroup name="p03" translation="0 0 -1.45289" nodeId="355"/>
+                <TransformGroup name="p04" translation="0 0 -1.11956" nodeId="356"/>
+                <TransformGroup name="p05" translation="0 0 -0.786228" nodeId="357"/>
+                <TransformGroup name="p06" translation="0 0 -0.452888" nodeId="358"/>
+                <TransformGroup name="p07" translation="0 0 -0.119558" nodeId="359"/>
+                <TransformGroup name="p08" translation="0 0 0.213772" nodeId="360"/>
+                <TransformGroup name="p09" translation="0 0 0.547112" nodeId="361"/>
+                <TransformGroup name="p10" translation="0 0 0.880442" nodeId="362"/>
+                <TransformGroup name="p11" translation="0 0 1.21377" nodeId="363"/>
+                <TransformGroup name="p12" translation="0 0 1.54711" nodeId="364"/>
+                <TransformGroup name="p13" translation="0 0 1.88044" nodeId="365"/>
+              </TransformGroup>
+              <TransformGroup name="water02" nodeId="445">
+                <TransformGroup name="p01" translation="0.115365 0 -1.99184" nodeId="446"/>
+                <TransformGroup name="p02" translation="0.115365 0 -1.65851" nodeId="447"/>
+                <TransformGroup name="p03" translation="0.115365 0 -1.32518" nodeId="448"/>
+                <TransformGroup name="p04" translation="0.115365 0 -0.991844" nodeId="449"/>
+                <TransformGroup name="p05" translation="0.115365 0 -0.658514" nodeId="450"/>
+                <TransformGroup name="p06" translation="0.115365 0 -0.325174" nodeId="451"/>
+                <TransformGroup name="p07" translation="0.115365 0 0.00815621" nodeId="452"/>
+                <TransformGroup name="p08" translation="0.115365 0 0.341486" nodeId="453"/>
+                <TransformGroup name="p09" translation="0.115365 0 0.674826" nodeId="454"/>
+                <TransformGroup name="p10" translation="0.115365 0 1.00816" nodeId="455"/>
+                <TransformGroup name="p11" translation="0.115365 0 1.34149" nodeId="456"/>
+                <TransformGroup name="p12" translation="0.115365 0 1.67483" nodeId="457"/>
+                <TransformGroup name="p13" translation="0.115365 0 2.00816" nodeId="458"/>
+              </TransformGroup>
+            </TransformGroup>
+            <TransformGroup name="SPS_pipeHolder02" translation="-1.077 1.46075 0" nodeId="459">
+              <TransformGroup name="water01" nodeId="530">
+                <TransformGroup name="p01" translation="0 0 -2.09346" nodeId="531"/>
+                <TransformGroup name="p02" translation="0 0 -1.76012" nodeId="532"/>
+                <TransformGroup name="p03" translation="0 0 -1.42679" nodeId="533"/>
+                <TransformGroup name="p04" translation="0 0 -1.09346" nodeId="534"/>
+                <TransformGroup name="p05" translation="0 0 -0.760128" nodeId="535"/>
+                <TransformGroup name="p06" translation="0 0 -0.426788" nodeId="536"/>
+                <TransformGroup name="p07" translation="0 0 -0.0934581" nodeId="537"/>
+                <TransformGroup name="p08" translation="0 0 0.239872" nodeId="538"/>
+                <TransformGroup name="p09" translation="0 0 0.573212" nodeId="539"/>
+                <TransformGroup name="p10" translation="0 0 0.906542" nodeId="540"/>
+                <TransformGroup name="p11" translation="0 0 1.23987" nodeId="541"/>
+                <TransformGroup name="p12" translation="0 0 1.57321" nodeId="542"/>
+                <TransformGroup name="p13" translation="0 0 1.90654" nodeId="543"/>
+              </TransformGroup>
+              <TransformGroup name="water02" nodeId="559">
+                <TransformGroup name="p01" translation="-0.118582 0 -1.98737" nodeId="560"/>
+                <TransformGroup name="p02" translation="-0.118582 0 -1.65403" nodeId="561"/>
+                <TransformGroup name="p03" translation="-0.118582 0 -1.3207" nodeId="562"/>
+                <TransformGroup name="p04" translation="-0.118582 0 -0.987369" nodeId="563"/>
+                <TransformGroup name="p05" translation="-0.118582 0 -0.654039" nodeId="564"/>
+                <TransformGroup name="p06" translation="-0.118582 0 -0.320699" nodeId="565"/>
+                <TransformGroup name="p07" translation="-0.118582 0 0.0126313" nodeId="566"/>
+                <TransformGroup name="p08" translation="-0.118582 0 0.345961" nodeId="567"/>
+                <TransformGroup name="p09" translation="-0.118582 0 0.679301" nodeId="568"/>
+                <TransformGroup name="p10" translation="-0.118582 0 1.01263" nodeId="569"/>
+                <TransformGroup name="p11" translation="-0.118582 0 1.34596" nodeId="570"/>
+                <TransformGroup name="p12" translation="-0.118582 0 1.6793" nodeId="571"/>
+                <TransformGroup name="p13" translation="-0.118582 0 2.01263" nodeId="572"/>
+              </TransformGroup>
+            </TransformGroup>
+          </TransformGroup>
+        </TransformGroup>
+      </TransformGroup>
+    </TransformGroup>
+  </Scene>
+
+  <UserAttributes>
+    <UserAttribute nodeId="352">
+      <Attribute name="spsPipeFamily" type="string" value="water"/>
+      <Attribute name="spsPlacement" type="string" value="13 points, bones of 'pipe_water' (SPS_PipePlacement.lua)"/>
+    </UserAttribute>
+    <UserAttribute nodeId="445">
+      <Attribute name="spsPipeFamily" type="string" value="water"/>
+      <Attribute name="spsPlacement" type="string" value="13 points, bones of 'pipe_water' (SPS_PipePlacement.lua)"/>
+    </UserAttribute>
+    <UserAttribute nodeId="530">
+      <Attribute name="spsPipeFamily" type="string" value="water"/>
+      <Attribute name="spsPlacement" type="string" value="13 points, bones of 'pipe_water' (SPS_PipePlacement.lua)"/>
+    </UserAttribute>
+    <UserAttribute nodeId="559">
+      <Attribute name="spsPipeFamily" type="string" value="water"/>
+      <Attribute name="spsPlacement" type="string" value="13 points, bones of 'pipe_water22' (SPS_PipePlacement.lua)"/>
+    </UserAttribute>
+  </UserAttributes>
+
+</i3D>

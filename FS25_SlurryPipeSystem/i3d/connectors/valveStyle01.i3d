@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+
+<i3D name="valveStyle01.i3d" version="1.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://i3d.giants.ch/schema/i3d-1.6.xsd">
+  <Asset>
+    <Export program="GIANTS Editor 64bit" version="10.0.14"/>
+  </Asset>
+
+  <Files>
+    <File fileId="4" filename="$data/shaders/vehicleShader.xml"/>
+    <File fileId="6" filename="$data/shared/detailLibrary/flat_normal.png"/>
+    <File fileId="13" filename="$data/shared/detailLibrary/metallic/clear_diffuse.png"/>
+    <File fileId="12" filename="$data/shared/detailLibrary/metallic/rough_specular.png"/>
+    <File fileId="7" filename="$data/shared/detailLibrary/metallic/silverScratched_diffuse.png"/>
+    <File fileId="5" filename="$data/shared/detailLibrary/metallic/silverScratched_specular.png"/>
+    <File fileId="19" filename="$data/shared/detailLibrary/nonMetallic/metal/metalPainted_diffuse.png"/>
+    <File fileId="18" filename="$data/shared/detailLibrary/nonMetallic/metal/metalPainted_specular.png"/>
+    <File fileId="15" filename="$data/shared/detailLibrary/nonMetallic/plastic/plasticGraniteGrainSmall_diffuse.png"/>
+    <File fileId="14" filename="$data/shared/detailLibrary/nonMetallic/plastic/plasticGraniteGrainSmall_specular.png"/>
+    <File fileId="1" filename="$data/shared/white_diffuse.dds"/>
+    <File fileId="16" filename="$data/vehicles/farmtech/supercis800/supercis800Alfa_diffuse.dds"/>
+    <File fileId="17" filename="$data/vehicles/farmtech/supercis800/supercis800Alfa_normal.dds"/>
+    <File fileId="2" filename="$data/vehicles/farmtech/supercis800/supercis800_normal.dds"/>
+    <File fileId="3" filename="$data/vehicles/farmtech/supercis800/supercis800_vmask.dds"/>
+  </Files>
+
+
+  <Materials>
+    <Material name="supercis800_GENERIC_CABLEMOUNT_GREEN_mat" materialId="338" customShaderId="4">
+      <Texture fileId="1"/>
+      <Normalmap fileId="2"/>
+      <Glossmap fileId="3"/>
+      <Custommap name="detailSpecular" fileId="14"/>
+      <Custommap name="detailNormal" fileId="6"/>
+      <Custommap name="detailDiffuse" fileId="15"/>
+      <CustomParameter name="colorScale" value="0 0.136 0.117"/>
+    </Material>
+    <Material name="supercis800_silverRough_mat" materialId="339" customShaderId="4">
+      <Texture fileId="1"/>
+      <Normalmap fileId="2"/>
+      <Glossmap fileId="3"/>
+      <Custommap name="detailSpecular" fileId="12"/>
+      <Custommap name="detailNormal" fileId="6"/>
+      <Custommap name="detailDiffuse" fileId="13"/>
+      <CustomParameter name="colorScale" value="0.484 0.357 0.189"/>
+    </Material>
+    <Material name="supercis800_silverScratched_mat" materialId="340" customShaderId="4">
+      <Texture fileId="1"/>
+      <Normalmap fileId="2"/>
+      <Glossmap fileId="3"/>
+      <Custommap name="detailSpecular" fileId="5"/>
+      <Custommap name="detailNormal" fileId="6"/>
+      <Custommap name="detailDiffuse" fileId="7"/>
+    </Material>
+    <Material name="supercis800Alfa_metalPainted_mat" materialId="341" alphaBlending="true" customShaderId="4" customShaderVariation="vmaskUV2_normalUV3">
+      <Texture fileId="16"/>
+      <Normalmap fileId="17"/>
+      <Glossmap fileId="3"/>
+      <Custommap name="detailSpecular" fileId="18"/>
+      <Custommap name="detailNormal" fileId="6"/>
+      <Custommap name="detailDiffuse" fileId="19"/>
+    </Material>
+  </Materials>
+
+
+  <Shapes externalShapesFile="valveStyle01.i3d.shapes">
+  </Shapes>
+
+  <Scene>
+    <TransformGroup name="valveStyle01" nodeId="345">
+      <TransformGroup name="rootValveStyle01Bone" rotation="2.50448e-06 -0 0" nodeId="346">
+        <TransformGroup name="valveStem01Bone" translation="0.0891101 0.393024 0.0412763" nodeId="347">
+          <TransformGroup name="valveStem02Bone" translation="0.115806 0.147044 0.000128596" nodeId="348">
+            <TransformGroup name="valveStem03Bone" translation="-0.206171 0.00681001 0.0027549" nodeId="349"/>
+          </TransformGroup>
+        </TransformGroup>
+      </TransformGroup>
+      <Shape name="valveStyle01" shapeId="1" clipDistance="300" nodeId="350" castsShadows="true" receiveShadows="true" skinBindNodeIds="346 347 348 349" materialIds="340,339,338">
+        <Shape name="valveStyle01Decal" shapeId="2" clipDistance="80" nodeId="351" castsShadows="false" receiveShadows="true" decalLayer="1" materialIds="341"/>
+      </Shape>
+    </TransformGroup>
+  </Scene>
+
+</i3D>

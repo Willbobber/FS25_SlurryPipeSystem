@@ -269,6 +269,7 @@ function SlurryPipeManager.new()
     -- IBC (liquid tank) persistence. false = empty IBCs self-delete (vanilla);
     -- true = they stay on the map. Server-authoritative (deletion is server-side).
     self.ibcPersistWhenEmpty        = false
+    self.tubPersistWhenEmpty        = false   -- [SPS 1.0.2.1] hand tubs (SPSM_IBC)
     self.featureToggles = {
         thicknessFlow = true,   -- thick slurry slows fill / discharge / spread
         blockages     = true,   -- spread blockage system (Pass 2)
@@ -627,6 +628,10 @@ function SlurryPipeManager:applyGameplaySettings(t, broadcast)
         self.ibcPersistWhenEmpty = t.ibcPersistWhenEmpty == true
         self:applyIbcPersistSetting()
     end
+    if t.tubPersistWhenEmpty ~= nil then   -- [SPS 1.0.2.1] hand tubs
+        self.tubPersistWhenEmpty = t.tubPersistWhenEmpty == true
+        if self.applyTubPersistSetting ~= nil then self:applyTubPersistSetting() end
+    end
     if t.physicalPipesEnabled ~= nil then
         local newOn = t.physicalPipesEnabled == true
         local wasOn = self.physicalPipesEnabled == true
@@ -663,7 +668,7 @@ function SlurryPipeManager:applyGameplaySettings(t, broadcast)
         g_server:broadcastEvent(SPSSettingsSyncEvent.new(
             self.realismEnabled, ft.thicknessFlow, ft.blockages, ft.lengthFalloff,
             self.shearBoltEnabled, self.ibcPersistWhenEmpty, self.physicalPipesEnabled, ft.chemMixing,
-            self.hoseDirtEnabled, self.hoseDirtSpeed, self.spillEnabled, ft.chemRatio, ft.chemRinses, ft.washoutValveManual), false, nil, nil)
+            self.hoseDirtEnabled, self.hoseDirtSpeed, self.spillEnabled, ft.chemRatio, ft.chemRinses, ft.washoutValveManual, self.tubPersistWhenEmpty), false, nil, nil)
     end
 end
 
@@ -695,6 +700,9 @@ SlurryPipeManager.PHYSICAL_PIPE_STORE_ITEMS = {
     -- [SPS 1.0.1.8] the carriable SPS Docking Station is physical-mode only (William 2026-10-21: in original mode
     -- a station is placed at a pipe end with R, never bought) - hidden with the pipes, removed with them on the switch
     "vehicles/dockingStation/dockingStation.xml",
+    -- [SPS 1.0.2.1] water cages go on the end of a bought pipe and nowhere else (William 2026-12-07: "hide the water
+    -- cage like we hide the pipes when in orig mode")
+    "vehicles/hoses/spsCage.xml",
 }
 
 function SlurryPipeManager:isPhysicalPipesMode()
@@ -955,6 +963,7 @@ function SlurryPipeManager:removeAllOriginalPipes()
             end
         end
     end
+    if self.doseRemoveOrigLinks ~= nil then nLane = nLane + self:doseRemoveOrigLinks() end   -- [SPS 1.0.2.1] bowser IBC hoses
     print(string.format("[SPS] pipe mode: switched to PHYSICAL - removed %d chain(s), %d coupler connection end(s), %d sprayer pipe(s), %d water/milk pipe(s) of the original system",
         nChain, nCoupl, nSpr, nLane))
     return nChain, nCoupl, nSpr, nLane
@@ -1367,6 +1376,10 @@ function SlurryPipeManager:registerVehicle(vehicle)
         -- (pump off), 1 = DISCHARGE. The lever sits centred while the pump is off and swings to the set
         -- direction when the pump starts (Kotte TSA).
         directionAnimationCentreOff = xmlFile:getBool(kp .. "slurryPipeSystem.pump#directionAnimationCentreOff", false),
+        -- allowCoverInPressure="true": when the directionAnimation is also the tanker's fold animation, SPS normally applies
+        -- the <foldingParts toggleCover...> limits to the lever pose (top fill only in vacuum, closed on the switch to
+        -- pressure - installCoverGate, SPSM_Flow). true = the fold limits never block the cover: it opens in either mode.
+        allowCoverInPressure = xmlFile:getBool(kp .. "slurryPipeSystem.pump#allowCoverInPressure", false),
         -- [SPS 1.0.2.0] Rear/cab valve animations (Kotte TSA), vehicle <animations> names, time 0 =
         -- closed, 1 = open. valveAnimation = the control lever; valveOpenAnimations = valves that open
         -- in BOTH directions; valveFillAnimations / valveEmptyAnimations = extra valves per direction.
@@ -2901,6 +2914,27 @@ function SlurryPipeManager:registerVehicle(vehicle)
                     end
                     return false, g_i18n:getText("warning_spsFoldIsSpsControlled")
                 end
+                -- Also hide the fold key from the in-game help menu. Vanilla only shows the fold
+                -- action while getIsFoldActionAllowed() is true (Foldable.updateActionEventFold,
+                -- run on every client update tick), and nothing else reads it, so this only
+                -- affects the HUD entry. AI keeps vanilla behaviour, as above.
+                local origGetIsFoldActionAllowed = vehicle.getIsFoldActionAllowed
+                if origGetIsFoldActionAllowed ~= nil then
+                    vehicle.getIsFoldActionAllowed = function(v)
+                        if SlurryPipeSystemOverride ~= nil
+                        and SlurryPipeSystemOverride.isAIControlled ~= nil
+                        and SlurryPipeSystemOverride.isAIControlled(v) then
+                            return origGetIsFoldActionAllowed(v)
+                        end
+                        return false
+                    end
+                end
+                -- The fold animation IS the changeover lever: its toggleCover limits now apply
+                -- to the SPS direction (SPSM_Flow installCoverGate). <pump allowCoverInPressure="true"/>: the
+                -- gate still runs, but so that the fold limits never block the cover (either mode).
+                if ownedAnims[foldOwned] == "directionAnimation" then
+                    self:installCoverGate(vehicle, entry.allowCoverInPressure == true)
+                end
                 print(string.format(
                     "[SPS] foldable driving animation '%s' on %s disarmed — the animation is SPS-driven (%s); fold control remains for players without SPS",
                     tostring(foldOwned), tostring(vehicle.configFileName), tostring(ownedAnims[foldOwned])))
@@ -3120,6 +3154,18 @@ function SlurryPipeManager:registerVehicle(vehicle)
         end
         if entry.vacPumpFilling ~= nil or entry.vacPumpFull ~= nil then
         end
+    end
+
+    -- Gravity-flow sound (slurry leaving through a pipe / coupler without the pump: gravity, leaks). Optional per tanker
+    -- as <sounds><gravityFlow .../></sounds>; without it SPSFillSound loads sounds/spsGravityFlowSound.xml on first use.
+    entry.gravityFlowSample = nil
+    entry._gravityFlowTried = nil
+    if vehicle.isClient and xmlFile:hasProperty(kp .. "slurryPipeSystem.sounds.gravityFlow") then
+        entry.gravityFlowSample = g_soundManager:loadSampleFromXML(
+            xmlFile, kp .. "slurryPipeSystem.sounds", "gravityFlow",
+            vehicle.baseDirectory, vehicle.components, 0,
+            AudioGroup.VEHICLE, vehicle.i3dMappings, vehicle)
+        entry._gravityFlowTried = entry.gravityFlowSample ~= nil or nil
     end
 
     -- Build sourceEntry now so chain termini and conduit resolution can use it.
@@ -3489,6 +3535,11 @@ function SlurryPipeManager:unregisterVehicle(vehicle)
                 g_soundManager:stopSample(entry.vacPumpFull)
                 g_soundManager:deleteSample(entry.vacPumpFull)
                 entry.vacPumpFull = nil
+            end
+            if entry.gravityFlowSample ~= nil then
+                g_soundManager:stopSample(entry.gravityFlowSample)
+                g_soundManager:deleteSample(entry.gravityFlowSample)
+                entry.gravityFlowSample = nil
             end
             if entry.hudExtension ~= nil then
                 if g_currentMission ~= nil and g_currentMission.hud ~= nil then
@@ -4860,6 +4911,7 @@ function SlurryPipeManager:saveCouplingConnections(savePath)
     xmlFile:setInt("slurryPipeSystem#selectedColorIndex", self.currentPipeColorIndex)
     xmlFile:setBool("slurryPipeSystem#realismEnabled", self.realismEnabled)
     xmlFile:setBool("slurryPipeSystem#ibcPersistWhenEmpty", self.ibcPersistWhenEmpty == true)
+    xmlFile:setBool("slurryPipeSystem#tubPersistWhenEmpty", self.tubPersistWhenEmpty == true)   -- [SPS 1.0.2.1]
     xmlFile:setBool("slurryPipeSystem#featureThicknessFlow", self.featureToggles.thicknessFlow ~= false)
     xmlFile:setBool("slurryPipeSystem#featureBlockages",     self.featureToggles.blockages     ~= false)
     xmlFile:setBool("slurryPipeSystem#featureLengthFalloff", self.featureToggles.lengthFalloff ~= false)
@@ -5239,6 +5291,8 @@ function SlurryPipeManager:loadCouplingConnections(savePath)
     self.realismEnabled = xmlFile:getBool("slurryPipeSystem#realismEnabled", legacyMaster)
     self.ibcPersistWhenEmpty = xmlFile:getBool("slurryPipeSystem#ibcPersistWhenEmpty", false)
     self:applyIbcPersistSetting()
+    self.tubPersistWhenEmpty = xmlFile:getBool("slurryPipeSystem#tubPersistWhenEmpty", false)   -- [SPS 1.0.2.1]
+    if self.applyTubPersistSetting ~= nil then self:applyTubPersistSetting() end
     self.featureToggles = self.featureToggles or {}
     self.featureToggles.thicknessFlow = xmlFile:getBool("slurryPipeSystem#featureThicknessFlow", true)
     self.featureToggles.blockages     = xmlFile:getBool("slurryPipeSystem#featureBlockages",     true)

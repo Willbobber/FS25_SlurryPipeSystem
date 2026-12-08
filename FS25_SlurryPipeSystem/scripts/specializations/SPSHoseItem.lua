@@ -168,6 +168,7 @@ function SPSHoseItem.initSpecialization()
         sg:register(XMLValueType.BOOL,   base .. "#lane",      "Coupling belongs to the 80 mm liquid-lane system", false)
         sg:register(XMLValueType.BOOL,   base .. "#sprayer",   "Coupling belongs to the fert / herb sprayer system", false)
         sg:register(XMLValueType.BOOL,   base .. "#valveOpen", "Valve of that coupling was open (slurry coupler valve / lane fitting ball valve)", false)
+        sg:register(XMLValueType.BOOL,   base .. "#handValveOpen", "Hand valve of a manualValve coupler (fert / herb silo) was open", false)
         sg:register(XMLValueType.STRING, base .. "#joinPipe",  "Unique id of the pipe this end is joined to")
         sg:register(XMLValueType.INT,    base .. "#joinEnd",   "End index (1 / 2) on that pipe")
         -- [SPS 1.0.1.8] stowed on a vehicle's pipe holder (SPSHoseItem:spsStow)
@@ -464,6 +465,7 @@ function SPSHoseItem:onLoad(savegame)
                     isLane      = savegame.xmlFile:getValue(eKey .. "#lane", false),
                     isSprayer   = savegame.xmlFile:getValue(eKey .. "#sprayer", false),
                     valveOpen   = savegame.xmlFile:getValue(eKey .. "#valveOpen", false),
+                    handValveOpen = savegame.xmlFile:getValue(eKey .. "#handValveOpen", false),
                     joinPipe    = savegame.xmlFile:getValue(eKey .. "#joinPipe"),
                     joinEnd     = savegame.xmlFile:getValue(eKey .. "#joinEnd"),
                 }
@@ -504,6 +506,8 @@ function SPSHoseItem:saveToXMLFile(xmlFile, key, usedModNames)
             local vOpen = (e.coupling.isLiquidLane and e.coupling.ballValveOpen)
                 or (not e.coupling.isLiquidLane and e.coupling.valveType ~= SPS_VALVE_TYPE_HYDRAULIC and e.coupling.valveOpen)
             if vOpen == true then xmlFile:setValue(eKey .. "#valveOpen", true) end
+            -- [SPS 1.0.2.1] the hand valve of a manualValve coupler (fert / herb silo) is its own state, not the flow (B)
+            if e.coupling.manualValve and e.coupling.ballValveOpen then xmlFile:setValue(eKey .. "#handValveOpen", true) end
         end
         local other = e.joinedTo ~= nil and e.joinedTo.pipe or nil
         local otherId = other ~= nil and other.getUniqueId ~= nil and other:getUniqueId() or nil
@@ -803,7 +807,8 @@ function SPSHoseItem:spsAttachEnd(idx, coupling, object, isPlaceable)
     coupling.physPipe, coupling.physPipeEnd = self, idx
     -- slurry couplers: the connector animation (clamp handles) closes on the pipe, as on a hose connect.
     -- 80 mm lane fittings: NOTHING moves on plug - their handle is the fitting VALVE (R at the fitting).
-    if SPSCouplerAnimator ~= nil and coupling.connectorAnim ~= nil and not coupling.isLiquidLane then
+    -- [SPS 1.0.2.1] manualValve couplers (fert / herb silo): the same - the handle is a valve, opened by hand (R)
+    if SPSCouplerAnimator ~= nil and coupling.connectorAnim ~= nil and not coupling.isLiquidLane and not coupling.manualValve then
         SPSCouplerAnimator.play(coupling.connectorAnim, 1)
     end
     if self.isServer then
@@ -905,7 +910,7 @@ function SPSHoseItem:spsDetachEnd(idx)
     local coupling = e.coupling
     if coupling ~= nil and coupling.physPipe == self then
         coupling.physPipe, coupling.physPipeEnd = nil, nil
-        if coupling.isLiquidLane then
+        if coupling.isLiquidLane or coupling.manualValve then
             -- the fitting valve closes with the pipe off (state + handle), so the next plug starts closed
             coupling.ballValveOpen = false
             local anim = coupling.valveAnim or coupling.connectorAnim

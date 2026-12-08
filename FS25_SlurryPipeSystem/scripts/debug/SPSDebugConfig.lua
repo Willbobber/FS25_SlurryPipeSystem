@@ -117,6 +117,7 @@ SPSDebugConfig.channels = {
     ["SPSM_LiquidLanes"]               = false,  -- [SPS LL] register / connect / flow trace  (TEMP ON 2026-11-09 bowser test)
     ["SPSLiquidLaneControl"]           = false,  -- [SPS LL CTRL] walk-up control trace       (TEMP ON 2026-11-09 bowser test)
     ["SPSLiquidLaneEvent"]             = false, -- [SPS LL EVT] MP event trace
+    ["SPSM_Dosing"]                    = false, -- [SPS DOSE] dosing bowser: per-second dose line (IBC / water litres)
     ["SPSM_Preview"]                   = false, -- [SPS PREVIEW] build-menu preview dressing
 
     -- --------------------------------------------------------- buying station

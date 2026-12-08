@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bailey Bowser (RossN Mods, FS25_BaileyBowser) -->
+
+<!-- FS25_SlurryPipeSystem - Vehicle fillPoints.xml -->
+<!-- Author: Oscar Mods -->
+<!-- Version: 1.0.2.1 -->
+
+<!-- DOSING BOWSER for the sprayer system (scripts/manager/SPSM_Dosing.lua, physical pipe mode):
+     the 18,000 l tank carries WATER, chemical IBCs ride on the front deck under the bowser's own tension belts.
+     The chemical never goes into the tank: it is dosed into the water on the way out to the sprayer.
+
+     Four fittings, each with its own valve (R at the fitting), role="..." says what each is for:
+       01 / 02  role="CHEM"   one IBC each, by a bought pipe to the IBC's coupler. Valve open = that IBC is used.
+                              Both open = the same litres from each; one runs dry = the other carries on.
+                              Two different chemicals cannot both be open.
+       03       role="WATER"  water IN only (from a tanker or a water point). At a washout station it also drains.
+       04       role="OUT"    to a sprayer only. The sprayer's own B / Y run the flow. With an IBC valve open the
+                              sprayer gets ready mix at the "Chem mix ratio" setting, with none open plain water.
+     Standing at the control node shows the level of every IBC connected by pipe.
+
+     The root stays <liquidPipeSystem> (a bowser is a tank on the liquid lanes, not a sprayer); the coupler nodes
+     carry the sprayer-system names because that is the system this bowser feeds.
+     The bowser mod itself is NOT edited. Nodes come from nodeTree.i3d in this folder, under containers named
+     after a live node of the vehicle ("bowser_root").
+     Listed under <liquidVehicleConfigs> in spsConfigManifest.xml. -->
+
+<!-- disableFillTrigger: switches off both vanilla refills of the bowser XML - <waterTrailer> ("Refill mobile water tanker"
+     near water) and <fillTriggerVehicle> (R = refill for any machine standing next to
+     it). Switched off here - liquid only leaves this bowser by pipe. -->
+<liquidPipeSystem disableFillTrigger="true">
+    <nodeTree filename="nodeTree.i3d"/>
+    <!-- The rear doors are the bowser XML's own fold animation ("folding", open = animation time 1). N at the control
+         node opens / closes them, and nothing flows through fittings 03 / 04 unless they are fully open. -->
+    <flowDoor openTime="1"/>
+    <flow litersPerSecond="40"/>
+    <liquidPipeCouplings>
+        <!-- 01 front right / 02 front left: water hose connector + ball valve (connectorAnimation 4, as the Supercis) -->
+        <liquidPipeCoupling id="1" mountNodeName="SPS_sprayerPipeCoupler01" role="CHEM"  fillUnitIndex="1" maxPipeLength="7.5" connectorAnimation="4"/>
+        <liquidPipeCoupling id="2" mountNodeName="SPS_sprayerPipeCoupler02" role="CHEM"  fillUnitIndex="1" maxPipeLength="7.5" connectorAnimation="4"/>
+        <!-- 03 / 04 rear right, inside the rear doors: hose connector only, no ball valve mesh (the valves work, nothing swings) -->
+        <liquidPipeCoupling id="3" mountNodeName="SPS_sprayerPipeCoupler03" role="WATER" fillUnitIndex="1" maxPipeLength="7.5"/>
+        <liquidPipeCoupling id="4" mountNodeName="SPS_sprayerPipeCoupler04" role="OUT"   fillUnitIndex="1" maxPipeLength="7.5"/>
+    </liquidPipeCouplings>
+    <liquidPumpControls>
+        <liquidPumpControl id="1" nodeName="SPS_liquidControlNode" radius="1.5"/>
+    </liquidPumpControls>
+    <!-- [2026-11-18] pipe racks along both sides of the tank (nodeTree: pipeHolders / SPS_pipeHolder01 right, 02 left).
+         Two water hoses each: placements water01 / water02, 13 points = a 4 m hose. Physical pipe mode. -->
+    <pipeHolders>
+        <pipeHolder id="1" nodeName="SPS_pipeHolder01" radius="2.0">
+            <placement node="water01" pipes="WATER"/>
+            <placement node="water02" pipes="WATER"/>
+        </pipeHolder>
+        <pipeHolder id="2" nodeName="SPS_pipeHolder02" radius="2.0">
+            <placement node="water01" pipes="WATER"/>
+            <placement node="water02" pipes="WATER"/>
+        </pipeHolder>
+    </pipeHolders>
+</liquidPipeSystem>

@@ -556,6 +556,7 @@ For a placeable that feeds **sprayers**. Simpler — no fill plane, source comes
 | `sprayerPipeCoupling#maxPipeLength`      | 7.5     | Max pipe span (m). |
 | `sprayerPipeCoupling#connectorAnimation` | —       | Optional coupler animation id. |
 | `sprayerPipeCoupling#valveAnimation`     | —       | Optional valve animation id. |
+| `sprayerPipeCoupling#manualValve`        | `false` | `true` = with a physical (bought) pipe on the coupler its handle (`valveAnimation`, else `connectorAnimation`) is a hand valve: it does not move on plugging in, the player opens / closes it with R at the coupler, nothing flows while it is shut and the pipe cannot be unplugged while it is open. Original pipe mode is unchanged. |
 | `sprayerPipeCoupling#fillType`           | —       | Optional fixed-type restriction: only this fill type passes through this coupler, in either direction. |
 | `sprayerPipeCoupling#capacity`           | —       | Optional per-coupler capacity in litres, added to the store for this coupler's type (each coupler = one physical tank; same-type couplers sum). Requires `#fillType` or a dynamic declaration below. |
 | `sprayerPipeCoupling#fillTypes`          | —       | Dynamic compartment: a space-separated fill type name list, or `ANY` — see below. Requires `#capacity`. |

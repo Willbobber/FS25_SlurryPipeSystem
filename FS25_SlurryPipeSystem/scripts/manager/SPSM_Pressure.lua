@@ -73,6 +73,24 @@ function SlurryPipeManager:usesPressureModel(vehicleOrEntry)
     return true
 end
 
+-- Single owner of the pressure-model HUD label (spreader HUD and vehicle info box).
+-- "Vacuum" while the tank holds suction (stored pressure negative, fill side),
+-- "Pressure" while it holds positive pressure (discharge side). Near 0 bar the label
+-- follows the direction the tank is SET to. Returns an l10n key.
+function SlurryPipeManager:getPressureLabelKey(vehicle)
+    local st = self:getVehicleState(vehicle)
+    local p  = (st ~= nil and st.pressure) or 0
+    local isVacuum
+    if p <= -0.05 then
+        isVacuum = true
+    elseif p >= 0.05 then
+        isVacuum = false
+    else
+        isVacuum = (st == nil) or (st.direction ~= SPS_DIRECTION_DISCHARGE)
+    end
+    return isVacuum and "sps_hudVacuum" or "sps_hudPressure"
+end
+
 -- Returns a short HUD string for the stored pressure, e.g. "+1.2 Bar", "-0.8 Bar",
 -- or "0.0 Bar" at rest. Returns nil only when this vehicle has no pressure system at
 -- all (not registered, open-top/exempt, or a fert/herb sprayer). Used by the
@@ -141,15 +159,19 @@ function SlurryPipeManager:getPressureInfoText(vehicle)
     -- Conduit pumps have their own HUD; no per-tanker gauge here.
     if entry.pumpType == "conduit" then return nil end
 
-    -- vacuum (and any other pressure-model tanker): stored ±bar gauge.
+    -- vacuum (and any other pressure-model tanker): stored ±bar gauge, explicit + on the pressure side.
     local p = (entry.state ~= nil and entry.state.pressure) or 0
-    local sign = ""
-    if p >= 0.05 then
-        sign = "+"
-    elseif p <= -0.05 then
-        sign = "-"
-    end
-    return string.format("%s%.1f Bar", sign, math.abs(p))
+    return SlurryPipeManager.formatBar(p, true) .. " Bar"
+end
+
+-- Shared HUD pressure number: 2 decimals with trailing zeros dropped (+1.5, -0.94, 0). Rounded first, so anything
+-- that rounds to 0.00 reads "0" with no sign. explicitPlus = show "+" on positive values.
+function SlurryPipeManager.formatBar(p, explicitPlus)
+    local r = math.floor(math.abs(p or 0) * 100 + 0.5) / 100
+    if r == 0 then return "0" end
+    local s = string.format("%.2f", r):gsub("0+$", ""):gsub("%.$", "")
+    if (p or 0) < 0 then return "-" .. s end
+    return (explicitPlus and "+" or "") .. s
 end
 
 -- Returns (scalar, usesPressure) for a vehicle's flow rate.
@@ -360,13 +382,39 @@ function SlurryPipeManager:couplingSucksAir(vEntry, coupling)
     return true
 end
 
--- [SPS 1.0.2.0 B3] The first coupling of this vehicle that is open to air (see couplingSucksAir), or nil.
-function SlurryPipeManager:findAirCoupling(vEntry)
-    if vEntry == nil or vEntry.couplingEntries == nil then return nil end
-    for _, c in ipairs(vEntry.couplingEntries) do
-        if self:couplingSucksAir(vEntry, c) then return c end
+-- Every slurry coupling on this tank: its own, plus those of implements with <attachedCouplers> hitched to it (a dribble
+-- bar's coupler runs on this tank's pump and pressure - getCouplerHost, SPSM_Flow). fn(ownerEntry, coupling) returns
+-- true to stop; the result is then that coupling. ownerEntry is the entry the coupling belongs to (its valve state).
+-- [SPS 1.0.2.1] fn is called as fn(self, ownerEntry, coupling): plain functions, no closure built per tick.
+function SlurryPipeManager:findTankCoupling(vEntry, fn)
+    if vEntry == nil then return nil end
+    if vEntry.couplingEntries ~= nil then
+        for _, c in ipairs(vEntry.couplingEntries) do
+            if fn(self, vEntry, c) then return c end
+        end
+    end
+    for _, e in ipairs(self.registeredVehicles) do
+        if e ~= vEntry and e.attachedCouplers == true and e.couplingEntries ~= nil
+        and self:getCouplerHost(e.vehicle) == vEntry.vehicle then
+            for _, c in ipairs(e.couplingEntries) do
+                if fn(self, e, c) then return c end
+            end
+        end
     end
     return nil
+end
+
+local function couplingIsAir(mgr, e, c)
+    return mgr:couplingSucksAir(e, c)
+end
+
+local function couplingIsOpenPath(mgr, e, c)
+    return (c.isConnected and c.valveOpen) or mgr:couplingSucksAir(e, c)
+end
+
+-- [SPS 1.0.2.0 B3] The first coupling of this tank that is open to air (see couplingSucksAir), or nil.
+function SlurryPipeManager:findAirCoupling(vEntry)
+    return self:findTankCoupling(vEntry, couplingIsAir)
 end
 
 -- True if any flow path is open on this vehicle: the fill-arm cab valve, the
@@ -377,13 +425,8 @@ end
 -- handle still open), which no open hole can do.
 function SlurryPipeManager:isAnyValveOpen(vEntry, state)
     if state.valveOpen or state.spreaderValveOpen then return true end
-    if vEntry.couplingEntries ~= nil then
-        for _, c in ipairs(vEntry.couplingEntries) do
-            if c.isConnected and c.valveOpen then return true end
-            if self:couplingSucksAir(vEntry, c) then return true end
-        end
-    end
-    return false
+    -- the tank's own couplings and an attached dribble bar's (findTankCoupling)
+    return self:findTankCoupling(vEntry, couplingIsOpenPath) ~= nil
 end
 
 function SlurryPipeManager:updatePressure(dt)
@@ -586,7 +629,12 @@ function SlurryPipeManager:updatePressure(dt)
             and self.shearBoltEnabled ~= false then
                 SPSShearBolt.update(self, vEntry, dt)
             end
-            if math.abs((state._lastLoggedPressure or 999) - p) >= 0.1 then
+            -- Sync / log at the 0.1 bar quantum while the pressure moves, plus ONCE when it settles (unchanged since the
+            -- last tick) on a value not yet sent - so a client's HUD shows the exact held value (e.g. -0.94 bar at
+            -- maxVacuum) instead of the last 0.1 step, without a per-tick event stream.
+            local settled = state._prevTickPressure == p and state._lastLoggedPressure ~= p
+            state._prevTickPressure = p
+            if settled or math.abs((state._lastLoggedPressure or 999) - p) >= 0.1 then
                 state._lastLoggedPressure = p
                 -- [SPS MP] Sync the new pressure to clients so their HUD/gauge (which
                 -- read state.pressure) reflect it. Server-only; gated to the same

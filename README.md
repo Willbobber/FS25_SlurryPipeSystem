@@ -7,8 +7,29 @@ physically connect tanker fill arms or pipes, run a PTO-driven pump, build press
 flow direction, and watch slurry move through real plumbing — with a slurry that actually
 thickens, crusts and blocks if you neglect it.
 
-Current version: **1.0.2.0** — full list of changes in `RELEASE_NOTES_V1.0.2.0.md` inside the mod
-(1.0.1.9 changes in `RELEASE_NOTES_V1.0.1.9.md`, 1.0.1.8 in `RELEASE_NOTES_V1.0.1.8.md`).
+Current version: **1.0.2.1** — full list of changes in `RELEASE_NOTES_V1.0.2.1.md` inside the mod.
+
+---
+
+## What's new in 1.0.2.1
+
+- **Fill a hand tub from an IBC** — hold a tub, stand next to an IBC and press **R**.
+- **Fill an IBC from the fert / herb silo** — pipe the silo to an IBC and press **B** at the silo.
+- **"Fill to" amount** — when loading a sprayer, or filling an IBC from the silo, choose the level
+  to stop at: **Ctrl+B** steps through set amounts, **Ctrl+T** lets you type the litres.
+- **Hand valve on the fert / herb silo** (bought pipes) — the valve no longer opens when a pipe is
+  plugged in; **R** at the coupler opens and closes it.
+- **Remove empty IBCs and hand tubs** — **Ctrl+R** next to an empty one.
+- **Dosing bowser** — a water bowser that carries chemical IBCs and mixes on the way out to the
+  sprayer, with a source selector (water, one IBC, or automatic mix). Support for the Bailey Bowser
+  is included.
+- **Interactive Control support** — pump, direction, flow valve and spreader valve on click points
+  when FS25_interactiveControl is installed.
+- **Gravity-flow sound**, and HUD pressure to two decimals.
+- **Fixes** — top fill opening in the wrong pump mode, spreader HUD always reading "Vacuum",
+  dribble bar couplers (leak, vacuum vent, discharge sound), two-mode bar outlets on the HUD,
+  "Direction is zero" log spam, exact held pressure for multiplayer clients, hand tubs dropping
+  out of the hands while filling.
 
 ---
 
@@ -170,6 +191,7 @@ Animal drinking water in and milk out by pipe | **SPS_README_05_Animal_Water.md*
 Use physical pipes, pipe holders and the docking station | **SPS_README_06_Physical_Pipes.md**
 Use the SPS Tower Mixer | **SPS_README_07_Tower_Mixer.md**
 Use the MKS 8 tanker, coupler reach and arcs, settings (new in 1.0.2.0) | **SPS_README_08_New_in_1.0.2.0.md**
+Fill tubs and IBCs, "Fill to" amount, silo hand valve, dosing bowser (new in 1.0.2.1) | **SPS_README_09_New_in_1.0.2.1.md**
 Understand thickness, crust and mixing | **SlurryPipeSystem_SlurryGuide.md**
 
 ---
@@ -209,10 +231,8 @@ and is **not** a supported way to add your own content — use the embedded path
 ```
 FS25_SlurryPipeSystem/
 ├── modDesc.xml
-├── RELEASE_NOTES_V1.0.2.0.md                  ← everything since 1.0.1.9
-├── RELEASE_NOTES_V1.0.1.9.md                  ← everything since 1.0.1.8
-├── RELEASE_NOTES_V1.0.1.8.md                  ← everything since 1.0.1.7
-├── SPS_README_01 … 08_*.md                    ← player / modder guides (see documentation map)
+├── RELEASE_NOTES_V1.0.2.1.md                  ← everything since 1.0.2.0
+├── SPS_README_01 … 09_*.md                    ← player / modder guides (see documentation map)
 ├── SlurryPipeSystem_SlurryGuide.md            ← thickness, crust and mixing explained
 │
 ├── configs/
@@ -229,7 +249,8 @@ FS25_SlurryPipeSystem/
 │   ├── hoses/spsPipe.xml                       ← the physical pipe (one shop item, all types)
 │   ├── dockingStation/                         ← SPS Docking Station
 │   ├── PTOSlurryPump/                          ← PTO Slurry Pump
-│   └── towerMixer/                             ← SPS Tower Mixer
+│   ├── towerMixer/                             ← SPS Tower Mixer
+│   └── …                                       ← the SPS tankers, sprayer and bowser builds
 │
 ├── placeables/                                 ← Cow Barn Medium (SPS), fert/herbicide silo,
 │                                                  Börger separator, water-course brushes
@@ -307,6 +328,11 @@ SPS writes only warnings, errors and a couple of status lines to `log.txt`. Rout
 - **Soil & Fertilizer (TheCodingDad, FS25_SoilFertilizer)** — all twelve S&F custom liquid
   IBC tanks are recognised: SPS spawns the matching branded IBC for a connected sprayer's
   fill type, with correct labelling and pipe connections. No S&F files are touched.
+- **Bailey Bowser (RossN Mods, FS25_BaileyBowser)** — works as a dosing bowser for the sprayer
+  system: chemical IBCs on its deck are dosed into the tank's water on the way out to the sprayer.
+  No Bailey Bowser files are touched.
+- **Interactive Control (FS25_interactiveControl)** — the pump, direction, flow valve and spreader
+  valve can be put on click points.
 - **Buyable Manure And Other (BartsoNv3, FS25_BuyableManureAndOther)** — the liquid manure
   buying station registers as a paid, infinite SPS pipe source, with a walk-up switch
   between its sold liquids. Purchases charge through the station's own pricing.

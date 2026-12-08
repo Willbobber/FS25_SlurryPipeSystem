@@ -268,6 +268,11 @@ function SlurryPipeManager:physPipeCanDisconnect(pipe, endIdx)
         if st ~= nil and st.valveOpen == true then return false, "warning_spsCloseValveFirst" end
         return true
     end
+    -- [SPS 1.0.2.1] the IBC end of a dosing bowser's line: its valve is the bowser fitting's (log 2026-11-18 13:50 - the
+    -- pipe came off the IBC with the line valve open and the bowser's water ran out of the loose end)
+    if c.doseLinkOf ~= nil and c.doseLinkOf.ballValveOpen then return false, "warning_spsCloseValveFirst" end
+    -- [SPS 1.0.2.1] a hand valve on a sprayer-system placeable (fert / herb silo, manualValve): shut it first
+    if c.manualValve and c.ballValveOpen then return false, "warning_spsCloseValveFirst" end
     -- a sprayer coupler (B = flow; valveOpen mirrors the sprayer state) still asks for the flow to be stopped first
     if c.isSprayerCoupling then
         if c.valveOpen then return false, "warning_spsCloseValveFirst" end
@@ -725,6 +730,12 @@ function SlurryPipeManager:_physEvaluateChain(pipe)
     local cA, cB = self:_physChainTerminals(pipe)
     if cA == nil or cB == nil or cA == cB then return false end
     if cA.isConnected or cB.isConnected then return false end
+    -- [SPS 1.0.2.1] dosing bowser fittings (role=...): an IBC line becomes a dose link, the water inlet / sprayer outlet
+    -- only pair with what they are for (SPSM_Dosing); anything it does not decide carries on below
+    if self._doseEvaluateChain ~= nil then
+        local handled, linked = self:_doseEvaluateChain(cA, cB, self:_physChainHasHose(pipe, "MILK"))
+        if handled then return linked end
+    end
     -- [SPS 1.0.2.0] both ends on ONE machine (William's log 2026-10-26 20:40: a pipe plugged into the Borger's IN and
     -- OUT couplers connected the separator to itself) - a loop is never a connection
     do
@@ -854,6 +865,10 @@ end
 -- between its outer couplings but leave both plugged-in ends where they are.
 function SlurryPipeManager:_physBreakChainFlow(pipe)
     local cA, cB = self:_physChainTerminals(pipe)
+    -- [SPS 1.0.2.1] an IBC line of a dosing bowser is a dose link, not a flow connection (SPSM_Dosing)
+    if cA ~= nil and cB ~= nil and self._doseBreakLink ~= nil and (cA.doseLink ~= nil or cA.doseLinkOf ~= nil) then
+        return self:_doseBreakLink(cA, "pipe joint broken")
+    end
     if cA == nil or cB == nil or not cA.isConnected or cA.connectedPartnerCoupling ~= cB then return false end
     cA._physKeepEnd = true
     self:_physApplyDisconnect(cA)
@@ -867,8 +882,8 @@ end
 -- still has a pipe end plugged in must stay closed (clamps shut, ball valve open).
 function SlurryPipeManager:_physResyncConnectorAnim(c)
     if c == nil or c.physPipe == nil or SPSCouplerAnimator == nil then return end
-    if c.isLiquidLane then
-        -- 80 mm fitting: the handle is the VALVE (player-driven) - it only ever shows ballValveOpen
+    if c.isLiquidLane or c.manualValve then
+        -- 80 mm fitting / manualValve coupler: the handle is the VALVE (player-driven) - it only ever shows ballValveOpen
         local anim = c.valveAnim or c.connectorAnim
         if anim ~= nil then SPSCouplerAnimator.play(anim, c.ballValveOpen and 1 or -1) end
         return
@@ -894,6 +909,7 @@ function SlurryPipeManager:applyPhysPipeDisconnect(pipe, endIdx)
     if e.coupling == nil then return false end
     local coupling = e.coupling
     local partner = coupling.connectedPartnerCoupling
+    if self._doseBreakLink ~= nil then self:_doseBreakLink(coupling) end   -- [SPS 1.0.2.1] IBC line of a dosing bowser
     if coupling.isConnected then
         self:_physApplyDisconnect(coupling)
     end
@@ -998,7 +1014,7 @@ function SlurryPipeManager:physQueueRestore(pipe, data)
         if r ~= nil then
             table.insert(self._physRestores, { pipe = pipe, idx = idx, owner = r.owner, couplingId = r.couplingId,
                 isPlaceable = r.isPlaceable == true, isLane = r.isLane == true, isSprayer = r.isSprayer == true,
-                joinPipe = r.joinPipe, joinEnd = r.joinEnd, valveOpen = r.valveOpen == true, ticks = 0 })
+                joinPipe = r.joinPipe, joinEnd = r.joinEnd, valveOpen = r.valveOpen == true, handValveOpen = r.handValveOpen == true, ticks = 0 })
             physLog("restore queued: %s end %d -> %s%s", tostring(pipe:spsGetHoseKey()), idx,
                 r.owner ~= nil and string.format("coupling id=%s of %s%s", tostring(r.couplingId), tostring(r.owner), r.isLane and " (lane)" or "") or "",
                 r.joinPipe ~= nil and string.format(" joined to %s end %s", tostring(r.joinPipe), tostring(r.joinEnd)) or "")
@@ -1098,6 +1114,10 @@ function SlurryPipeManager:_physTryResolveRestores()
                         end
                         if c.physPipe == nil and not c.isConnected then
                             self:physPipeConnect(pipe, r.idx, owner, r.isPlaceable, r.couplingId, r.isLane, r.isSprayer)
+                            -- [SPS 1.0.2.1] a hand valve (manualValve coupler) that was open at save time: open again
+                            if r.handValveOpen and c.manualValve and c.physPipe ~= nil and self.applySiloValve ~= nil then
+                                self:applySiloValve(owner, r.couplingId, true)
+                            end
                             if r.valveOpen then
                                 -- opened later by _physTryRestoreValves: a slurry coupler valve needs the whole chain
                                 -- connected first, which only happens once every end of the chain is back

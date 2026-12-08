@@ -23,18 +23,25 @@ SPSFillSound.HOLD_MS  = 500
 SPSFillSound.BIT_FILL = 1
 SPSFillSound.BIT_FLOW = 2
 SPSFillSound.BIT_DISCH = 4
-SPSFillSound.active   = {}   -- server: vehicle -> { fillT, flowT }
+SPSFillSound.BIT_GRAV = 8    -- emptying WITHOUT the pump (gravity / leak): the tanker's gravity-flow sound
+SPSFillSound.NUM_BITS = 4    -- SPSFillSoundEvent stream width
+SPSFillSound.MOD_DIR  = g_currentModDirectory   -- captured at load (only valid while the mod's files load)
+SPSFillSound.GRAVITY_SOUND_FILE = "sounds/spsGravityFlowSound.xml"
+SPSFillSound.active   = {}   -- server: vehicle -> { fillT, flowT, dischT, gravT }
 
 local S = SPSFillSound
 
--- server: liquid just moved into (isFilling) or out of a machine through a pipe
-function SPSFillSound.mark(vehicle, isFilling)
+-- server: liquid just moved into (isFilling) or out of a machine through a pipe.
+-- pumped = false: the machine is emptying WITHOUT its pump (gravity, a leak, stored-pressure taper, another
+-- machine's pump drawing from it). Its discharge sound is a pump sound on slurry tankers, so it is not played then;
+-- the gravity-flow sound (BIT_GRAV) and the pipe flow sound (BIT_FLOW) are.
+function SPSFillSound.mark(vehicle, isFilling, pumped)
     if g_server == nil or vehicle == nil or vehicle.isDeleted then return end
     local a = S.active[vehicle]
-    if a == nil then a = { fillT = -math.huge, flowT = -math.huge, dischT = -math.huge }; S.active[vehicle] = a end
+    if a == nil then a = { fillT = -math.huge, flowT = -math.huge, dischT = -math.huge, gravT = -math.huge }; S.active[vehicle] = a end
     local t = g_time or 0
     a.flowT = t
-    if isFilling then a.fillT = t else a.dischT = t end
+    if isFilling then a.fillT = t elseif pumped ~= false then a.dischT = t else a.gravT = t end
 end
 
 local function bitsOf(a, t)
@@ -42,7 +49,31 @@ local function bitsOf(a, t)
     if t - a.fillT < S.HOLD_MS then b = b + S.BIT_FILL end
     if t - a.flowT < S.HOLD_MS then b = b + S.BIT_FLOW end
     if t - a.dischT < S.HOLD_MS then b = b + S.BIT_DISCH end
+    if t - (a.gravT or -math.huge) < S.HOLD_MS then b = b + S.BIT_GRAV end
     return b
+end
+
+-- client: the gravity-flow sample of an SPS tanker. The tanker's own <sounds><gravityFlow> is loaded with its SPS config
+-- (SlurryPipeManager:registerVehicle); otherwise the SPS default file is loaded on first use. Owned by the entry and
+-- deleted with it.
+local function gravitySample(vehicle)
+    local mgr = g_slurryPipeManager
+    local entry = mgr ~= nil and mgr.getVehicleEntry ~= nil and mgr:getVehicleEntry(vehicle) or nil
+    if entry == nil then return nil end
+    if entry.gravityFlowSample == nil and not entry._gravityFlowTried then
+        entry._gravityFlowTried = true
+        local path = (S.MOD_DIR or "") .. S.GRAVITY_SOUND_FILE
+        local xml = XMLFile.loadIfExists("spsGravityFlowSound", path)
+        if xml ~= nil then
+            entry.gravityFlowSample = g_soundManager:loadSampleFromXML(xml, "sounds", "gravityFlow", S.MOD_DIR,
+                vehicle.components, 0, AudioGroup.VEHICLE, vehicle.i3dMappings, vehicle)
+            xml:delete()
+        end
+        if entry.gravityFlowSample == nil then
+            print(string.format("[SPS] WARNING: gravity-flow sound could not be loaded from %s", tostring(path)))
+        end
+    end
+    return entry.gravityFlowSample
 end
 
 -- every peer: switch the sounds of one machine
@@ -80,6 +111,17 @@ function SPSFillSound.apply(vehicle, bits)
             vehicle.spsDischSoundOurs = nil
         end
     end
+    -- an SPS tanker emptying without its pump: the gravity-flow sound
+    local gravOn = math.floor(bits / S.BIT_GRAV) % 2 == 1
+    local gsmp = (gravOn or vehicle._spsGravSoundOn) and gravitySample(vehicle) or nil
+    if gsmp ~= nil then
+        if gravOn and not g_soundManager:getIsSamplePlaying(gsmp) then
+            g_soundManager:playSample(gsmp)
+        elseif not gravOn and g_soundManager:getIsSamplePlaying(gsmp) then
+            g_soundManager:stopSample(gsmp)
+        end
+    end
+    vehicle._spsGravSoundOn = gravOn or nil
     -- the SPS pipe flow sound of a sprayer config
     local entry = g_slurryPipeManager ~= nil and g_slurryPipeManager.getSprayerVehicleEntry ~= nil
         and g_slurryPipeManager:getSprayerVehicleEntry(vehicle) or nil
@@ -140,13 +182,13 @@ end
 
 function SPSFillSoundEvent:readStream(streamId, connection)
     self.vehicle = NetworkUtil.readNodeObject(streamId)
-    self.bits    = streamReadUIntN(streamId, 3)
+    self.bits    = streamReadUIntN(streamId, SPSFillSound.NUM_BITS)
     self:run(connection)
 end
 
 function SPSFillSoundEvent:writeStream(streamId, connection)
     NetworkUtil.writeNodeObject(streamId, self.vehicle)
-    streamWriteUIntN(streamId, self.bits, 3)
+    streamWriteUIntN(streamId, self.bits, SPSFillSound.NUM_BITS)
 end
 
 function SPSFillSoundEvent:run(connection)

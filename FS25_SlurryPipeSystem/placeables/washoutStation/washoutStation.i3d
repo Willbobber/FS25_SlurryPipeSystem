@@ -31,7 +31,7 @@
 
 
   <Materials>
-    <Material name="brassScratched_mat" materialId="190" customShaderId="16" customShaderVariation="vmaskUV2">
+    <Material name="brassScratched_mat" materialId="5" customShaderId="16" customShaderVariation="vmaskUV2">
       <Texture fileId="13"/>
       <Normalmap fileId="14"/>
       <Glossmap fileId="15"/>
@@ -41,21 +41,21 @@
       <CustomParameter name="scratches_dirt_snow_wetness" value="0.15 0.5 0 0"/>
       <CustomParameter name="colorScale" value="0.9647 0.7913 0.3095"/>
     </Material>
-    <Material name="concrete_mat" materialId="191" customShaderId="4">
+    <Material name="concrete_mat" materialId="6" customShaderId="4">
       <Texture fileId="1"/>
       <Normalmap fileId="2"/>
       <Glossmap fileId="3"/>
       <Custommap name="mMaskMap" fileId="5"/>
     </Material>
-    <Material name="lambert1" materialId="258" diffuseColor="0.8 0.8 0.8 1" specularColor="0.501961 1 0">
+    <Material name="lambert1" materialId="7" diffuseColor="0.8 0.8 0.8 1" specularColor="0.501961 1 0">
     </Material>
-    <Material name="metalGrid_mat" materialId="192" customShaderId="4">
+    <Material name="metalGrid_mat" materialId="8" customShaderId="4">
       <Texture fileId="10"/>
       <Normalmap fileId="11"/>
       <Glossmap fileId="12"/>
       <Custommap name="mMaskMap" fileId="5"/>
     </Material>
-    <Material name="rubber_mat" materialId="193" customShaderId="16" customShaderVariation="vmaskUV2">
+    <Material name="rubber_mat" materialId="9" customShaderId="16" customShaderVariation="vmaskUV2">
       <Texture fileId="13"/>
       <Normalmap fileId="14"/>
       <Glossmap fileId="25"/>
@@ -65,7 +65,7 @@
       <CustomParameter name="scratches_dirt_snow_wetness" value="0 0.25 0 0"/>
       <CustomParameter name="colorScale" value="0.02 0.02 0.8"/>
     </Material>
-    <Material name="rubber_mat" materialId="194" customShaderId="16" customShaderVariation="vmaskUV2">
+    <Material name="rubber_mat" materialId="10" customShaderId="16" customShaderVariation="vmaskUV2">
       <Texture fileId="13"/>
       <Normalmap fileId="14"/>
       <Glossmap fileId="25"/>
@@ -75,7 +75,7 @@
       <CustomParameter name="scratches_dirt_snow_wetness" value="0 0.3 0 0"/>
       <CustomParameter name="colorScale" value="0.02 0.02 0.8"/>
     </Material>
-    <Material name="silverScratched_mat" materialId="195" customShaderId="16" customShaderVariation="vmaskUV2">
+    <Material name="silverScratched_mat" materialId="11" customShaderId="16" customShaderVariation="vmaskUV2">
       <Texture fileId="13"/>
       <Normalmap fileId="14"/>
       <Glossmap fileId="15"/>
@@ -84,7 +84,7 @@
       <Custommap name="detailDiffuse" fileId="19"/>
       <CustomParameter name="scratches_dirt_snow_wetness" value="0.15 0.5 0 0"/>
     </Material>
-    <Material name="silverScratched_mat" materialId="196" customShaderId="16" customShaderVariation="vmaskUV2">
+    <Material name="silverScratched_mat" materialId="12" customShaderId="16" customShaderVariation="vmaskUV2">
       <Texture fileId="13"/>
       <Normalmap fileId="14"/>
       <Glossmap fileId="25"/>
@@ -93,7 +93,7 @@
       <Custommap name="detailDiffuse" fileId="19"/>
       <CustomParameter name="scratches_dirt_snow_wetness" value="0 0.3 0 0"/>
     </Material>
-    <Material name="silverScratched_mat" materialId="327" customShaderId="16" customShaderVariation="vmaskUV2">
+    <Material name="silverScratched_mat" materialId="13" customShaderId="16" customShaderVariation="vmaskUV2">
       <Texture fileId="13"/>
       <Normalmap fileId="14"/>
       <Glossmap fileId="25"/>
@@ -109,58 +109,58 @@
   </Shapes>
 
   <Scene>
-    <TransformGroup name="washoutStation" nodeId="203">
-      <TransformGroup name="clearAreas" translation="-2.3905 0 1.54313" rotation="180 1.86693e-05 180" nodeId="232">
-        <TransformGroup name="clearAreaStart01" nodeId="233">
-          <TransformGroup name="clearAreaHeight01" translation="-4.781 0 0" nodeId="234"/>
-          <TransformGroup name="clearAreaWidth01" translation="0 0 3.3475" nodeId="235"/>
+    <TransformGroup name="washoutStation" nodeId="20">
+      <TransformGroup name="clearAreas" translation="-2.3905 0 1.54313" rotation="180 1.86693e-05 180" nodeId="21">
+        <TransformGroup name="clearAreaStart01" nodeId="22">
+          <TransformGroup name="clearAreaHeight01" translation="-4.781 0 0" nodeId="23"/>
+          <TransformGroup name="clearAreaWidth01" translation="0 0 3.3475" nodeId="24"/>
         </TransformGroup>
       </TransformGroup>
-      <TransformGroup name="levelAreas" translation="-2.3905 0 1.54313" rotation="180 1.86693e-05 180" nodeId="236">
-        <TransformGroup name="levelAreaStart01" nodeId="237">
-          <TransformGroup name="levelAreaHeight01" translation="-4.781 0 0" nodeId="238"/>
-          <TransformGroup name="levelAreaWidth01" translation="0 0 3.3475" nodeId="239"/>
+      <TransformGroup name="levelAreas" translation="-2.3905 0 1.54313" rotation="180 1.86693e-05 180" nodeId="25">
+        <TransformGroup name="levelAreaStart01" nodeId="26">
+          <TransformGroup name="levelAreaHeight01" translation="-4.781 0 0" nodeId="27"/>
+          <TransformGroup name="levelAreaWidth01" translation="0 0 3.3475" nodeId="28"/>
         </TransformGroup>
       </TransformGroup>
-      <TransformGroup name="testAreas" translation="-2.3905 0 1.54313" rotation="180 1.86693e-05 180" nodeId="240">
-        <TransformGroup name="testAreaStart01" nodeId="241">
-          <TransformGroup name="testAreaEnd01" translation="-4.781 0 3.3475" nodeId="242"/>
+      <TransformGroup name="testAreas" translation="-2.3905 0 1.54313" rotation="180 1.86693e-05 180" nodeId="29">
+        <TransformGroup name="testAreaStart01" nodeId="30">
+          <TransformGroup name="testAreaEnd01" translation="-4.781 0 3.3475" nodeId="31"/>
         </TransformGroup>
       </TransformGroup>
-      <TransformGroup name="tipOcclusionUpdateAreas" translation="-2.3905 0 1.54313" rotation="180 1.86693e-05 180" nodeId="243">
-        <TransformGroup name="tipOcclusionUpdateAreaStart01" nodeId="244">
-          <TransformGroup name="tipOcclusionUpdateAreaEnd01" translation="-4.781 0 3.3475" nodeId="245"/>
+      <TransformGroup name="tipOcclusionUpdateAreas" translation="-2.3905 0 1.54313" rotation="180 1.86693e-05 180" nodeId="32">
+        <TransformGroup name="tipOcclusionUpdateAreaStart01" nodeId="33">
+          <TransformGroup name="tipOcclusionUpdateAreaEnd01" translation="-4.781 0 3.3475" nodeId="34"/>
         </TransformGroup>
       </TransformGroup>
-      <TransformGroup name="station" rotation="180 1.86693e-05 180" nodeId="246">
-        <TransformGroup name="storage" nodeId="247"/>
+      <TransformGroup name="station" rotation="180 1.86693e-05 180" nodeId="35">
+        <TransformGroup name="storage" nodeId="36"/>
       </TransformGroup>
-      <TransformGroup name="SPS_liquidPipeCoupler01" translation="-0.167757 0.818502 -0.380364" rotation="180 1.86693e-05 180" nodeId="248">
-        <TransformGroup name="SPS_liquidPipeCoupler01Arcs" nodeId="249">
-          <TransformGroup name="SPS_liquidPipeCoupler01Arc01" translation="1.5 0 -2.5" nodeId="250"/>
-          <TransformGroup name="SPS_liquidPipeCoupler01Arc02" translation="-1.5 0 -2.5" nodeId="251"/>
+      <TransformGroup name="SPS_sprayerPipeCoupler01" translation="-0.167757 0.818502 -0.380364" rotation="180 1.86693e-05 180" nodeId="37">
+        <TransformGroup name="SPS_sprayerPipeCoupler01Arcs" nodeId="38">
+          <TransformGroup name="SPS_sprayerPipeCoupler01Arc01" translation="1.5 0 -2.5" nodeId="39"/>
+          <TransformGroup name="SPS_sprayerPipeCoupler01Arc02" translation="-1.5 0 -2.5" nodeId="40"/>
         </TransformGroup>
-        <TransformGroup name="inNode" nodeId="252"/>
-        <TransformGroup name="outNode" nodeId="253"/>
+        <TransformGroup name="inNode" nodeId="41"/>
+        <TransformGroup name="outNode" nodeId="42"/>
       </TransformGroup>
-      <Shape name="concreteSlab" rotation="180 1.86693e-05 180" shapeId="1" clipDistance="300" nodeId="254" castsShadows="true" receiveShadows="true" materialIds="191,192">
-        <Shape name="washoutConnector" translation="0 0 1.19209e-07" rotation="-90 -3.23297e-05 -5.00896e-06" shapeId="2" clipDistance="300" nodeId="255" castsShadows="true" receiveShadows="true" materialIds="195,190">
-          <Shape name="waterHandle" translation="0.167757 -0.443278 0.505237" rotation="0 0 9.93876e-12" shapeId="3" clipDistance="300" nodeId="257" castsShadows="true" receiveShadows="true" materialIds="327,193"/>
-          <Shape name="dirtyWaterHandle" translation="-0.115188 -0.443278 0.505237" rotation="0 0 -6.03297e-12" shapeId="4" clipDistance="300" nodeId="256" castsShadows="true" receiveShadows="true" materialIds="196,194"/>
+      <Shape name="concreteSlab" rotation="180 1.86693e-05 180" shapeId="1" clipDistance="300" nodeId="43" castsShadows="true" receiveShadows="true" materialIds="6,8">
+        <Shape name="washoutConnector" translation="0 0 1.19209e-07" rotation="-90 -3.23297e-05 -5.00896e-06" shapeId="2" clipDistance="300" nodeId="44" castsShadows="true" receiveShadows="true" materialIds="11,5">
+          <Shape name="waterHandle" translation="0.167757 -0.443278 0.505237" rotation="0 0 9.93876e-12" shapeId="3" clipDistance="300" nodeId="45" castsShadows="true" receiveShadows="true" materialIds="13,9"/>
+          <Shape name="dirtyWaterHandle" translation="-0.115188 -0.443278 0.505237" rotation="0 0 -6.03297e-12" shapeId="4" clipDistance="300" nodeId="46" castsShadows="true" receiveShadows="true" materialIds="12,10"/>
         </Shape>
-        <Shape name="col" rotation="0 3.73387e-05 0" shapeId="5" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="262" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="258"/>
+        <Shape name="col" rotation="0 3.73387e-05 0" shapeId="5" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" nodeId="47" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="7"/>
       </Shape>
     </TransformGroup>
   </Scene>
 
   <UserAttributes>
-    <UserAttribute nodeId="255">
+    <UserAttribute nodeId="44">
       <Attribute name="originalNodeId" type="integer" value="446"/>
     </UserAttribute>
-    <UserAttribute nodeId="257">
+    <UserAttribute nodeId="45">
       <Attribute name="originalNodeId" type="integer" value="448"/>
     </UserAttribute>
-    <UserAttribute nodeId="256">
+    <UserAttribute nodeId="46">
       <Attribute name="originalNodeId" type="integer" value="448"/>
     </UserAttribute>
   </UserAttributes>

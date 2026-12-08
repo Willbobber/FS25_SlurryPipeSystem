@@ -376,6 +376,97 @@ function SlurryPipeManager:applyDirectionAndPurge(vehicle, newDir)
     -- Only on a real change: redundant re-applications must not re-swing it.
     if changed then
         self:updateDirectionAnimation(vehicle, false)
+        -- Top-fill cover gated by the changeover (see installCoverGate): close it when the
+        -- new direction puts the lever outside the cover's allowed range. Every peer runs
+        -- this funnel with the same state, so each closes it locally (noEventSend).
+        if vehicle._spsCoverGateInstalled and vehicle.spec_cover ~= nil
+        and (vehicle.spec_cover.state or 0) > 0 and vehicle.setCoverState ~= nil
+        and not self:isCoverAllowedAtDirectionPose(vehicle) then
+            vehicle:setCoverState(0, true)
+        end
+    end
+end
+
+-- Lever pose (direction-animation time) that the SPS state stands for: 0 = FILL (vacuum),
+-- 1 = DISCHARGE (pressure), 0.5 for a centre-off lever while the pump is off. Derived from
+-- state, not from the animation, so it is also right on a dedicated server (no visuals).
+function SlurryPipeManager:getDirectionPoseTime(vehicle)
+    local entry = self:getVehicleEntry(vehicle)
+    local state = self:getVehicleState(vehicle)
+    if state == nil then return nil end
+    local toPressure = state.direction == SPS_DIRECTION_DISCHARGE
+    if entry ~= nil and entry.directionAnimationCentreOff and state.pumpRunning ~= true then
+        return 0.5
+    end
+    return toPressure and 1 or 0
+end
+
+-- The fold time the cover gate presents to the vanilla cover checks. Normally the SPS lever pose. With
+-- <pump allowCoverInPressure="true"/> (vehicle._spsCoverGateAnyMode) a pose inside the cover's own limits, so the
+-- fold limits never block the cover in either mode - whatever stale foldAnimTime a savegame restored (SPS blocks the
+-- fold key, so Foldable's own value can never move again).
+function SlurryPipeManager:getCoverGatePose(vehicle)
+    local sf = vehicle.spec_foldable
+    if vehicle._spsCoverGateAnyMode and sf ~= nil then return sf.toggleCoverMinLimit or 0 end
+    return self:getDirectionPoseTime(vehicle)
+end
+
+-- True when the vehicle's own <foldingParts toggleCoverMinLimit/MaxLimit> allow the cover at
+-- the cover gate's pose (the same rule vanilla Foldable applies to its fold time).
+function SlurryPipeManager:isCoverAllowedAtDirectionPose(vehicle)
+    local sf = vehicle.spec_foldable
+    local pose = self:getCoverGatePose(vehicle)
+    if sf == nil or pose == nil then return true end
+    return pose >= (sf.toggleCoverMinLimit or 0) and pose <= (sf.toggleCoverMaxLimit or 1)
+end
+
+-- [SPS] Cover gate for a tanker whose fold animation is the SPS changeover lever. SPS plays
+-- that animation itself, so Foldable's own foldAnimTime never moves and vanilla's
+-- toggleCover limits test a stale value (the top fill could open in pressure mode). The
+-- instance's cover checks are run with foldAnimTime set to the SPS lever pose for the
+-- duration of the call, so the whole vanilla chain (Foldable, Trailer, Pipe, Cover) still
+-- decides, on the real pose. When the pose is refused, the warning names the pump mode the
+-- cover needs. AI keeps vanilla behaviour (SPS AI-gate convention).
+-- anyMode (<pump allowCoverInPressure="true"/>): the pose is one inside the cover limits (getCoverGatePose), so the
+-- cover opens in either mode and is never closed on the switch to pressure; the other vanilla checks still apply.
+function SlurryPipeManager:installCoverGate(vehicle, anyMode)
+    local sf = vehicle.spec_foldable
+    if sf == nil or vehicle.spec_cover == nil or not vehicle.spec_cover.hasCovers
+    or vehicle.getIsNextCoverStateAllowed == nil or vehicle._spsCoverGateInstalled then
+        return
+    end
+    vehicle._spsCoverGateInstalled = true
+    vehicle._spsCoverGateAnyMode = anyMode == true or nil
+    local function isAI(v)
+        return SlurryPipeSystemOverride ~= nil and SlurryPipeSystemOverride.isAIControlled ~= nil
+            and SlurryPipeSystemOverride.isAIControlled(v)
+    end
+    local function atPose(v, fn, nextState)
+        local mgr = g_slurryPipeManager
+        local pose = mgr ~= nil and mgr:getCoverGatePose(v) or nil
+        if pose == nil or isAI(v) then return fn(v, nextState) end
+        local saved = sf.foldAnimTime
+        sf.foldAnimTime = pose
+        local ok, a, b = pcall(fn, v, nextState)
+        sf.foldAnimTime = saved
+        if not ok then error(a) end
+        return a, b
+    end
+    local origAllowed = vehicle.getIsNextCoverStateAllowed
+    vehicle.getIsNextCoverStateAllowed = function(v, nextState)
+        return atPose(v, origAllowed, nextState)
+    end
+    local origWarning = vehicle.getIsNextCoverStateAllowedWarning
+    if origWarning ~= nil then
+        vehicle.getIsNextCoverStateAllowedWarning = function(v, nextState)
+            local mgr = g_slurryPipeManager
+            if mgr ~= nil and not isAI(v) and not mgr:isCoverAllowedAtDirectionPose(v) then
+                local min, max = sf.toggleCoverMinLimit or 0, sf.toggleCoverMaxLimit or 1
+                if min <= 0 and 0 <= max then return g_i18n:getText("warning_spsSetToVacuum") end
+                if min <= 1 and 1 <= max then return g_i18n:getText("warning_spsSetToPressure") end
+            end
+            return atPose(v, origWarning, nextState)
+        end
     end
 end
 
@@ -1960,13 +2051,7 @@ function SlurryPipeManager:tickFlow(session, dt)
         state = self:getVehicleState(couplerHost)
         if state == nil then return end
         session.tankVehicle = couplerHost
-        local hostFui = 1
-        local hostEntry = self:getVehicleEntry(couplerHost)
-        if hostEntry ~= nil then
-            if #hostEntry.armEntries > 0 then hostFui = hostEntry.armEntries[1].fillUnitIndex or 1
-            elseif #hostEntry.couplingEntries > 0 then hostFui = hostEntry.couplingEntries[1].fillUnitIndex or 1 end
-        end
-        session.vehicleFillUnit = hostFui
+        session.vehicleFillUnit = self:getCouplerHostFillUnit(couplerHost)
     end
     local pressureVehicle = usesHost and couplerHost or vehicle
 
@@ -2744,7 +2829,10 @@ function SlurryPipeManager:transferDischarge(vehicle, session, delta, fillType)
         return tank:addFillUnitFillLevel(tank:getOwnerFarmId(), session.vehicleFillUnit, -delta, fillType, ToolType.TRIGGER, nil)
     end)
     if applied >= 0 then return end
-    if SPSFillSound ~= nil then SPSFillSound.mark(tank, false) end   -- [SPS 2026-11-06] fill / pipe sounds
+    -- [SPS 2026-11-06] fill / pipe sounds. The discharge (pump) sound only while the session's pump runs: a gravity
+    -- empty or a leak (pump off) moves slurry silently.
+    -- (attachedCouplers: a dribble bar's coupler runs on the tanker's pump - getCouplerHost)
+    if SPSFillSound ~= nil then SPSFillSound.mark(tank, false, self:_isPumpOn(self:getCouplerHost(vehicle) or vehicle)) end
     -- [SPS 1.0.2.0] trace WHERE a discharge lands, once per session and destination (a store deposit printed nothing and
     -- the leak line prints once per vehicle, so a pour into a pit and one onto the concrete looked the same in the log)
     if SPSDebugConfig ~= nil and SPSDebugConfig.isOn("SPSM_Flow") then
@@ -3408,7 +3496,7 @@ function SlurryPipeManager:removeFromSource(sourceEntry, amount, fillType, farmV
         if srcVehicle ~= nil and srcVehicle.addFillUnitFillLevel ~= nil then
             local fui    = sourceEntry.fillUnitIndex
             local applied = srcVehicle:addFillUnitFillLevel(srcVehicle:getOwnerFarmId(), fui, -amount, fillType, ToolType.TRIGGER, nil)
-            if (applied or 0) < 0 then if SPSFillSound ~= nil then SPSFillSound.mark(srcVehicle, false) end end   -- [SPS 2026-11-06] fill / pipe sounds
+            if (applied or 0) < 0 then if SPSFillSound ~= nil then SPSFillSound.mark(srcVehicle, false, self:_isPumpOn(srcVehicle)) end end   -- [SPS 2026-11-06] fill / pipe sounds; discharge (pump) sound only while the source's own pump runs
 
             -- BYPASS PATH (mirrors addToSource): vanilla returned 0 but the unit
             -- actually has the requested fillType at a level we can draw from. The
@@ -3869,6 +3957,17 @@ function SlurryPipeManager:applyPumpSound(vehicle, running)
             g_soundManager:stopSample(entry.engineLoopSample)
         end
     end
+end
+
+-- [SPS 1.0.2.0] attachedCouplers: the fill unit of the coupler host that the implement's couplers fill / empty (the host's
+-- first arm's, else its first coupling's, else 1). Shared by tickFlow and the leak streams (SPSM_Leaks).
+function SlurryPipeManager:getCouplerHostFillUnit(host)
+    local hostEntry = self:getVehicleEntry(host)
+    if hostEntry ~= nil then
+        if #hostEntry.armEntries > 0 then return hostEntry.armEntries[1].fillUnitIndex or 1 end
+        if #hostEntry.couplingEntries > 0 then return hostEntry.couplingEntries[1].fillUnitIndex or 1 end
+    end
+    return 1
 end
 
 -- [SPS 1.0.2.0] attachedCouplers: the registered tanker this implement is hitched to (its coupler host), or nil.

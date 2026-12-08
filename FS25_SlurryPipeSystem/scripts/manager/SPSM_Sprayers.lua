@@ -1984,6 +1984,9 @@ function SlurryPipeManager:registerSprayerPlaceable(placeable)
                 maxPipeLength            = SPSHoseVisual.capReach80(xmlFile:getFloat(cKey .. "#maxPipeLength", 7.5), cKey),   -- [SPS HOSE] 6c reach rule
                 connectorAnimationId     = xmlFile:getInt(cKey .. "#connectorAnimation"),
                 valveAnimationId         = xmlFile:getInt(cKey .. "#valveAnimation"),
+                -- [SPS 1.0.2.1] manualValve="true": with a PHYSICAL pipe on it the coupler's handle is a hand valve (R at the
+                -- coupler) - nothing swings on plugging in, nothing flows while it is shut (SPSM_SiloFill). Original mode: unchanged.
+                manualValve              = xmlFile:getBool(cKey .. "#manualValve", false),
                 isConnected              = false,
                 valveOpen                = false,
                 connectedTarget          = nil,
@@ -2259,6 +2262,14 @@ function SlurryPipeManager:registerSprayerPlaceable(placeable)
         end
     end
 
+    -- [SPS 1.0.2.1] "Fill <IBC>" button on every coupler: shows while an IBC is connected to it (SPSM_SiloFill)
+    if SPSSiloFillActivatable ~= nil and g_currentMission ~= nil and g_currentMission.activatableObjectsSystem ~= nil then
+        for _, sc in ipairs(entry.couplings) do
+            sc.siloFillActivatable = SPSSiloFillActivatable.new(entry, sc)
+            g_currentMission.activatableObjectsSystem:addActivatable(sc.siloFillActivatable)
+        end
+    end
+
     -- [SPS CHEM 2026-11-07] <washoutStation waterPriceScale="1" changeoverNodeName="..." changeoverRotation="x y z"/>:
     -- a sprayer washout station - a mains tap for the washout cycle of a sprayer whose pipe is on it (paid clean water
     -- in, the dirty water back down the pipe and gone; SPSChemWashout). The valve has ONE state (clean water in / dirty
@@ -2368,6 +2379,7 @@ end
 -- prompt and the server refusal agree on every machine.
 function SlurryPipeManager:isSprayerCouplerFlowing(sc)
     if sc == nil or not sc.isConnected then return false end
+    if sc.siloFillOn then return true end   -- [SPS 1.0.2.1] an IBC is being filled through it (SPSM_SiloFill)
     local veh = sc.connectedTarget
     if veh == nil then
         local pc = sc.connectedPartnerCoupling
@@ -2761,6 +2773,11 @@ function SlurryPipeManager:registerSprayerSourceVehicle(vehicle)
             spec.removeVehicleIfEmpty = false
         end
     end
+    -- [SPS 1.0.2.1] "Remove empty <IBC>" walk-up prompt (an empty kept IBC cannot be sold at the shop trigger)
+    if SPSEmptyContainerActivatable ~= nil and g_currentMission ~= nil and g_currentMission.activatableObjectsSystem ~= nil then
+        entry.removeEmptyActivatable = SPSEmptyContainerActivatable.new(vehicle, entry.couplings)
+        g_currentMission.activatableObjectsSystem:addActivatable(entry.removeEmptyActivatable)
+    end
     SlurryPipeManager.log("registerSprayerSourceVehicle: registered %s with %d coupling(s)",
         tostring(vehicle.configFileName), #entry.couplings)
     -- [SPS MP] A just-registered IBC source may satisfy a connect that arrived before
@@ -2879,6 +2896,13 @@ function SlurryPipeManager:unregisterSprayerPlaceable(placeable)
                 entry.buyStationActivatable:delete()
                 entry.buyStationActivatable = nil
             end
+            for _, c in ipairs(entry.couplings or {}) do   -- [SPS 1.0.2.1] the IBC hangs on a dosing bowser's line
+                if c.doseLinkOf ~= nil and self._doseBreakLink ~= nil then self:_doseBreakLink(c, "IBC removed") end
+            end
+            if entry.removeEmptyActivatable ~= nil then   -- [SPS 1.0.2.1] "Remove empty IBC" prompt
+                entry.removeEmptyActivatable:delete()
+                entry.removeEmptyActivatable = nil
+            end
             -- [SPS 1.0.2.0] walk-up animation controls
             for _, aca in ipairs(entry.animationControlActivatables or {}) do aca:delete() end
             entry.animationControlActivatables = nil
@@ -2889,6 +2913,11 @@ function SlurryPipeManager:unregisterSprayerPlaceable(placeable)
                     sc.tankSwitchActivatable:delete()
                     sc.tankSwitchActivatable = nil
                 end
+                if sc.siloFillActivatable ~= nil then   -- [SPS 1.0.2.1]
+                    sc.siloFillActivatable:delete()
+                    sc.siloFillActivatable = nil
+                end
+                if self._siloFills ~= nil then self._siloFills[sc] = nil end
             end
             table.remove(self.registeredSprayerPlaceables, i)
             return
@@ -3058,6 +3087,7 @@ function SlurryPipeManager:findOverlappingSprayerCoupler(coupling)
 
     local function consider(cand)
         if cand.physPipe ~= nil then return end   -- [SPS 1.0.2.0] taken by a physical pipe
+        if cand.doseLinkOf ~= nil then return end  -- [SPS 1.0.2.1] an IBC on a dosing bowser's line (SPSM_Dosing)
         local apexB, arc1B, arc2B = self:_getCouplingArcNodes(cand)
         if apexB == nil or not entityExists(apexB) then return end
         local bx, by, bz = getWorldTranslation(apexB)
@@ -3216,10 +3246,11 @@ function SlurryPipeManager:applySprayerConnect(couplingA, couplingB, ownerA, own
 
     -- Play connector animations forward (pipe connection)
     if SPSCouplerAnimator ~= nil then
-        if couplingA.connectorAnim ~= nil then
+        -- [SPS 1.0.2.1] a manualValve coupler under a physical pipe: its handle is the hand valve, never the connect
+        if couplingA.connectorAnim ~= nil and not (couplingA.manualValve and couplingA.physPipe ~= nil) then
             SPSCouplerAnimator.play(couplingA.connectorAnim, 1)
         end
-        if couplingB.connectorAnim ~= nil then
+        if couplingB.connectorAnim ~= nil and not (couplingB.manualValve and couplingB.physPipe ~= nil) then
             SPSCouplerAnimator.play(couplingB.connectorAnim, 1)
         end
     end
@@ -3709,6 +3740,19 @@ function SlurryPipeManager:tickSprayerFlow(session, dt)
         strace("STOP:no-connected-open-coupling")
         return 
     end
+    -- [SPS 1.0.2.1] "Fill to" amount (SPSM_FillTarget): loading stops by itself at the chosen level
+    session.fillTargetRoom = nil
+    if state.direction == SPS_SPRAYER_DIRECTION_FILL and self.fillTargetRoom ~= nil then
+        local room = self:fillTargetRoom(vehicle, state, session.vehicleFillUnit)
+        if room ~= nil then
+            if room <= 0 then
+                strace("STOP:fill-target-reached")
+                return
+            end
+            session.fillTargetRoom = room
+        end
+    end
+
     -- [SPS CHEM 2026-11-06] hose to a tanker's liquid connector: its fitting valve (R at the tanker) must be open
     -- [SPS MKS8 2026-11-11] ...and the same when the TANKER is the flowing side (its bridge is activeCoupling, its own
     -- lane fitting = activeCoupling.spsLaneCoupling): William loaded the MKS8 with its ball valve shut
@@ -3719,10 +3763,48 @@ function SlurryPipeManager:tickSprayerFlow(session, dt)
             strace("STOP:tanker-fitting-valve-closed", "tanker=" .. tostring(lc.object and lc.object.configFileName))
             return
         end
+        -- [SPS 1.0.2.1] a hand valve on the store's coupler (fert / herb silo, manualValve) under a physical pipe
+        if pc ~= nil and pc.manualValve and pc.physPipe ~= nil and not pc.ballValveOpen then
+            strace("STOP:store-hand-valve-closed", "coupler=" .. tostring(pc.id))
+            if not session._handValveWarned and g_currentMission ~= nil and g_dedicatedServer == nil then
+                g_currentMission:showBlinkingWarning(g_i18n:getText("warning_spsSiloValveClosed"), 3000)
+            end
+            session._handValveWarned = true
+            return
+        end
+        session._handValveWarned = nil
         local own = activeCoupling.spsLaneCoupling
         if own ~= nil and own.physPipe ~= nil and not own.ballValveOpen then
             strace("STOP:own-fitting-valve-closed", "tanker=" .. tostring(own.object and own.object.configFileName))
             return
+        end
+        -- [SPS 1.0.2.1] DOSING BOWSER (SPSM_Dosing): this sprayer hangs on a bowser's OUT fitting. Bowser -> sprayer only;
+        -- with an IBC valve open the dose (concentrate from the IBCs + water from the tank) replaces this tick, with none
+        -- open the normal flow below moves plain water.
+        -- [SPS 1.0.2.1] a tanker's flow door (SPSM_Dosing <flowDoor>), partner side or own side: shut = nothing moves
+        if self.llFlowDoorGate ~= nil then
+            if lc ~= nil and lc.object ~= nil and not self:llFlowDoorGate(lc.object) then
+                strace("STOP:tanker-door-closed")
+                return
+            end
+            if own ~= nil and own.object ~= nil and not self:llFlowDoorGate(own.object) then
+                strace("STOP:own-door-closed")
+                return
+            end
+        end
+        if lc ~= nil and lc.doseRole ~= nil and self.doseTickOut ~= nil then
+            if state.direction ~= SPS_SPRAYER_DIRECTION_FILL then
+                strace("STOP:dose-outlet-is-out-only")
+                return
+            end
+            local res, why = self:doseTickOut(session, lc, dt)
+            if res == "done" then
+                strace("FLOW:dose")
+                return
+            elseif res == "stop" then
+                strace("STOP:dose", why)
+                return
+            end
         end
     end
 
@@ -3869,9 +3951,25 @@ function SlurryPipeManager:tickSprayerFlow(session, dt)
         end
         activeCoupling._loggedFillTypeBlock = nil
     end
-    if fillType == nil then 
+    if fillType == nil then
         strace("STOP:nil-fillType")
-        return 
+        return
+    end
+    -- [SPS 1.0.2.1] DOSING BOWSER (SPSM_Dosing), its WATER inlet on a sprayer-system placeable: water IN only; the one
+    -- way out is a washout station's drain
+    do
+        local own = activeCoupling.spsLaneCoupling
+        if own ~= nil and own.doseRole ~= nil then
+            if state.direction == SPS_SPRAYER_DIRECTION_FILL then
+                if fillType ~= FillType.WATER then
+                    strace("STOP:dose-inlet-water-only", tostring(g_fillTypeManager:getFillTypeNameByIndex(fillType)))
+                    return
+                end
+            elseif extEntry.washoutStation == nil then
+                strace("STOP:dose-inlet-is-in-only")
+                return
+            end
+        end
     end
 
     -- [SPS 1.0.1.4] Combo fill: the destination passes if EITHER member accepts
@@ -3944,6 +4042,10 @@ function SlurryPipeManager:tickSprayerFlow(session, dt)
     -- accept this fillType — dest-full only when BOTH tanks are full.
     if combo ~= nil and dstEntry == vehicleEntry then
         freeCapacity = self:_comboFreeCapacity(combo, fillType)
+    end
+    -- [SPS 1.0.2.1] "Fill to" amount: never past the chosen level
+    if session.fillTargetRoom ~= nil and dstEntry == vehicleEntry then
+        freeCapacity = math.min(freeCapacity, session.fillTargetRoom)
     end
     if freeCapacity <= 0 then 
         strace("STOP:dest-full", string.format("dir=%s fillType=%s", tostring(state.direction), tostring(fillType)))

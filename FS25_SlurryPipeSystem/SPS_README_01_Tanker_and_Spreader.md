@@ -128,6 +128,16 @@ Legacy fallbacks still work: `conduit="true"` maps to `pumpType="conduit"`, and
   three-position lever: **time 0 = FILL, 0.5 = CENTRE, 1 = DISCHARGE**. The lever sits at
   0.5 while the pump is off, swings to the set direction when the pump starts and returns
   to centre when it stops. Author the animation with the centre pose at exactly 0.5.
+- `allowCoverInPressure="true"` (optional, default `false`) — only matters when your
+  `directionAnimation` is also the tanker's `<foldable>` animation. By default SPS then
+  applies that foldable's `toggleCoverMinLimit` / `toggleCoverMaxLimit` to the lever pose
+  (time 0 = FILL, 1 = DISCHARGE): with limits `0`–`0.02` the top fill only opens in vacuum
+  mode, closes itself when the pump is switched to pressure, and pressing the cover key in
+  pressure mode shows "Set pump to Vacuum first". Set `true` to let the cover open in
+  either mode: the fold limits then never block it, even if a savegame from before SPS
+  restored the fold in a pose outside them (the vehicle's other cover rules still apply).
+  An open lid still vents the tank (no pressure builds while it is open) unless the
+  `<pressure>` element sets `coverVents="false"`.
 - Valve animations (1.0.2.0+, optional, Kotte TSA) — names of animations from your own
   `<animations>`, **time 0 = closed, time 1 = open**, played when the vehicle's valve
   (cab or rear control) opens and reversed when it closes, snapped on load:
@@ -284,6 +294,32 @@ see `SPS_README_06_Physical_Pipes.md`.
 Pipe visuals from a coupling rest on hard surfaces automatically — laid chains and
 connection pipes settle onto concrete pads, floors, bridge decks and roads as well as the
 terrain. No configuration is needed.
+
+### Couplers on a dribble bar — `<attachedCouplers>` (1.0.2.0)
+
+A spreader implement (dribble bar) can carry its own pipe couplers that fill and empty the
+**tanker it is hitched to**. Declare the couplers as usual and opt in:
+
+```xml
+<slurryPipeSystem>
+    <attachedCouplers enabled="true"/>
+    <pipeCouplings>
+        <pipeCoupling id="1" mountNodeName="SPS_pipeCoupler01" valveType="MANUAL" fillUnitIndex="1" connector="male"/>
+    </pipeCouplings>
+    <blockageNodes> ... </blockageNodes>
+</slurryPipeSystem>
+```
+
+The bar keeps its own coupler nodes, valve, animations and pipe plugs, but the flow runs on
+the hitched tanker's pump, direction, pressure and tank (the tanker's first arm's / first
+coupling's fill unit), and the tanker's controls drive it. Everything that looks at the
+tanker's couplers counts the bar's too: an open bar coupler with nothing on it vents the
+tanker's vacuum and stops the pump building one, leaks from it pour the tanker's slurry
+(with the leak stream at the bar's coupler), and the pump / gravity sounds are the tanker's.
+No tanker hitched = nothing flows. The bar's own fill unit can stay at `capacity="0"`.
+
+**Without `attachedCouplers`, a bar with couplers is treated as a tanker in its own right**
+— it fills its own (empty) fill unit and the hitched tanker is never touched.
 
 ### Coupler animations from your own `<animations>` (1.0.1.6+)
 
@@ -465,6 +501,13 @@ wide bar) — they are treated as one logical macerator and block together.
 Each outlet gets a walk-up, hold-to-clear blockage activatable that only appears while that
 node is blocked and only clears once the bar is stopped.
 
+**Outlets in play (work modes).** An outlet whose section's ground reference node is lifted
+off the ground — e.g. by a cover / work-mode animation that switches between a dribble bar
+and a splash plate — is out of play: it cannot block, and the spreader HUD's cell strip
+shows only the outlets in play (3 cells in dribble mode and 1 in splash mode on a bar
+authored that way). If no outlet is in play (bar folded or lifted), the HUD shows them all.
+The red "Blocked" row still appears for a blocked outlet that is currently out of play.
+
 ### Blockage clearing and `blockageAnimation` (changed in 1.0.1.6)
 
 A blockage shows nothing visually when it happens. The `blockageAnimation`
@@ -551,7 +594,12 @@ The same applies to a movingTool driving the `directionAnimation` lever, and to
 a **`<foldable>`** setup driving an SPS-owned animation (a pre-SPS "pump mode on
 the fold key" mechanic): with SPS registered, the fold key refuses with the
 warning *"The pump changeover is controlled by the Slurry Pipe System"* instead
-of desyncing the lever; without SPS it folds as authored.
+of desyncing the lever, and the fold key is hidden from the in-game help menu; without SPS
+it folds as authored. When that fold animation is the `directionAnimation` lever, the
+foldable's `toggleCoverMinLimit` / `toggleCoverMaxLimit` are applied to the SPS lever pose
+(time 0 = FILL, 1 = DISCHARGE) instead of the frozen fold time: with limits `0`–`0.02` the
+top fill only opens in vacuum mode and closes itself when the pump is switched to pressure
+(see `allowCoverInPressure`, §3, to let it open in either mode).
 Likewise a **`<turnOnVehicle><turnedAnimation name="..."/>`** (or a looping
 `<turnedOnAnimation>`) that names an SPS-owned animation — the usual pre-SPS
 way to open the rear valve when the tanker is turned on — is disarmed at
@@ -626,6 +674,10 @@ A single walk-up node that exposes PTO and/or direction controls outside the cab
 | `radius`        | 1.5     | Activation radius in metres. |
 | `pto`           | false   | Expose the PTO (pump on/off) prompt here. PTO prompt is gated by tractor capability. |
 | `direction`     | false   | Relocate the cab fill/empty (direction) control to this node. |
+
+`direction="true"` removes the direction key from the cab only. An Interactive Control
+button using `SPS_TOGGLE_DIRECTION` (§12B) still works on such a tanker — it is usually an
+outdoor click point on the tanker itself, the same kind of control as this node.
 
 ### Manual vs hydraulic changeover as a store option (1.0.1.6+)
 
@@ -723,6 +775,23 @@ sleeping and fast-forward. Multiple agitators working the same store stack addit
 `vacPumpFilling` / `vacPumpFull` are vacuum-only and reference base-game sound templates by
 name (no file is copied). `fullThreshold` (default 0.99) is the fill fraction at which the
 sound switches to the "full" sample.
+
+**Pipe discharge and gravity flow sounds.** While a pipe empties the tanker **with its pump
+running**, the tanker's own `<dischargeNode><dischargeSound>` plays. When slurry leaves
+**without the pump** (gravity unloading, a leak from an open coupler, pressure tapering off
+after the pump stops) the discharge sound — usually a pump sound — is not played; the
+gravity-flow sound plays instead. Default: `sounds/spsGravityFlowSound.xml` in the SPS mod
+(the base-game rice field pump outlet, pitched down for slurry). Override per tanker:
+
+```xml
+<sounds>
+    <gravityFlow file="..." innerRadius="2" outerRadius="30" fadeIn="0.3" fadeOut="0.6">
+        <pitch indoor="0.8" outdoor="0.8"/>
+    </gravityFlow>
+</sounds>
+```
+
+It plays from the tanker's body (a sample has one fixed link node), not from the coupler.
 
 ### Shear bolt
 
@@ -835,6 +904,29 @@ transitions):
 | `initialState`       | —       | `inactive` additionally applies the inactive visibility once at injection — for SPS-owned meshes that load visible in the nodeTree. Omit for meshes whose load-time state is owned by the vehicle's own vanilla objectChanges. |
 
 ---
+
+## 12B. Interactive Control buttons (FS25_interactiveControl)
+
+With the Interactive Control mod active, SPS adds IC functions a vehicle's IC config can
+use for a cab or outdoor button. Each does exactly what the SPS key does (same rules and
+warnings); a button on the tractor works the SPS vehicle attached to it.
+
+```xml
+<interactiveControl posText="..." negText="...">
+    <clickPoint node="ic_toggleDirection" size="0.07" type="OUTDOOR" iconType="CROSS"/>
+    <function name="SPS_TOGGLE_DIRECTION"/>
+</interactiveControl>
+```
+
+| IC function name               | What the button does |
+|--------------------------------|----------------------|
+| `SPS_TOGGLE_PUMP`              | pump on / off |
+| `SPS_TOGGLE_DIRECTION`         | discharge / fill (also on a tanker with an outside direction control, §10) |
+| `SPS_TOGGLE_FLOW`              | flow valve (fill-arm tankers, PTO pump) |
+| `SPS_TOGGLE_SPREADER`          | spreader valve |
+| `SPS_PUMPMIXER_VALVE`          | tower mixer valve |
+| `SPS_ENGAGE_AGITATOR`          | fixed lagoon agitator PTO (tractor connected) |
+| `SPS_TOGGLE_ANIMATION_SPRAYER` | sprayer cover (pipe not connected) |
 
 ## 13. Config gating (multi-config vehicles)
 

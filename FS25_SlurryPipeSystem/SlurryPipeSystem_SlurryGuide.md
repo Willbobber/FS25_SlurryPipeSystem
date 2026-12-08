@@ -99,6 +99,18 @@ source empty, destination full, too thick), the rate in l/s, the litres pumped, 
 what you are pumping and the flow speed it allows, and where it comes from and goes to. The
 tower mixer adds **Blades: SPINNING** while its blades turn.
 
+On a vacuum tanker the readout names the pump state: **Vacuum** while the tank holds suction
+(fill side) and **Pressure** while it holds pressure (discharge side), e.g. **-0.94 bar** or
+**+1.5 bar** - two decimals, trailing zeros dropped, **0 bar** when empty. The fill-level label
+under the speedometer reads the same, e.g. "Slurry (+1.5 Bar)".
+
+The coloured cells under the bar picture are the outlets. On a bar with two work modes (dribble
+bar / splash plate) only the outlets of the active mode are shown.
+
+An open top-fill lid vents the tank: no pressure or vacuum builds while it is open. On tankers
+whose pump changeover is the old "fold" lever, the top fill only opens in vacuum (fill) mode and
+closes itself when you switch to pressure.
+
 When an outlet or the macerator is blocked, the readout adds a red **"Blocked — Clear at the outlet"** row. That is not a random red HUD: get out, pump off, valve closed, and clear it at the outlet on foot. Refilling never clears it.
 
 ---

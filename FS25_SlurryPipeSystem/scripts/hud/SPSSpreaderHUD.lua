@@ -198,8 +198,8 @@ function SPSSpreaderHUD:_buildRows(controller, blockEntry)
         if M.usesPressureModel ~= nil and M:usesPressureModel(controller) then
             local st = M:getVehicleState(controller)
             local p  = st and st.pressure or 0
-            label = g_i18n:getText("sps_hudVacuum")
-            val   = string.format("%.1f bar", p)
+            label = g_i18n:getText(M:getPressureLabelKey(controller))
+            val   = SlurryPipeManager.formatBar(p, true) .. " bar"
         else
             local rate = M.getEmptyRate ~= nil and (M:getEmptyRate(controller) or 0) or 0
             local pt   = M.getPumpType ~= nil and M:getPumpType(controller) or nil
@@ -255,24 +255,38 @@ function SPSSpreaderHUD:draw()
 
     local rows = self:_buildRows(controller, entry)
 
-    -- count outlet sections (exclude the macerator) for the cell strip
-    local nCells = 0
+    -- Outlet sections (exclude the macerator) for the cell strip: only the outlets in play
+    -- in the current work mode (isBlockageOutletInPlay, the rule the blockage roll uses).
+    -- With none in play (e.g. the bar lifted off the ground) the last in-play set stays; every outlet before any was.
+    local mgr = g_slurryPipeManager
+    local outlets, inPlay = {}, {}
     for _, b in ipairs(entry.blockageEntries or {}) do
-        if not b.isMacerator then nCells = nCells + 1 end
+        if not b.isMacerator then
+            outlets[#outlets + 1] = b
+            if mgr.isBlockageOutletInPlay == nil or mgr:isBlockageOutletInPlay(b) then
+                inPlay[#inPlay + 1] = b
+            end
+        end
     end
+    -- [SPS 1.0.2.1] "in play" is the ground-contact flag, so a bar lifted at the headland has none in play:
+    -- keep showing the last in-play set instead of jumping to every outlet and back on each lift.
+    if #inPlay > 0 then entry._hudLastInPlay = inPlay end
+    local shown = (#inPlay > 0) and inPlay or entry._hudLastInPlay or outlets
+    local nCells = #shown
     local hasCells = nCells > 0
     local maceratorBlocked = g_slurryPipeManager.isMaceratorBlocked ~= nil
         and g_slurryPipeManager:isMaceratorBlocked(vehicle) or false
 
-    -- map outlet index -> blocked
+    -- map shown cell index -> blocked; anyOutletBlocked also counts hidden outlets so the
+    -- "Blocked" row still tells the player when an out-of-play outlet needs clearing
     local blockedByCell = {}
+    local anyOutletBlocked = false
     do
-        local i = 0
-        for _, b in ipairs(entry.blockageEntries or {}) do
-            if not b.isMacerator then
-                i = i + 1
-                blockedByCell[i] = (b.blocked == true)
-            end
+        for i, b in ipairs(shown) do
+            blockedByCell[i] = (b.blocked == true)
+        end
+        for _, b in ipairs(outlets) do
+            if b.blocked == true then anyOutletBlocked = true break end
         end
     end
     -- [SPS 1.0.1.7] Say it in words. Red cells alone were read as "the HUD went
@@ -280,10 +294,7 @@ function SPSSpreaderHUD:draw()
     -- blocked outlet must be cleared on foot, or that refilling never clears it.
     -- One extra row, in red, only while something is blocked.
     do
-        local anyBlocked = maceratorBlocked
-        if not anyBlocked then
-            for i = 1, nCells do if blockedByCell[i] then anyBlocked = true break end end
-        end
+        local anyBlocked = maceratorBlocked or anyOutletBlocked
         if anyBlocked then
             rows[#rows+1] = { l = g_i18n:getText("sps_hudBlocked"),
                               v = g_i18n:getText("sps_hudBlockedHint"), red = true }

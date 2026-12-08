@@ -89,6 +89,8 @@ function SPSSettingsMenuExtension:onFrameOpen()
     self.sps_spillElement = row("onSPSSpillChanged", onOff, "sps_settingsSpill", "sps_settingsSpillTooltip")
     -- IBC (liquid tank) persistence. Yes = an emptied IBC stays on the map; No = it disappears when emptied (vanilla).
     self.sps_ibcPersistElement = row("onSPSIbcPersistChanged", onOff, "sps_settingsIbcPersist", "sps_settingsIbcPersistTooltip")
+    -- [SPS 1.0.2.1] hand tubs / cans (any mod's hand-liftable chemical, diesel or DEF container): the same choice
+    self.sps_tubPersistElement = row("onSPSTubPersistChanged", onOff, "sps_settingsTubPersist", "sps_settingsTubPersistTooltip")
     -- Slurry Pipe colour row (per-player: the colour THIS player lays with)
     self.sps_slurryPipeColorElement = row("onSPSSlurryPipeColorChanged", colorTexts, "sps_settingsSlurryPipe", "sps_settingsSlurryPipeTooltip")
 
@@ -183,6 +185,7 @@ function SPSSettingsMenuExtension:_updateState(page)
     end
     set(page.sps_spillElement, (mgr.spillEnabled == true) and 2 or 1)
     set(page.sps_ibcPersistElement, (mgr.ibcPersistWhenEmpty == true) and 2 or 1)
+    set(page.sps_tubPersistElement, (mgr.tubPersistWhenEmpty == true) and 2 or 1)
     if page.sps_slurryPipeColorElement ~= nil then   -- per-player, never greyed
         page.sps_slurryPipeColorElement:setState(mgr.currentPipeColorIndex, false)
     end
@@ -279,6 +282,11 @@ function SPSSettingsMenuExtension:onSPSIbcPersistChanged(state)
     if g_slurryPipeManager == nil then return end
     -- requestGameplaySettings runs applyIbcPersistSetting inside the apply.
     g_slurryPipeManager:requestGameplaySettings({ ibcPersistWhenEmpty = (state == 2) })
+end
+
+function SPSSettingsMenuExtension:onSPSTubPersistChanged(state)
+    if g_slurryPipeManager == nil then return end
+    g_slurryPipeManager:requestGameplaySettings({ tubPersistWhenEmpty = (state == 2) })
 end
 
 function SPSSettingsMenuExtension:onSPSChemMixingChanged(state)

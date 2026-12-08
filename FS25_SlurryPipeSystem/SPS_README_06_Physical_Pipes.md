@@ -57,6 +57,10 @@ Two settings (SPS settings, General settings tab; the admin sets them in multipl
   (within 1.5 m, not in water, not held) counts as an open end: the valve prompt appears at the machine, the liquid runs
   out, and a puddle grows under the end (it merges with nearby ones and dries after a while) with a leak stream at the end.
   Lift the end and it stops. Puddles are not saved. Store and 80 mm fittings can leak the same way.
+  A vacuum tanker's stored vacuum holds its slurry in: with the pump off, an open coupler vents the vacuum (over the
+  tanker's `fallTimeWorkingVacuum`) and the leak grows as the vacuum fades. This includes a coupler on a dribble bar
+  with `attachedCouplers` (README 01 §7) - it leaks the hitched tanker's slurry, with the stream at the bar's coupler.
+  A leak or gravity pour with the pump off plays the gravity-flow sound, not the pump sound (README 01 §12).
 
 ## 3. Controls (the game's own hands)
 
@@ -153,7 +157,7 @@ Log lines (`spsDebug SPSM_PhysPipes on` for more):
 [SPS PHYS] unplug of end 1 refused: the coupler's valve is still open
 ```
 
-## Trailer-specific pipes: the 550 Water/Chem Bowser (2026-11-09, untested)
+## Trailer-specific pipes: the 550 Water/Chem Bowser
 
 A vehicle fitting (`<liquidPipeCoupling>`) can take only its own pipes. Attributes, all optional:
 
@@ -167,11 +171,10 @@ A vehicle fitting (`<liquidPipeCoupling>`) can take only its own pipes. Attribut
 small pump engine: B pulls the cord `pulls` times, then the engine runs and liquid moves. `<physicalModeHide>` and `<pipeHolders>`
 work inside `<liquidPipeSystem>` exactly as inside `<slurryPipeSystem>`.
 
-The pipes themselves are `vehicles/hoses/spsBowserPipe.xml` (shop: "550 Bowser Pipes", one Pipe row, physical mode only), built by
-`tools/build_pipes_bowser.py` from William's Blender export. Hose keys `WT_SUCTION`, `WT_WASH`, `WT_SMALL`; start gender `bowser`.
+The pipes themselves are `vehicles/hoses/spsBowserPipe.xml` (shop: "550 Bowser Pipes", one Pipe row, physical mode only). Hose keys `WT_SUCTION`, `WT_WASH`, `WT_SMALL`; start gender `bowser`.
 
-**Original mode (2026-11-10, untested).** The same three pipes are drawn by the live hose system from a second template file,
-`i3d/pipes/bowserHoses.i3d` (built by `tools/build_hoses_bowser.py` from the same export), listed in `i3d/pipes/hoses.xml` with
+**Original mode.** The same three pipes are drawn by the live hose system from a second template file,
+`i3d/pipes/bowserHoses.i3d`, listed in `i3d/pipes/hoses.xml` with
 `i3d="bowserHoses.i3d"`. A fitting's `waterSource` / `washOutlet` key names the hose drawn for it, so any bowser tagged like the
 550 gets its own pipes. The prompts show at the pump control node AND anywhere inside a fitting's arc, as at a tanker's coupler:
 
@@ -187,12 +190,11 @@ The pipes themselves are `vehicles/hoses/spsBowserPipe.xml` (shop: "550 Bowser P
   Y = load / unload. The connection swings both fittings' handles over (the bowser's inlet valve too); they come back on
   the disconnect.
 - Carried and laid pipes have no collision and droop to the ground between the fitting and the hands.
-- **Reach (every original-mode hose, 2026-11-10):** two couplers connect while their mount nodes are within the hose's
+- **Reach (every original-mode hose):** two couplers connect while their mount nodes are within the hose's
   reach (80 mm water / milk / sprayer hose 5.0 m = the two 2.5 m arcs nose to nose; the bowser's small hose 7.4 m;
   slurry couplers 5.9 m) and their arcs overlap. A connected hose is dropped only 0.5 m beyond that reach, so a pair
   connected at the edge stays connected until a vehicle actually drives off.
-- **Arcs (2026-11-10):** every SPS fitting's arc is the same 2.5 m deep x 3.0 m wide level triangle in front of the fitting
-  (`tools/sps_arcscan.py` audits them, `tools/sps_arcrelay.py --apply` re-lays any that drift). Two arcs nose to nose
+- **Arcs:** every SPS fitting's arc is the same 2.5 m deep x 3.0 m wide level triangle in front of the fitting. Two arcs nose to nose
   overlap up to 5 m, which is the 80 mm hose reach. Physical pipes never use the arcs.
   **Modders:** SPS re-lays every arc to this standard at run time, on every machine, from the arc you placed - only its
   pointing direction is read, projected flat in your vehicle's or building's own space. So an Arcs group under a fitting

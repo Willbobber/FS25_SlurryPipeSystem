@@ -292,9 +292,16 @@ do
     --     0 => no liters, belt-and-braces.
     -- -----------------------------------------------------------------------
     if FillTrigger ~= nil and FillTrigger.getIsActivatable ~= nil then
+        -- [SPS 1.0.2.1] A dosing bowser (<liquidPipeSystem disableFillTrigger="true">, flag set in doseDisableFillTrigger)
+        -- is a liquid-lane vehicle, so the test above never saw it: an IBC / pallet standing next to it offered the
+        -- game's own "R = refill" and filled it with no pipe (William 2026-12-07). FillTrigger path only.
+        local function spsBlocksRefill(vehicle)
+            if vehicle ~= nil and vehicle._spsNoVanillaRefill == true then return true end
+            return spsBlocksFillable(vehicle)
+        end
         local origFTGetIsActivatable = FillTrigger.getIsActivatable
         FillTrigger.getIsActivatable = function(self, vehicle)
-            if spsBlocksFillable(vehicle) then
+            if spsBlocksRefill(vehicle) then
                 if ltDbg() then
                     print(string.format("[SPS FT] getIsActivatable BLOCKED vehicle=%s",
                         tostring(vehicle and vehicle.configFileName)))
@@ -307,7 +314,7 @@ do
         if FillTrigger.fillVehicle ~= nil then
             local origFTFillVehicle = FillTrigger.fillVehicle
             FillTrigger.fillVehicle = function(self, vehicle, delta, dt)
-                if spsBlocksFillable(vehicle) then
+                if spsBlocksRefill(vehicle) then
                     if ltDbg() then
                         print(string.format("[SPS FT] fillVehicle BLOCKED vehicle=%s",
                             tostring(vehicle and vehicle.configFileName)))
@@ -601,6 +608,10 @@ end
 local SPSMod = {}
 
 function SPSMod:loadMap(filename)
+
+    -- [SPS 1.0.2.1] Interactive Control buttons SPS_TOGGLE_PUMP / SPS_TOGGLE_DIRECTION (only when IC is installed);
+    -- before any vehicle loads so IC configs can resolve the function names
+    if SPSInteractiveControl ~= nil then SPSInteractiveControl.register() end
 
     if g_slurryPipeManager ~= nil then
         g_slurryPipeManager:delete()
@@ -962,6 +973,8 @@ function SPSMod:update(dt)
             g_slurryPipeManager:updateLiquidLanes(dt)
         end
     end
+    if SPSTubFillActivatable ~= nil then SPSTubFillActivatable.serverUpdate(dt) end   -- [SPS 1.0.2.1] hand tub filling from an IBC
+    if g_slurryPipeManager ~= nil and g_slurryPipeManager.siloFillUpdate ~= nil then g_slurryPipeManager:siloFillUpdate(dt) end   -- [SPS 1.0.2.1] IBC filling from a silo
     -- [SPS 1.0.1.8] proof hoses follow their end nodes (no-op when none are laid)
     if g_spsHoseVisual ~= nil and g_spsHoseVisual.update ~= nil then
         g_spsHoseVisual:update(dt)
@@ -1094,6 +1107,9 @@ function Vehicle:onFinishedLoading()
     local sprayerSourceConfig = g_slurryPipeManager:findSprayerSourceVehicleConfigForVehicle(self)
     if sprayerSourceConfig ~= nil then
         g_slurryPipeManager:registerSprayerSourceVehicle(self)
+    elseif g_slurryPipeManager.registerHandTub ~= nil and SlurryPipeManager.isHandTub(self) then
+        -- [SPS 1.0.2.1] any mod's hand-liftable chemical / diesel / DEF container (SPSM_IBC): keep-empty + remove prompt
+        g_slurryPipeManager:registerHandTub(self)
     end
 
     -- [SPS 1.0.1.8] Farm liquid carrier (water in / milk out; independent of the other two;
@@ -1676,6 +1692,7 @@ function Vehicle:delete(immediate)
         -- IBC source entries live in registeredSprayerPlaceables (object-keyed);
         -- this is a no-op scan for non-IBC vehicles.
         g_slurryPipeManager:unregisterSprayerPlaceable(self)
+        if g_slurryPipeManager.unregisterHandTub ~= nil then g_slurryPipeManager:unregisterHandTub(self) end   -- [SPS 1.0.2.1]
     end
     if origVehicleDelete ~= nil then
         origVehicleDelete(self, immediate)

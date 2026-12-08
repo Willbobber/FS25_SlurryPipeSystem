@@ -1529,8 +1529,9 @@ function SPSSettingsSyncEvent.emptyNew()
     return self
 end
 
-function SPSSettingsSyncEvent.new(realismEnabled, thicknessFlow, blockages, lengthFalloff, shearBoltEnabled, ibcPersistWhenEmpty, physicalPipesEnabled, chemMixing, hoseDirtEnabled, hoseDirtSpeed, spillEnabled, chemRatio, chemRinses, washoutValveManual)
+function SPSSettingsSyncEvent.new(realismEnabled, thicknessFlow, blockages, lengthFalloff, shearBoltEnabled, ibcPersistWhenEmpty, physicalPipesEnabled, chemMixing, hoseDirtEnabled, hoseDirtSpeed, spillEnabled, chemRatio, chemRinses, washoutValveManual, tubPersistWhenEmpty)
     local self = SPSSettingsSyncEvent.emptyNew()
+    self.tubPersistWhenEmpty = tubPersistWhenEmpty == true   -- [SPS 1.0.2.1] hand tubs stay when empty
     self.washoutValveManual  = washoutValveManual == true   -- [SPS CHEM 2026-11-07] washout station valve by hand
     self.chemRinses          = math.clamp(tonumber(chemRinses) or 3, 1, 3)   -- [SPS CHEM 2026-11-06]
     self.chemRatio           = math.clamp(tonumber(chemRatio) or 9, 1, 255)   -- [SPS CHEM 2026-11-05]
@@ -1563,6 +1564,7 @@ function SPSSettingsSyncEvent:readStream(streamId, connection)
     self.chemRatio           = streamReadUInt8(streamId)
     self.chemRinses          = streamReadUInt8(streamId)
     self.washoutValveManual  = streamReadBool(streamId)   -- [SPS CHEM 2026-11-07]
+    self.tubPersistWhenEmpty = streamReadBool(streamId)   -- [SPS 1.0.2.1]
     self:run(connection)
 end
 
@@ -1581,6 +1583,7 @@ function SPSSettingsSyncEvent:writeStream(streamId, connection)
     streamWriteUInt8(streamId, self.chemRatio or 9)
     streamWriteUInt8(streamId, self.chemRinses or 3)
     streamWriteBool(streamId, self.washoutValveManual == true)   -- [SPS CHEM 2026-11-07]
+    streamWriteBool(streamId, self.tubPersistWhenEmpty == true)   -- [SPS 1.0.2.1]
 end
 
 function SPSSettingsSyncEvent:run(connection)
@@ -1616,6 +1619,7 @@ function SPSSettingsSyncEvent:run(connection)
             chemRatio           = self.chemRatio,
             chemRinses          = self.chemRinses,
             washoutValveManual  = self.washoutValveManual,
+            tubPersistWhenEmpty = self.tubPersistWhenEmpty,
         })
     end
 end
@@ -1629,7 +1633,7 @@ function SPSSettingsSyncEvent.sendCurrent(connection)
     connection:sendEvent(SPSSettingsSyncEvent.new(
         mgr.realismEnabled, ft.thicknessFlow, ft.blockages, ft.lengthFalloff,
         mgr.shearBoltEnabled, mgr.ibcPersistWhenEmpty, mgr.physicalPipesEnabled, ft.chemMixing,
-        mgr.hoseDirtEnabled, mgr.hoseDirtSpeed, mgr.spillEnabled, ft.chemRatio, ft.chemRinses, ft.washoutValveManual))
+        mgr.hoseDirtEnabled, mgr.hoseDirtSpeed, mgr.spillEnabled, ft.chemRatio, ft.chemRinses, ft.washoutValveManual, mgr.tubPersistWhenEmpty))
 end
 
 function SPSSettingsSyncEvent.sendRequest()
@@ -1642,7 +1646,7 @@ function SPSSettingsSyncEvent.sendRequest()
     spsSendEventToServer(SPSSettingsSyncEvent.new(
         mgr.realismEnabled, ft.thicknessFlow, ft.blockages, ft.lengthFalloff,
         mgr.shearBoltEnabled, mgr.ibcPersistWhenEmpty, mgr.physicalPipesEnabled, ft.chemMixing,
-        mgr.hoseDirtEnabled, mgr.hoseDirtSpeed, mgr.spillEnabled, ft.chemRatio, ft.chemRinses, ft.washoutValveManual))
+        mgr.hoseDirtEnabled, mgr.hoseDirtSpeed, mgr.spillEnabled, ft.chemRatio, ft.chemRinses, ft.washoutValveManual, mgr.tubPersistWhenEmpty))
 end
 
 -- ---------------------------------------------------------------------------

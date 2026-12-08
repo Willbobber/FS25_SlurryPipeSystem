@@ -70,6 +70,7 @@
 		<text name="warning_slurryEngineOff" 			text="Avvia prima il motore"/>
 		<text name="warning_spsConnectHydraulics"		text="Collega prima i tubi idraulici" />
 		<text name="warning_spsSetToPressure"			text="Imposta prima la pompa su Mandata" />
+		<text name="warning_spsSetToVacuum"			text="Imposta prima la pompa su Aspirazione" />
 		<text name="warning_spsSlurryNeedsMix"   		text="Liquame sedimentato — agitazione consigliata" />
 		
         <!-- PTO Slurry Pump vehicle -->
@@ -143,6 +144,14 @@
 		<text name="input_SPS_TOGGLE_PUMP_SPRAYER"		text="Avvia flusso | Ferma flusso" />
 		<text name="input_SPS_TOGGLE_DIRECTION_SPRAYER"	text="Carica | Scarica" />
 		<text name="input_SPS_SELECT_TANK"				text="Serbatoio successivo" />
+		<text name="input_SPS_REMOVE_EMPTY"				text="Rimuovi contenitore vuoto" />
+		<text name="input_SPS_FILL_TARGET"	text="Riempi fino a: quantità fisse" />
+		<text name="input_SPS_FILL_TARGET_TYPE"	text="Riempi fino a: inserisci quantità" />
+		<text name="action_spsFillTarget"	text="Riempi fino a: %s" />
+		<text name="action_spsFillTargetType"	text="Inserisci la quantità" />
+		<text name="sps_fillTargetFull"	text="Pieno" />
+		<text name="sps_fillTargetAsk"	text="Riempire fino a quanti litri? (serbatoio da %d l - lascia vuoto per pieno)" />
+		<text name="sps_fillTargetAlready"	text="Livello già raggiunto (%d l nel serbatoio)" />
 		<text name="action_sprayerCoverClosed"			text="Coperchio: CHIUSO" />
 		<text name="action_sprayerCoverOpen"			text="Coperchio: APERTO" />
 		<text name="action_sprayerFlowOff"				text="Flusso: FERMO" />
@@ -210,6 +219,8 @@
 		<!-- IBCs -->
 		<text name="sps_settingsIbcPersist" 			text="L'IBC rimane in posizione anche quando è vuoto."/>
 		<text name="sps_settingsIbcPersistTooltip" 		text="Sì: gli IBC svuotati rimangono sulla mappa (riportali al negozio o riempili). No: scompaiono una volta svuotati (impostazione predefinita)."/>
+		<text name="sps_settingsTubPersist" 			text="Taniche a mano restano da vuote"/>
+		<text name="sps_settingsTubPersistTooltip" 		text="Sì: taniche e fusti portatili svuotati (prodotti chimici, diesel, DEF) restano sulla mappa; per rimuoverne uno avvicinarsi. No: scompaiono quando sono vuoti (predefinito)."/>
 		<text name="sps_settingsPhysicalPipes" 			text="Tubi fisici"/>
 		<text name="sps_settingsPhysicalPipesTooltip" 	text="No: sistema originale - posa e collega i tubi a raccordi, catene, irroratrici e linee acqua/latte; i tubi acquistabili sono nascosti nel negozio. Sì: solo tubi fisici - compra i tubi nel negozio e trasportali a mano; tutti i comandi dei tubi originali sono disattivati. I due sistemi non funzionano mai insieme."/>
 		<text name="sps_settingsChemMixing"			text="Miscelazione chimici (irroratrici)"/>
@@ -364,6 +375,41 @@
 		<text name="action_spsFittingValveClose"		text="Chiudi valvola" />
 		<text name="warning_spsFittingValveClosed"		text="Apri prima le valvole di entrambi i raccordi" />
 		<text name="warning_spsCloseValveFirst"		text="Chiudere la valvola prima di scollegare il tubo" />
+		<!-- [SPS 1.0.2.1] dosing bowser (SPSM_Dosing) -->
+		<text name="sps_doseIbcLine"	text="IBC %d: %s, %d l, valvola %s" />
+		<text name="sps_doseValveOpen"	text="aperta" />
+		<text name="sps_doseValveClosed"	text="chiusa" />
+		<text name="sps_doseEmpty"	text="vuoto" />
+		<text name="sps_doseFittingIbc"	text="IBC %d" />
+		<text name="sps_doseFittingWater"	text="Ingresso acqua" />
+		<text name="sps_doseFittingOut"	text="All'irroratrice" />
+		<text name="warning_spsDoseOneChemical"	text="Prodotto diverso: chiudere prima l'altra valvola IBC" />
+		<text name="warning_spsDoseNoWater"	text="Niente acqua nel serbatoio per la miscela" />
+		<text name="warning_spsDoseWaterInOnly"	text="Questo ingresso accetta solo acqua" />
+		<text name="warning_spsDoseDoorClosed"	text="Aprire prima le porte posteriori" />
+		<text name="action_spsDoseSource"	text="Sorgente: %s" />
+		<text name="sps_doseSrcWater"	text="Acqua" />
+		<text name="sps_doseSrcIbc"	text="IBC %d: %s" />
+		<text name="sps_doseSrcAuto"	text="Miscela auto: %s + acqua" />
+		<text name="sps_doseSrcAutoNone"	text="Miscela auto (nessun IBC collegato)" />
+		<text name="sps_doseNotConnected"	text="non collegato" />
+		<text name="warning_spsDoseIbcValve"	text="Aprire prima la valvola dell'IBC" />
+		<text name="warning_spsDoseIbcMissing"	text="L'IBC selezionato non è collegato o è vuoto" />
+		<text name="action_spsRemoveEmpty"	text="Rimuovi %s vuoto" />
+		<text name="action_spsFillTub"	text="Riempi %s da %s" />
+		<text name="action_spsSiloFillStart"	text="Riempi %s (%s)" />
+		<text name="action_spsSiloFillStop"	text="Ferma il riempimento di %s" />
+		<text name="sps_siloFillIbcFull"	text="L&apos;IBC è pieno" />
+		<text name="sps_siloFillSiloEmpty"	text="Il serbatoio del silo è vuoto" />
+		<text name="sps_siloFillWrongProduct"	text="L&apos;IBC non può contenere questo prodotto" />
+		<text name="sps_siloFillNoAccess"	text="Nessun accesso a questo silo" />
+		<text name="sps_siloFillBuyStation"	text="Un IBC non può essere riempito da una stazione di acquisto" />
+		<text name="warning_spsSiloValveClosed"	text="Apri prima la valvola del silo" />
+		<text name="sps_tubFillSourceEmpty"	text="%s è vuoto" />
+		<text name="sps_tubFillTubFull"	text="%s è pieno" />
+		<text name="sps_tubFillWrongProduct"	text="%s non può contenere %s" />
+		<text name="sps_removeEmptyTitle"	text="Rimuovi contenitore vuoto" />
+		<text name="sps_removeEmptyAsk"	text="Rimuovere definitivamente questo %s vuoto? Non viene rimborsato." />
 		<text name="sps_laneTransfer"					text="Da cisterna a cisterna" />
 		<text name="sps_laneBowserToTanker"				text="Da botte a cisterna" />
 		<text name="sps_laneTankerToBowser"				text="Da cisterna a botte" />

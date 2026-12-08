@@ -70,6 +70,7 @@
 		<text name="warning_slurryEngineOff" 			text="Démarrer le moteur d'abord"/>
 		<text name="warning_spsConnectHydraulics"		text="Connecter d'abord les flexibles hydrauliques" />
 		<text name="warning_spsSetToPressure"			text="Régler d'abord la pompe sur Refoulement" />
+		<text name="warning_spsSetToVacuum"			text="Régler d'abord la pompe sur Aspiration" />
 		<text name="warning_spsSlurryNeedsMix"   		text="Lisier décanté — agitation conseillée" />
 		
         <!-- PTO Slurry Pump vehicle -->
@@ -143,6 +144,14 @@
 		<text name="input_SPS_TOGGLE_PUMP_SPRAYER"		text="Démarrer le débit | Arrêter le débit" />
 		<text name="input_SPS_TOGGLE_DIRECTION_SPRAYER"	text="Charger | Décharger" />
 		<text name="input_SPS_SELECT_TANK"				text="Réservoir suivant" />
+		<text name="input_SPS_REMOVE_EMPTY"				text="Retirer le conteneur vide" />
+		<text name="input_SPS_FILL_TARGET"	text="Remplir jusqu&apos;à : quantités fixes" />
+		<text name="input_SPS_FILL_TARGET_TYPE"	text="Remplir jusqu&apos;à : saisir la quantité" />
+		<text name="action_spsFillTarget"	text="Remplir jusqu&apos;à : %s" />
+		<text name="action_spsFillTargetType"	text="Saisir la quantité" />
+		<text name="sps_fillTargetFull"	text="Plein" />
+		<text name="sps_fillTargetAsk"	text="Remplir jusqu&apos;à combien de litres ? (cuve de %d l - laisser vide pour plein)" />
+		<text name="sps_fillTargetAlready"	text="Ce niveau est déjà atteint (%d l dans la cuve)" />
 		<text name="action_sprayerCoverClosed"			text="Couvercle : FERMÉ" />
 		<text name="action_sprayerCoverOpen"			text="Couvercle : OUVERT" />
 		<text name="action_sprayerFlowOff"				text="Débit : ARRÊTÉ" />
@@ -210,6 +219,8 @@
 		<!-- IBCs -->
 		<text name="sps_settingsIbcPersist" 			text="Le GRV reste en place lorsqu'il est vide"/>
 		<text name="sps_settingsIbcPersistTooltip" 		text="Oui : les cuves IBC vides restent sur la carte (rapportez-les au magasin ou remplissez-les). Non : elles disparaissent une fois vides (paramètre par défaut)."/>
+		<text name="sps_settingsTubPersist" 			text="Bidons à main conservés vides"/>
+		<text name="sps_settingsTubPersistTooltip" 		text="Oui : les bidons et jerricans portables vidés (produits, diesel, DEF) restent sur la carte ; pour en retirer un, placez-vous à côté. Non : ils disparaissent une fois vides (par défaut)."/>
 		<text name="sps_settingsPhysicalPipes" 			text="Tuyaux physiques"/>
 		<text name="sps_settingsPhysicalPipesTooltip" 	text="Non : système d'origine - poser et raccorder les tuyaux aux raccords, chaînes, pulvérisateurs et lignes eau/lait ; les tuyaux achetables sont masqués au magasin. Oui : tuyaux physiques uniquement - acheter les tuyaux au magasin et les porter à la main ; toutes les commandes de tuyaux d'origine sont désactivées. Les deux systèmes ne fonctionnent jamais ensemble."/>
 		<text name="sps_settingsChemMixing"			text="Mélange chimique (pulvérisateurs)"/>
@@ -364,6 +375,41 @@
 		<text name="action_spsFittingValveClose"		text="Fermer la vanne" />
 		<text name="warning_spsFittingValveClosed"		text="Ouvrez d'abord les vannes des deux raccords" />
 		<text name="warning_spsCloseValveFirst"		text="Fermez la vanne avant de débrancher le tuyau" />
+		<!-- [SPS 1.0.2.1] dosing bowser (SPSM_Dosing) -->
+		<text name="sps_doseIbcLine"	text="IBC %d : %s, %d l, vanne %s" />
+		<text name="sps_doseValveOpen"	text="ouverte" />
+		<text name="sps_doseValveClosed"	text="fermée" />
+		<text name="sps_doseEmpty"	text="vide" />
+		<text name="sps_doseFittingIbc"	text="IBC %d" />
+		<text name="sps_doseFittingWater"	text="Entrée d'eau" />
+		<text name="sps_doseFittingOut"	text="Vers le pulvérisateur" />
+		<text name="warning_spsDoseOneChemical"	text="Produit différent : fermez d'abord l'autre vanne IBC" />
+		<text name="warning_spsDoseNoWater"	text="Pas d'eau dans la cuve pour le mélange" />
+		<text name="warning_spsDoseWaterInOnly"	text="Cette entrée n'accepte que de l'eau" />
+		<text name="warning_spsDoseDoorClosed"	text="Ouvrez d'abord les portes arrière" />
+		<text name="action_spsDoseSource"	text="Source : %s" />
+		<text name="sps_doseSrcWater"	text="Eau" />
+		<text name="sps_doseSrcIbc"	text="IBC %d : %s" />
+		<text name="sps_doseSrcAuto"	text="Mélange auto : %s + eau" />
+		<text name="sps_doseSrcAutoNone"	text="Mélange auto (aucun IBC raccordé)" />
+		<text name="sps_doseNotConnected"	text="non raccordé" />
+		<text name="warning_spsDoseIbcValve"	text="Ouvrez d'abord la vanne de l'IBC" />
+		<text name="warning_spsDoseIbcMissing"	text="L'IBC sélectionné n'est pas raccordé ou est vide" />
+		<text name="action_spsRemoveEmpty"	text="Retirer %s vide" />
+		<text name="action_spsFillTub"	text="Remplir %s depuis %s" />
+		<text name="action_spsSiloFillStart"	text="Remplir %s (%s)" />
+		<text name="action_spsSiloFillStop"	text="Arrêter le remplissage de %s" />
+		<text name="sps_siloFillIbcFull"	text="L&apos;IBC est plein" />
+		<text name="sps_siloFillSiloEmpty"	text="La cuve du silo est vide" />
+		<text name="sps_siloFillWrongProduct"	text="L&apos;IBC ne peut pas contenir ce produit" />
+		<text name="sps_siloFillNoAccess"	text="Pas d&apos;accès à ce silo" />
+		<text name="sps_siloFillBuyStation"	text="Un IBC ne peut pas être rempli à une station d&apos;achat" />
+		<text name="warning_spsSiloValveClosed"	text="Ouvrez d&apos;abord la vanne du silo" />
+		<text name="sps_tubFillSourceEmpty"	text="%s est vide" />
+		<text name="sps_tubFillTubFull"	text="%s est plein" />
+		<text name="sps_tubFillWrongProduct"	text="%s ne peut pas contenir : %s" />
+		<text name="sps_removeEmptyTitle"	text="Retirer le conteneur vide" />
+		<text name="sps_removeEmptyAsk"	text="Retirer définitivement ce %s vide ? Il n'est pas remboursé." />
 		<text name="sps_laneTransfer"					text="Citerne à citerne" />
 		<text name="sps_laneBowserToTanker"				text="Tonne à citerne" />
 		<text name="sps_laneTankerToBowser"				text="Citerne à tonne" />

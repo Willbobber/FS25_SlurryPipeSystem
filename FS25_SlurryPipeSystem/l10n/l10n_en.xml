@@ -70,6 +70,7 @@
 		<text name="warning_slurryEngineOff" 			text="Start the engine first"/>
 		<text name="warning_spsConnectHydraulics"		text="Connect hydraulic hoses first" />
 		<text name="warning_spsSetToPressure"			text="Set pump to Pressure first" />
+		<text name="warning_spsSetToVacuum"			text="Set pump to Vacuum first" />
 		<text name="warning_spsSlurryNeedsMix"   		text="Slurry settled — agitation advised" />
 		
         <!-- PTO Slurry Pump vehicle -->
@@ -143,6 +144,14 @@
 		<text name="input_SPS_TOGGLE_PUMP_SPRAYER"		text="Start Flow | Stop Flow" />
 		<text name="input_SPS_TOGGLE_DIRECTION_SPRAYER"	text="Load | Unload" />
 		<text name="input_SPS_SELECT_TANK"				text="Next tank" />
+		<text name="input_SPS_REMOVE_EMPTY"				text="Remove empty container" />
+		<text name="input_SPS_FILL_TARGET"	text="Fill to: set amounts" />
+		<text name="input_SPS_FILL_TARGET_TYPE"	text="Fill to: type amount" />
+		<text name="action_spsFillTarget"	text="Fill to: %s" />
+		<text name="action_spsFillTargetType"	text="Type fill amount" />
+		<text name="sps_fillTargetFull"	text="Full" />
+		<text name="sps_fillTargetAsk"	text="Fill to how many litres? (tank holds %d l - leave empty for full)" />
+		<text name="sps_fillTargetAlready"	text="Already at that level (%d l in the tank)" />
 		<text name="action_sprayerCoverClosed"			text="Cover: CLOSED" />
 		<text name="action_sprayerCoverOpen"			text="Cover: OPEN" />
 		<text name="action_sprayerFlowOff"				text="Flow: STOPPED" />
@@ -210,6 +219,8 @@
 		<!-- IBCs -->
 		<text name="sps_settingsIbcPersist" 			text="IBC Persists When Empty"/>
 		<text name="sps_settingsIbcPersistTooltip" 		text="Yes: emptied IBCs stay on the map (return to store or refill them). No: they disappear when emptied (default)."/>
+		<text name="sps_settingsTubPersist" 			text="Hand Tubs Persist When Empty"/>
+		<text name="sps_settingsTubPersistTooltip" 		text="Yes: emptied hand-carried tubs, canisters and fuel cans (chemicals, diesel, DEF) stay on the map; remove one by standing at it. No: they disappear when emptied (default)."/>
 		<text name="sps_settingsPhysicalPipes" 			text="Physical Pipes"/>
 		<text name="sps_settingsPhysicalPipesTooltip" 	text="No: original system - lay and connect pipes at the couplings, chains, sprayer and water/milk lanes; the bought pipes are hidden in the shop. Yes: physical pipes only - buy pipes in the shop, carry them with your hands; every original pipe prompt is switched off. The two systems never run together."/>
 		<text name="sps_settingsChemMixing"			text="Chem Mixing (sprayers)"/>
@@ -364,6 +375,41 @@
 		<text name="action_spsFittingValveClose"		text="Close valve" />
 		<text name="warning_spsFittingValveClosed"		text="Open the valves at both fittings first" />
 		<text name="warning_spsCloseValveFirst"		text="Close the valve before unplugging the pipe" />
+		<!-- [SPS 1.0.2.1] dosing bowser (SPSM_Dosing) -->
+		<text name="sps_doseIbcLine"	text="IBC %d: %s, %d l, valve %s" />
+		<text name="sps_doseValveOpen"	text="open" />
+		<text name="sps_doseValveClosed"	text="closed" />
+		<text name="sps_doseEmpty"	text="empty" />
+		<text name="sps_doseFittingIbc"	text="IBC %d" />
+		<text name="sps_doseFittingWater"	text="Water in" />
+		<text name="sps_doseFittingOut"	text="To sprayer" />
+		<text name="warning_spsDoseOneChemical"	text="Different chemical: close the other IBC valve first" />
+		<text name="warning_spsDoseNoWater"	text="No water in the bowser tank to mix with" />
+		<text name="warning_spsDoseWaterInOnly"	text="This inlet only takes water in" />
+		<text name="warning_spsDoseDoorClosed"	text="Open the rear doors first" />
+		<text name="action_spsDoseSource"	text="Source: %s" />
+		<text name="sps_doseSrcWater"	text="Water" />
+		<text name="sps_doseSrcIbc"	text="IBC %d: %s" />
+		<text name="sps_doseSrcAuto"	text="Auto mix: %s + water" />
+		<text name="sps_doseSrcAutoNone"	text="Auto mix (no IBC connected)" />
+		<text name="sps_doseNotConnected"	text="not connected" />
+		<text name="warning_spsDoseIbcValve"	text="Open the IBC line valve first" />
+		<text name="warning_spsDoseIbcMissing"	text="The selected IBC is not connected or is empty" />
+		<text name="action_spsRemoveEmpty"	text="Remove empty %s" />
+		<text name="action_spsFillTub"	text="Fill %s from %s" />
+		<text name="action_spsSiloFillStart"	text="Fill %s (%s)" />
+		<text name="action_spsSiloFillStop"	text="Stop filling %s" />
+		<text name="sps_siloFillIbcFull"	text="The IBC is full" />
+		<text name="sps_siloFillSiloEmpty"	text="The silo tank is empty" />
+		<text name="sps_siloFillWrongProduct"	text="The IBC cannot take this product" />
+		<text name="sps_siloFillNoAccess"	text="No access to this silo" />
+		<text name="sps_siloFillBuyStation"	text="An IBC cannot be filled from a buying station" />
+		<text name="warning_spsSiloValveClosed"	text="Open the valve at the silo first" />
+		<text name="sps_tubFillSourceEmpty"	text="%s is empty" />
+		<text name="sps_tubFillTubFull"	text="%s is full" />
+		<text name="sps_tubFillWrongProduct"	text="%s cannot take %s" />
+		<text name="sps_removeEmptyTitle"	text="Remove empty container" />
+		<text name="sps_removeEmptyAsk"	text="Remove this empty %s for good? It is not refunded." />
 		<text name="sps_laneTransfer"					text="Tanker to tanker" />
 		<text name="sps_laneBowserToTanker"				text="Bowser to tanker" />
 		<text name="sps_laneTankerToBowser"				text="Tanker to bowser" />

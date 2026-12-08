@@ -72,6 +72,7 @@
 		<text name="warning_slurryEngineOff" 			text="Start eerst de motor"/>
 		<text name="warning_spsConnectHydraulics"		text="Sluit eerst de hydrauliekslangen aan" />
 		<text name="warning_spsSetToPressure"			text="Zet de pomp eerst op druk" />
+		<text name="warning_spsSetToVacuum"			text="Zet de pomp eerst op vacuüm" />
 		<text name="warning_spsSlurryNeedsMix"   		text="Mest is bezonken — mengen aanbevolen" />
 		
         <!-- PTO Slurry Pump vehicle -->
@@ -145,6 +146,14 @@
 		<text name="input_SPS_TOGGLE_PUMP_SPRAYER"		text="Stroom starten | Stroom stoppen" />
 		<text name="input_SPS_TOGGLE_DIRECTION_SPRAYER"	text="Laden | Lossen" />
 		<text name="input_SPS_SELECT_TANK"				text="Volgende tank" />
+		<text name="input_SPS_REMOVE_EMPTY"				text="Lege container verwijderen" />
+		<text name="input_SPS_FILL_TARGET"	text="Vullen tot: vaste hoeveelheden" />
+		<text name="input_SPS_FILL_TARGET_TYPE"	text="Vullen tot: hoeveelheid invoeren" />
+		<text name="action_spsFillTarget"	text="Vullen tot: %s" />
+		<text name="action_spsFillTargetType"	text="Hoeveelheid invoeren" />
+		<text name="sps_fillTargetFull"	text="Vol" />
+		<text name="sps_fillTargetAsk"	text="Vullen tot hoeveel liter? (tank bevat %d l - leeg laten voor vol)" />
+		<text name="sps_fillTargetAlready"	text="Dat niveau is al bereikt (%d l in de tank)" />
 		<text name="action_sprayerCoverClosed"			text="Deksel: GESLOTEN" />
 		<text name="action_sprayerCoverOpen"			text="Deksel: OPEN" />
 		<text name="action_sprayerFlowOff"				text="Stroom: GESTOPT" />
@@ -212,6 +221,8 @@
 		<!-- IBCs -->
 		<text name="sps_settingsIbcPersist" 			text="IBC blijft behouden in lege toestand"/>
 		<text name="sps_settingsIbcPersistTooltip" 		text="Ja: geleegde IBC's blijven op de kaart staan ​​(breng ze terug naar de winkel of vul ze opnieuw). Nee: ze verdwijnen zodra ze leeg zijn (standaardinstelling)."/>
+		<text name="sps_settingsTubPersist" 			text="Handkannen blijven als ze leeg zijn"/>
+		<text name="sps_settingsTubPersistTooltip" 		text="Ja: geleegde draagbare kannen en vaten (chemie, diesel, DEF) blijven op de kaart; verwijder er een door ernaast te staan. Nee: ze verdwijnen als ze leeg zijn (standaard)."/>
 		<text name="sps_settingsPhysicalPipes" 			text="Fysieke leidingen"/>
 		<text name="sps_settingsPhysicalPipesTooltip" 	text="Nee: origineel systeem - leidingen leggen en aansluiten bij koppelingen, ketens, spuiten en water-/melkleidingen; de koopleidingen zijn verborgen in de winkel. Ja: alleen fysieke leidingen - leidingen kopen in de winkel en met je handen dragen; alle originele leidingopties staan uit. De twee systemen werken nooit samen."/>
 		<text name="sps_settingsChemMixing"			text="Chemie mengen (spuiten)"/>
@@ -366,6 +377,41 @@
 		<text name="action_spsFittingValveClose"		text="Klep sluiten" />
 		<text name="warning_spsFittingValveClosed"		text="Open eerst de kleppen op beide aansluitingen" />
 		<text name="warning_spsCloseValveFirst"		text="Sluit de klep voordat je de leiding loskoppelt" />
+		<!-- [SPS 1.0.2.1] dosing bowser (SPSM_Dosing) -->
+		<text name="sps_doseIbcLine"	text="IBC %d: %s, %d l, klep %s" />
+		<text name="sps_doseValveOpen"	text="open" />
+		<text name="sps_doseValveClosed"	text="dicht" />
+		<text name="sps_doseEmpty"	text="leeg" />
+		<text name="sps_doseFittingIbc"	text="IBC %d" />
+		<text name="sps_doseFittingWater"	text="Water in" />
+		<text name="sps_doseFittingOut"	text="Naar spuit" />
+		<text name="warning_spsDoseOneChemical"	text="Ander middel: sluit eerst de andere IBC-klep" />
+		<text name="warning_spsDoseNoWater"	text="Geen water in de tank om te mengen" />
+		<text name="warning_spsDoseWaterInOnly"	text="Deze inlaat neemt alleen water op" />
+		<text name="warning_spsDoseDoorClosed"	text="Open eerst de achterdeuren" />
+		<text name="action_spsDoseSource"	text="Bron: %s" />
+		<text name="sps_doseSrcWater"	text="Water" />
+		<text name="sps_doseSrcIbc"	text="IBC %d: %s" />
+		<text name="sps_doseSrcAuto"	text="Auto-mix: %s + water" />
+		<text name="sps_doseSrcAutoNone"	text="Auto-mix (geen IBC aangesloten)" />
+		<text name="sps_doseNotConnected"	text="niet aangesloten" />
+		<text name="warning_spsDoseIbcValve"	text="Open eerst de IBC-klep" />
+		<text name="warning_spsDoseIbcMissing"	text="De gekozen IBC is niet aangesloten of is leeg" />
+		<text name="action_spsRemoveEmpty"	text="Lege %s verwijderen" />
+		<text name="action_spsFillTub"	text="%s vullen uit %s" />
+		<text name="action_spsSiloFillStart"	text="%s vullen (%s)" />
+		<text name="action_spsSiloFillStop"	text="Vullen van %s stoppen" />
+		<text name="sps_siloFillIbcFull"	text="De IBC is vol" />
+		<text name="sps_siloFillSiloEmpty"	text="De silotank is leeg" />
+		<text name="sps_siloFillWrongProduct"	text="De IBC kan dit product niet bevatten" />
+		<text name="sps_siloFillNoAccess"	text="Geen toegang tot deze silo" />
+		<text name="sps_siloFillBuyStation"	text="Een IBC kan niet bij een koopstation worden gevuld" />
+		<text name="warning_spsSiloValveClosed"	text="Open eerst de kraan op de silo" />
+		<text name="sps_tubFillSourceEmpty"	text="%s is leeg" />
+		<text name="sps_tubFillTubFull"	text="%s is vol" />
+		<text name="sps_tubFillWrongProduct"	text="%s kan geen %s bevatten" />
+		<text name="sps_removeEmptyTitle"	text="Lege container verwijderen" />
+		<text name="sps_removeEmptyAsk"	text="Deze lege %s definitief verwijderen? Er is geen terugbetaling." />
 		<text name="sps_laneTransfer"					text="Tank naar tank" />
 		<text name="sps_laneBowserToTanker"				text="Bowser naar tank" />
 		<text name="sps_laneTankerToBowser"				text="Tank naar bowser" />

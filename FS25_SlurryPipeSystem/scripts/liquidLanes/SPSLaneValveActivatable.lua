@@ -40,9 +40,11 @@ end
 function SPSLaneValveActivatable:getIsActivatable()
     if SPSAccess ~= nil and not SPSAccess.localCanUse(self.coupling) then return false end   -- [SPS 1.0.1.8] farm permission
     if g_localPlayer == nil or g_slurryPipeManager == nil then return false end
-    if g_slurryPipeManager.physicalPipesEnabled ~= true then return false end
     local c = self.coupling
     if c == nil then return false end
+    -- [SPS 1.0.2.1] ORIGINAL pipe mode: only a dosing bowser's fittings (SPSM_Dosing) - R connects / disconnects this one
+    local orig = g_slurryPipeManager.physicalPipesEnabled ~= true
+    if orig and c.doseRole == nil then return false end
     -- [SPS 1.0.2.0] the fitting's valve is reachable at ANY time in pipe mode - pipe or no pipe, connected or not
     -- (William 2026-11-02: "the valves can be opened with or without a pipe connected or a complete connection"); with
     -- "Pipe leakage" on an open valve leaks the barn onto the ground (SPSM_Leaks)
@@ -56,6 +58,30 @@ function SPSLaneValveActivatable:getIsActivatable()
     local cx, cy, cz = getWorldTranslation(n)
     if MathUtil.vector3Length(px - cx, py - cy, pz - cz) > SPSLaneValveActivatable.RADIUS then return false end
     self.activateText = g_i18n:getText(c.ballValveOpen and "action_spsFittingValveClose" or "action_spsFittingValveOpen")
+    -- [SPS 1.0.2.1] dosing bowser: four valves on one machine - say which ("Open valve (IBC 1)")
+    local label = c.doseRole ~= nil and g_slurryPipeManager.doseFittingLabel ~= nil and g_slurryPipeManager:doseFittingLabel(c) or nil
+    if orig then
+        local mgr = g_slurryPipeManager
+        local on = c.isConnected
+        if c.doseRole == "CHEM" then
+            on = c.doseLink ~= nil
+            if not on then
+                local cS = mgr.doseFindIbcInReach ~= nil and mgr:doseFindIbcInReach(c) or nil
+                if cS == nil then return false end
+                local ibc = cS.sourceEntry.vehicle
+                if label ~= nil and ibc ~= nil and ibc.getName ~= nil then label = label .. " - " .. tostring(ibc:getName()) end
+            end
+        elseif not on then
+            -- water in / sprayer out: one at a time, and something this fitting may meet must be in range
+            local entry = mgr:getLiquidLaneVehicleEntry(c.object)
+            for _, o in ipairs(entry ~= nil and entry.couplings or {}) do
+                if o ~= c and o.isConnected then return false end
+            end
+            if mgr:findOverlappingLiquidLaneCoupler(c) == nil then return false end
+        end
+        self.activateText = g_i18n:getText(on and "action_spsDisconnectPipe" or "action_spsConnectPipe")
+    end
+    if label ~= nil then self.activateText = self.activateText .. " (" .. label .. ")" end
     return true
 end
 
@@ -65,7 +91,7 @@ function SPSLaneValveActivatable:getDistance(posX, posY, posZ)
     local cx, cy, cz = getWorldTranslation(n)
     local d = MathUtil.vector3Length(posX - cx, posY - cy, posZ - cz)
     -- [SPS 1.0.2.0] a bare fitting's valve prompt yields to any other prompt at the same spot (nearest wins)
-    if self.coupling ~= nil and self.coupling.physPipe == nil then d = d + 0.5 end
+    if self.coupling ~= nil and self.coupling.physPipe == nil and g_slurryPipeManager ~= nil and g_slurryPipeManager.physicalPipesEnabled == true then d = d + 0.5 end
     return d
 end
 
@@ -74,6 +100,15 @@ function SPSLaneValveActivatable:deactivate() end
 function SPSLaneValveActivatable:update(dt) end
 
 function SPSLaneValveActivatable:run()
+    local mgr, c = g_slurryPipeManager, self.coupling
+    if mgr ~= nil and c ~= nil and mgr.physicalPipesEnabled ~= true then   -- [SPS 1.0.2.1] original mode, dosing bowser
+        if c.doseRole == "CHEM" then
+            if mgr.onDoseOrigToggle ~= nil then mgr:onDoseOrigToggle(c) end
+        elseif c.doseRole ~= nil then
+            if c.isConnected then mgr:onLiquidLaneDisconnect(c.object, c) else mgr:onLiquidLaneConnect(c.object, c) end
+        end
+        return
+    end
     if g_slurryPipeManager ~= nil and g_slurryPipeManager.onLaneFittingValveToggle ~= nil then
         g_slurryPipeManager:onLaneFittingValveToggle(self.coupling)
     end

@@ -157,7 +157,7 @@ function SlurryPipeManager:tickLeaks(dt)
         local vehicle = entry.object
         if vehicle ~= nil and not (entry.state ~= nil and entry.state.valveOpen) then
             for _, c in ipairs(entry.couplings or {}) do
-                if c.ballValveOpen and not c.isConnected and c.bridgeCoupling == nil then
+                if c.ballValveOpen and not c.isConnected and c.bridgeCoupling == nil and c.doseLink == nil then
                     local x, ty, z = self:physFreeEndSpillPos(c)
                     if x ~= nil and vehicle.getFillUnitFillLevel ~= nil then
                         local fui = c.fillUnitIndex or 1
@@ -198,10 +198,20 @@ end
 -- own Z; a slurry coupler's / pipe end's stream starts START_INSET back inside the bore.
 SlurryPipeManager.LEAK_LANE_START_Z = 0.055
 SlurryPipeManager.LEAK_START_INSET  = 0.08
+-- Unit flow axis, or straight down when the axis is degenerate (zero length or NaN: a zero-scaled node, two
+-- coincident pipe bodies). setDirection rejects a zero direction ("Direction is zero", every frame while leaking).
+local function leakAxis(x, y, z)
+    if x == nil or y == nil or z == nil then return 0, -1, 0 end
+    local len = math.sqrt(x * x + y * y + z * z)
+    if not (len > 0.0001) then return 0, -1, 0 end   -- also false for NaN
+    return x / len, y / len, z / len
+end
+
 function SlurryPipeManager:leakStreamFrame(c, owner, node, axX, axY, axZ)
     local scale = c.isLiquidLane and 0.36 or 0.6        -- tube is 0.22 m across: 80 mm fitting / 150 mm coupler
     local sx, sy, sz = getWorldTranslation(node)
     if axX ~= nil then   -- a pipe end: axis known
+        axX, axY, axZ = leakAxis(axX, axY, axZ)
         local k = SlurryPipeManager.LEAK_START_INSET
         return { dx = axX, dy = axY, dz = axZ, scale = scale, sx = sx - axX * k, sy = sy - axY * k, sz = sz - axZ * k }
     end
@@ -225,7 +235,7 @@ function SlurryPipeManager:leakStreamFrame(c, owner, node, axX, axY, axZ)
     end
     local sign = 1
     if rx ~= nil and (zx * rx + zy * ry + zz * rz) < 0 then sign = -1 end
-    local dx, dy, dz = zx * sign, zy * sign, zz * sign
+    local dx, dy, dz = leakAxis(zx * sign, zy * sign, zz * sign)
     if not c.isLiquidLane then
         local k = SlurryPipeManager.LEAK_START_INSET
         sx, sy, sz = sx - dx * k, sy - dy * k, sz - dz * k
@@ -278,14 +288,21 @@ function SlurryPipeManager:updateLeakStreams(dt)
                         local x, ty, z, node, ny, ax, ay, az, fr, pitSe
                         if on then x, ty, z, node, ny, ax, ay, az, fr = self:physFreeEndSpillPos(c) end
                         if x == nil then x, ty, z, node, ny, ax, ay, az, fr, pitSe = self:physFreeEndSpillPos(c, true) end
-                        if x ~= nil then
-                            local fui = c.fillUnitIndex or 1
-                            local lvl = vehicle.getFillUnitFillLevel ~= nil and (vehicle:getFillUnitFillLevel(fui) or 0) or 0
+                        -- the TANK behind this coupler: the vehicle itself, or for an implement with attachedCouplers
+                        -- (dribble bar) the tanker it is hitched to - its level, pump, state and flow, as tickFlow uses
+                        -- (none hitched = nothing flows, so no stream). The stream itself stays at the bar's coupler.
+                        local tank, fui = vehicle, c.fillUnitIndex or 1
+                        if entry.attachedCouplers == true then
+                            tank = self:getCouplerHost(vehicle)
+                            fui = tank ~= nil and self:getCouplerHostFillUnit(tank) or nil
+                        end
+                        if x ~= nil and tank ~= nil then
+                            local lvl = tank.getFillUnitFillLevel ~= nil and (tank:getFillUnitFillLevel(fui) or 0) or 0
                             if lvl > SlurryPipeManager.EFFECT_EMPTY_LITRES then
-                                local state = entry.state or self:getVehicleState(vehicle)
+                                local state = (tank == vehicle and entry.state) or self:getVehicleState(tank)
                                 local dir, scalar = nil, 0
-                                if state ~= nil then dir, scalar = self:resolveCouplingFlow(vehicle, state, self:_isPumpOn(vehicle), true) end
-                                local ft = vehicle:getFillUnitFillType(fui)
+                                if state ~= nil then dir, scalar = self:resolveCouplingFlow(tank, state, self:_isPumpOn(tank), true) end
+                                local ft = tank:getFillUnitFillType(fui)
                                 -- a full pit takes nothing (transferDischarge moves no litres): no stream either
                                 local pitFull = pitSe ~= nil and pitSe.storage ~= nil and pitSe.storage.getFreeCapacity ~= nil
                                     and (pitSe.storage:getFreeCapacity(self:resolveStoreDepositFillType(pitSe, ft)) or 0) <= 0
@@ -341,7 +358,7 @@ function SlurryPipeManager:updateLeakStreams(dt)
             local vehicle = entry.object
             if vehicle ~= nil and not (entry.state ~= nil and entry.state.valveOpen) then
                 for _, c in ipairs(entry.couplings or {}) do
-                    if c.ballValveOpen and not c.isConnected and c.bridgeCoupling == nil then
+                    if c.ballValveOpen and not c.isConnected and c.bridgeCoupling == nil and c.doseLink == nil then
                         local x, ty, z, node, ny, ax, ay, az, fr = self:physFreeEndSpillPos(c)
                         if x ~= nil and vehicle.getFillUnitFillLevel ~= nil then
                             local fui = c.fillUnitIndex or 1
