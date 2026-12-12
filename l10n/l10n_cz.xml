@@ -147,6 +147,7 @@
 		<text name="input_SPS_REMOVE_EMPTY"				text="Odstranit prázdnou nádobu" />
 		<text name="input_SPS_FILL_TARGET"	text="Naplnit do: pevná množství" />
 		<text name="input_SPS_FILL_TARGET_TYPE"	text="Naplnit do: zadat množství" />
+		<text name="input_SPS_MIX_CALC"	text="Sprayer mix calculator" />
 		<text name="action_spsFillTarget"	text="Naplnit do: %s" />
 		<text name="action_spsFillTargetType"	text="Zadat množství" />
 		<text name="sps_fillTargetFull"	text="Plná" />

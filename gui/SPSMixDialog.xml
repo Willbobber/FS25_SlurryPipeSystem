@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<!-- [SPS 2026-12-12] Sprayer mix calculator. Built from the base game's dialog parts (RefillDialog / TransferMoneyDialog):
+     same background, title, left/right selectors and button bar. -->
+<GUI onOpen="onOpen" onClose="onClose" onCreate="onCreate">
+    <GuiElement profile="newLayer"/>
+    <Bitmap profile="dialogFullscreenBg" id="dialogBg"/>
+    <GuiElement profile="sps_mixDialogBg" id="dialogElement">
+        <ThreePartBitmap profile="fs25_dialogBgMiddleSmall"/>
+        <ThreePartBitmap profile="fs25_dialogBgTopSmall"/>
+        <ThreePartBitmap profile="fs25_dialogBgBottom"/>
+        <GuiElement profile="fs25_dialogContentContainer">
+            <Text profile="fs25_dialogTitle" id="titleText" text="Mix calculator" position="0px -40px"/>
+            <Text profile="sps_mixDialogText" id="infoText" position="0px -85px"/>
+
+            <MultiTextOption profile="fs25_dialogMultiTextOption" id="ratioOption" position="0px 330px" onClick="onClickRatio" focusInit="onOpen"/>
+            <MultiTextOption profile="fs25_dialogMultiTextOption" id="sprayOption" position="0px 280px" onClick="onClickSpray"/>
+            <MultiTextOption profile="fs25_dialogMultiTextOption" id="chemOption"  position="0px 230px" onClick="onClickChem"/>
+            <MultiTextOption profile="fs25_dialogMultiTextOption" id="waterOption" position="0px 180px" onClick="onClickWater"/>
+
+            <Text profile="sps_mixDialogResult" id="resultText" position="0px -365px"/>
+        </GuiElement>
+        <BoxLayout profile="fs25_dialogButtonBox">
+            <Button profile="buttonOK" text="Set up sprayer" onClick="onClickOk" id="okButton"/>
+            <Bitmap profile="fs25_dialogButtonBoxSeparator"/>
+            <Button profile="buttonActivate" text="Full tank" onClick="onClickFull" id="fullButton"/>
+            <Bitmap profile="fs25_dialogButtonBoxSeparator"/>
+            <Button profile="buttonBack" text="$l10n_button_back" onClick="onClickBack" id="backButton"/>
+        </BoxLayout>
+    </GuiElement>
+    <GUIProfiles>
+        <Profile name="sps_mixDialogBg" extends="fs25_dialogBg">
+            <size value="731px 620px"/>
+        </Profile>
+        <Profile name="sps_mixDialogText" extends="fs25_dialogText">
+            <textMaxNumLines value="3"/>
+        </Profile>
+        <Profile name="sps_mixDialogResult" extends="fs25_dialogText">
+            <textMaxNumLines value="4"/>
+            <textSize value="18px"/>
+        </Profile>
+    </GUIProfiles>
+</GUI>

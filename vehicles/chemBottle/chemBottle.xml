@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<!-- [SPS 2026-12-12] 5 L chem bottle (William's model): a hand-liftable container like any hand tub (vehicle type pallet +
+     supportsPickUp + removeVehicleIfEmpty = SPSM_IBC registerHandTub). Bought full of herbicide or liquid fertiliser, or
+     empty; takes every sprayer liquid (added at load by SPSBottleLabel). The label shows the product inside: the product's
+     own icon in the window and a colour band (scripts/herbFertSprayer/SPSBottleLabel.lua, nodes chemLabelIcon / chemLabelBand). -->
+<vehicle type="pallet" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../shared/xml/schema/vehicle.xsd">
+    <storeData>
+        <name>SPS Chem Bottle 5 L</name>
+        <functions>
+            <function>$l10n_function_herbicideTank</function>
+        </functions>
+        <specs>
+            <capacity>5</capacity>
+            <fillTypes>herbicide liquidFertilizer</fillTypes>
+            <weight ignore="true"/>
+        </specs>
+        <image>vehicles/chemBottle/store_chemBottle.dds</image>
+        <price>12</price>
+        <allowLeasing>false</allowLeasing>
+        <canBeSold>false</canBeSold>
+        <rotation>0</rotation>
+        <shopHeight>0.5</shopHeight>
+        <brand>LIZARD</brand>
+        <category>ibc palletFertilizerHerbicide</category>
+        <financeCategory>PURCHASE_FERTILIZER</financeCategory>
+        <vertexBufferMemoryUsage>20480</vertexBufferMemoryUsage>
+        <indexBufferMemoryUsage>8192</indexBufferMemoryUsage>
+        <textureMemoryUsage>786432</textureMemoryUsage>
+        <audioMemoryUsage>0</audioMemoryUsage>
+        <instanceVertexBufferMemoryUsage>0</instanceVertexBufferMemoryUsage>
+        <instanceIndexBufferMemoryUsage>0</instanceIndexBufferMemoryUsage>
+    </storeData>
+
+    <base>
+        <typeDesc>$l10n_typeDesc_pallet</typeDesc>
+        <filename>vehicles/chemBottle/chemBottle.i3d</filename>
+        <size width="0.3" length="0.3" height="0.4" />
+        <input allowed="false"/>
+        <canBeReset>false</canBeReset>
+        <supportsPickUp>true</supportsPickUp>
+        <components maxMass="10">
+            <component centerOfMass="0 0.08 0" solverIterationCount="10" mass="2" />
+        </components>
+        <showInVehicleMenu>false</showInVehicleMenu>
+        <mapHotspot available="false" />
+    </base>
+
+    <fillUnit>
+        <fillUnitConfigurations>
+            <fillUnitConfiguration name="$l10n_fillType_herbicide" price="0">
+                <fillUnits removeVehicleIfEmpty="true">
+                    <fillUnit unitTextOverride="$l10n_unit_literShort" fillTypes="HERBICIDE LIQUIDFERTILIZER" capacity="5" startFillType="HERBICIDE" startFillLevel="5" ignoreFillLimit="true">
+                        <fillRootNode node="0>" />
+                    </fillUnit>
+                </fillUnits>
+            </fillUnitConfiguration>
+            <fillUnitConfiguration name="$l10n_fillType_liquidFertilizer" price="0">
+                <fillUnits removeVehicleIfEmpty="true">
+                    <fillUnit unitTextOverride="$l10n_unit_literShort" fillTypes="HERBICIDE LIQUIDFERTILIZER" capacity="5" startFillType="LIQUIDFERTILIZER" startFillLevel="5" ignoreFillLimit="true">
+                        <fillRootNode node="0>" />
+                    </fillUnit>
+                </fillUnits>
+            </fillUnitConfiguration>
+            <fillUnitConfiguration name="Empty" price="-6">
+                <fillUnits removeVehicleIfEmpty="true">
+                    <fillUnit unitTextOverride="$l10n_unit_literShort" fillTypes="HERBICIDE LIQUIDFERTILIZER" capacity="5" ignoreFillLimit="true">
+                        <fillRootNode node="0>" />
+                    </fillUnit>
+                </fillUnits>
+            </fillUnitConfiguration>
+        </fillUnitConfigurations>
+    </fillUnit>
+
+    <fillTriggerVehicle triggerNode="fillTrigger" fillUnitIndex="1" litersPerSecond="1"/>
+
+    <!-- pour: held over a tank / chem bowl it empties straight down by itself, as the other hand tubs do -->
+    <dischargeable requiresTipOcclusionArea="false">
+        <dischargeNode node="dischargeNode" emptySpeed="1" fillUnitIndex="1" maxDistance="3" canStartDischargeAutomatically="true" canDischargeToGround="false">
+            <raycast useWorldNegYDirection="true" />
+            <info width="0.2" length="0.2" />
+        </dischargeNode>
+    </dischargeable>
+
+    <tensionBeltObject>
+        <meshNodes>
+            <meshNode node="chemBottleVis"/>
+        </meshNodes>
+    </tensionBeltObject>
+
+    <i3dMappings>
+        <i3dMapping id="fillTrigger" node="0>0|0" />
+        <i3dMapping id="visible" node="0>1" />
+        <i3dMapping id="chemBottleVis" node="0>1|0" />
+        <i3dMapping id="chemLabel" node="0>1|1" />
+        <i3dMapping id="chemLabelBand" node="0>1|2" />
+        <i3dMapping id="chemLabelIcon" node="0>1|3" />
+        <i3dMapping id="dischargeNode" node="0>2" />
+    </i3dMappings>
+</vehicle>

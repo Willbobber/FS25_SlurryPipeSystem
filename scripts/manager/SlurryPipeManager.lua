@@ -6710,6 +6710,7 @@ function SlurryPipeManager:update(dt)
                 end
             end
         end
+        if SPSBottleLabel ~= nil then SPSBottleLabel.update(dt) end   -- [SPS 2026-12-12] chem bottle labels follow the product
         -- Sprayer coupler animations (connector + valve)
         for _, sEntry in ipairs(self.registeredSprayerVehicles) do
             if sEntry.couplings ~= nil then
@@ -6720,6 +6721,9 @@ function SlurryPipeManager:update(dt)
             end
             -- [SPS 1.0.2.0] auto-close: door waiting for the chem bowl to fold in (SPSM_Sprayers)
             if sEntry._pendingDoorClose ~= nil then self:tickSprayerPendingDoorClose(sEntry) end
+            -- [SPS 2026-12-12] <valvePanel>: valve levers follow the sprayer's state (SPSValvePanel)
+            if sEntry.valvePanel ~= nil and SPSValvePanel ~= nil then SPSValvePanel.update(self, sEntry) end
+            if sEntry.handLance ~= nil and SPSValvePanel ~= nil then SPSValvePanel.updateLance(self, sEntry, dt) end
             -- [SPS 1.0.2.0] <pump directionAnimation="...">: three-position lever (UX5201 chem station).
             -- 0.5 = no pipe on any coupling (rest pose), 1 = pipe on + FILL, 0 = pipe on + EMPTY. Every peer
             -- derives it from the synced connect / direction state, so the moves are local (noEventSend).
@@ -7376,7 +7380,8 @@ function SlurryPipeManager:update(dt)
 							if vehicle ~= nil and resolvedCoupling ~= nil and vehicle.getFillUnitFillLevel ~= nil then
 								local fillUnitIndex = resolvedCoupling.fillUnitIndex
 								if fillUnitIndex ~= nil then
-									tankerHasSlurry = vehicle:getFillUnitFillLevel(fillUnitIndex)
+									-- a machine without that fill unit (a tank-less pump set up by an add-on) returns nil: no slurry
+									tankerHasSlurry = (vehicle:getFillUnitFillLevel(fillUnitIndex) or 0)
 									    > SlurryPipeManager.EFFECT_EMPTY_LITRES
 								end
 							end
@@ -7492,6 +7497,11 @@ function SlurryPipeManager:update(dt)
                             if shouldPlay then break end
                         end
                     end
+                end
+                -- [SPS 1.0.2.2] A mover the checks above cannot see (an add-on pump with no tank that delivers through
+                -- addToSource) stamps the store coupling it is pouring into with g_time; the inlet shows while that is fresh.
+                if not shouldPlay and sc.inflowMarkTime ~= nil and (g_time or 0) - sc.inflowMarkTime < 300 then
+                    shouldPlay = true
                 end
                 if shouldPlay then
                     if not sc.effectPlaying then

@@ -18,9 +18,23 @@ if SPSDebugConfig ~= nil then SPSDebugConfig.log("Build", "[SPS BUILD] SPSM_Fill
 SlurryPipeManager.FILL_TARGET_PRESETS = { 100, 250, 500, 750, 1000, 1500, 2000, 3000, 5000, 7500, 10000, 15000, 20000 }
 SlurryPipeManager.FILL_TARGET_MAX     = 1000000   -- sanity cap for a typed number (20 bits on the wire)
 
+-- [SPS 2026-12-12] CHEMICAL DOSE (William: "if i add chem from a tub and i only want to add x amount"): the same two
+-- keys and the same event, coupler id 255. It is an AMOUNT of concentrate poured into the chem bowl by hand, not a
+-- tank level: state.chemDose = the amount asked for (every machine, for the prompt), state.chemDoseLeft = what may
+-- still go in (server; SPSChemMix.addFillLevel takes it down and refuses the rest). Cleared when the bowl's cover is
+-- shut (SPSChemStation.update) or a new amount is set.
+SlurryPipeManager.FILL_TARGET_CHEM   = 255
+-- [SPS 2026-12-12] WATER DOSE, coupler id 254 (mix calculator, SPSMixDialog): litres of water the sprayer's chem tank
+-- still takes - by pipe (fillTargetRoom below stops the flow) or any other way (SPSChemMix water wrapper refuses the
+-- rest). state.waterDose / state.waterDoseLeft, same pattern as the chemical dose.
+SlurryPipeManager.FILL_TARGET_WATER  = 254
+SlurryPipeManager.DOSE_FIELDS = { [255] = { "chemDose", "chemDoseLeft" }, [254] = { "waterDose", "waterDoseLeft" } }
+SlurryPipeManager.DOSE_CLEAR_MS = 5000   -- a reached dose is cleared this long after the last litre was refused
+SlurryPipeManager.CHEM_DOSE_PRESETS  = { 1, 2, 5, 10, 15, 20, 25, 50, 100 }
+
 -- the tank a target is about: returns vehicle, fillUnitIndex
 function SlurryPipeManager:fillTargetTank(object, couplingId)
-    if couplingId == nil or couplingId == 0 then
+    if couplingId == nil or couplingId == 0 or SlurryPipeManager.DOSE_FIELDS[couplingId] ~= nil then
         local entry = self:getSprayerVehicleEntry(object)
         if entry == nil then return nil end
         return object, (entry.couplings[1] ~= nil and entry.couplings[1].fillUnitIndex) or 1
@@ -32,6 +46,11 @@ function SlurryPipeManager:fillTargetTank(object, couplingId)
 end
 
 function SlurryPipeManager:getFillTarget(object, couplingId)
+    local doseF = SlurryPipeManager.DOSE_FIELDS[couplingId or 0]
+    if doseF ~= nil then
+        local entry = self:getSprayerVehicleEntry(object)
+        return entry ~= nil and entry.state[doseF[1]] or nil
+    end
     if couplingId == nil or couplingId == 0 then
         local entry = self:getSprayerVehicleEntry(object)
         return entry ~= nil and entry.state.fillTarget or nil
@@ -43,6 +62,15 @@ end
 -- every machine: store the value (nil / 0 = Full)
 function SlurryPipeManager:applyFillTarget(object, couplingId, litres)
     if litres ~= nil and litres <= 0 then litres = nil end
+    local doseF = SlurryPipeManager.DOSE_FIELDS[couplingId or 0]
+    if doseF ~= nil then
+        local entry = self:getSprayerVehicleEntry(object)
+        if entry ~= nil then
+            entry.state[doseF[1]], entry.state[doseF[2]] = litres, litres
+            entry.state[doseF[1] .. "DoneTime"] = nil
+        end
+        return
+    end
     if couplingId == nil or couplingId == 0 then
         local entry = self:getSprayerVehicleEntry(object)
         if entry ~= nil then entry.state.fillTarget = litres end
@@ -55,6 +83,14 @@ end
 -- server: set + tell everyone
 function SlurryPipeManager:setFillTargetServer(object, couplingId, litres)
     if g_server == nil or object == nil then return end
+    if SlurryPipeManager.DOSE_FIELDS[couplingId or 0] ~= nil then
+        -- a dose: whole litres, 0 / nil = no limit. Setting the same amount again starts it afresh.
+        if litres ~= nil then litres = math.floor(litres + 0.5) end
+        if litres ~= nil and litres <= 0 then litres = nil end
+        self:applyFillTarget(object, couplingId, litres)
+        g_server:broadcastEvent(SPSFillTargetEvent.new(object, couplingId, litres))
+        return
+    end
     if litres ~= nil then
         litres = math.floor(litres + 0.5)
         local v, fui = self:fillTargetTank(object, couplingId)
@@ -79,6 +115,13 @@ end
 
 -- the next set amount above what is in the tank now; after the last one comes Full (nil)
 function SlurryPipeManager:fillTargetNextPreset(object, couplingId)
+    if couplingId == SlurryPipeManager.FILL_TARGET_CHEM then
+        local cur = self:getFillTarget(object, couplingId)
+        for _, p in ipairs(SlurryPipeManager.CHEM_DOSE_PRESETS) do
+            if cur == nil or p > cur then return p end
+        end
+        return nil
+    end
     local v, fui = self:fillTargetTank(object, couplingId)
     if v == nil then return nil end
     local cap, level = v:getFillUnitCapacity(fui) or 0, v:getFillUnitFillLevel(fui) or 0
@@ -92,6 +135,11 @@ end
 -- prompt text "Fill to: Full" / "Fill to: 500 l"
 function SlurryPipeManager:fillTargetText(object, couplingId)
     local t = self:getFillTarget(object, couplingId)
+    if couplingId == SlurryPipeManager.FILL_TARGET_CHEM then
+        local function tx(key, fallback) return g_i18n:hasText(key) and g_i18n:getText(key) or fallback end
+        local amount = t == nil and tx("sps_chemDoseNoLimit", "No limit") or string.format("%d l", t)
+        return string.format(tx("action_spsChemDose", "Chemical to add: %s"), amount)
+    end
     local amount
     if t == nil then
         amount = g_i18n:getText("sps_fillTargetFull")
@@ -107,6 +155,16 @@ end
 function SlurryPipeManager:fillTargetAskAmount(object, couplingId)
     if TextInputDialog == nil or TextInputDialog.show == nil then return end
     local cur = self:getFillTarget(object, couplingId)
+    if couplingId == SlurryPipeManager.FILL_TARGET_CHEM then
+        local prompt = g_i18n:hasText("sps_chemDoseAsk") and g_i18n:getText("sps_chemDoseAsk") or "Litres of chemical to add (0 = no limit)"
+        TextInputDialog.show(function(text, clickOk)
+            if not clickOk then return end
+            local n = tonumber((tostring(text or ""):gsub("[^%d%.]", "")))
+            if n ~= nil and n > SlurryPipeManager.FILL_TARGET_MAX then n = SlurryPipeManager.FILL_TARGET_MAX end
+            g_slurryPipeManager:requestFillTarget(object, couplingId, n)
+        end, nil, cur ~= nil and tostring(cur) or "", prompt, prompt, 7)
+        return
+    end
     local v, fui = self:fillTargetTank(object, couplingId)
     local cap = v ~= nil and v:getFillUnitCapacity(fui) or 0
     local prompt = string.format(g_i18n:getText("sps_fillTargetAsk"), math.floor(cap + 0.5))
@@ -131,13 +189,42 @@ end
 -- returns room (litres still wanted) or nil = no target; room <= 0 = reached (the flow has been stopped)
 -- ---------------------------------------------------------------------------
 function SlurryPipeManager:fillTargetRoom(vehicle, state, fillUnitIndex)
-    if state == nil or state.fillTarget == nil then return nil end
-    local room = state.fillTarget - (vehicle:getFillUnitFillLevel(fillUnitIndex) or 0)
+    if state == nil then return nil end
+    -- [SPS 2026-12-12] water dose (mix calculator): limits a pipe load into the chem tank the same way
+    local doseRoom = nil
+    if state.waterDoseLeft ~= nil then
+        local _, chemFui = self:fillTargetTank(vehicle, SlurryPipeManager.FILL_TARGET_WATER)
+        if chemFui == fillUnitIndex then doseRoom = state.waterDoseLeft end
+    end
+    if state.fillTarget == nil and doseRoom == nil then return nil end
+    local room = math.huge
+    if state.fillTarget ~= nil then room = state.fillTarget - (vehicle:getFillUnitFillLevel(fillUnitIndex) or 0) end
+    if doseRoom ~= nil then room = math.min(room, doseRoom) end
     if room > 0.01 then return room end
-    print(string.format("[SPS FILL] target %d l reached: %s - flow stopped", state.fillTarget, tostring(vehicle.configFileName)))
+    print(string.format("[SPS FILL] %s reached: %s - flow stopped",
+        (doseRoom ~= nil and doseRoom <= 0.01) and string.format("water amount %d l", state.waterDose or 0)
+            or string.format("target %d l", state.fillTarget or 0), tostring(vehicle.configFileName)))
     if state.valveOpen then self:onSprayerToggleValve(vehicle) end   -- the same stop as B (clears the target, hook below)
     self:setFillTargetServer(vehicle, 0, nil)
+    if doseRoom ~= nil and doseRoom <= 0.01 then self:setFillTargetServer(vehicle, SlurryPipeManager.FILL_TARGET_WATER, nil) end
     return 0
+end
+
+-- [SPS 2026-12-12] server, every frame (SPSChemStation.update): a dose that has been reached is cleared once nothing has
+-- been refused for DOSE_CLEAR_MS (the container stopped pouring), so the next mix starts without a stale limit
+function SlurryPipeManager:tickDoses(entry)
+    local state = entry.state
+    if state == nil or g_server == nil then return end
+    for id, f in pairs(SlurryPipeManager.DOSE_FIELDS) do
+        local left = state[f[2]]
+        if left ~= nil and left <= 0.0005 then
+            local key = f[1] .. "DoneTime"
+            state[key] = state[key] or (g_time or 0)
+            if (g_time or 0) - state[key] > SlurryPipeManager.DOSE_CLEAR_MS then
+                self:setFillTargetServer(entry.object, id, nil)
+            end
+        end
+    end
 end
 
 -- reset after each fill: whenever the sprayer's flow goes OFF, by B or by anything else

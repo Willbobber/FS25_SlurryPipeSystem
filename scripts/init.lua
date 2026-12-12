@@ -1090,6 +1090,9 @@ function Vehicle:onFinishedLoading()
 
     if g_slurryPipeManager == nil then return end
 
+    -- [SPS 2026-12-12] 5 L chem bottle label: also on the shop preview, which is never registered as a hand tub
+    if SPSBottleLabel ~= nil and self.spec_pallet ~= nil and self.supportsPickUp == true then SPSBottleLabel.attach(self) end
+
     -- Slurry registration
     local config = g_slurryPipeManager:findVehicleConfigForVehicle(self)
     if config ~= nil then

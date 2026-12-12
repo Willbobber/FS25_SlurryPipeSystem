@@ -74,6 +74,27 @@ function SPSChemStation.doorIsOpen(entry)
     return c.loadAnimPlayed == true
 end
 
+-- [SPS 2026-12-12] <chemStation cover="LID|DOOR">: the walk-up control of bowlAnimation gets the matching prompt when the
+-- XML gave it none (BOWL = whatever the XML says, as before)
+SPSChemStation.COVER_TEXTS = {
+    LID  = { "action_spsChemLidOpen",  "Open chem bowl lid",       "action_spsChemLidClose",  "Close chem bowl lid" },
+    DOOR = { "action_spsChemDoorOpen", "Open chem station door",   "action_spsChemDoorClose", "Close chem station door" },
+}
+function SPSChemStation.applyCoverTexts(entry)
+    local cs = entry.chemStation
+    local t = cs ~= nil and SPSChemStation.COVER_TEXTS[cs.cover] or nil
+    if t == nil or cs.bowlAnim == nil then return end
+    local function text(key, fallback)
+        if g_i18n ~= nil and g_i18n:hasText(key) then return g_i18n:getText(key) end
+        return fallback
+    end
+    for _, aca in ipairs(entry.animationControlActivatables or {}) do
+        if aca.animName == cs.bowlAnim and aca.textForward == "SPS: animation" then
+            aca.textForward, aca.textBackward = text(t[1], t[2]), text(t[3], t[4])
+        end
+    end
+end
+
 -- ---------------------------------------------------------------------------
 -- Install (called from registerSprayerVehicle after the couplings / controls exist)
 -- ---------------------------------------------------------------------------
@@ -128,7 +149,14 @@ function SPSChemStation.checkConcentratePour(vehicle, toolType)
     end
     if not SPSChemStation.bowlIsOut(entry) then
         clog("refused: bowl not out")
-        warn("warning_spsChemBowl", "Fold out the chem bowl to add chemical")
+        local cover = entry.chemStation.cover
+        if cover == "LID" then
+            warn("warning_spsChemLid", "Open the chem bowl lid to add chemical")
+        elseif cover == "DOOR" then
+            warn("warning_spsChemDoor", "Open the chem station door first")
+        else
+            warn("warning_spsChemBowl", "Fold out the chem bowl to add chemical")
+        end
         return false
     end
     -- a hand pour must land IN the bowl, not on the tank (a pipe / trigger into the bowl is fine)
@@ -137,6 +165,15 @@ function SPSChemStation.checkConcentratePour(vehicle, toolType)
         clog("refused: hand pour did not come through the bowl shape")
         warn("warning_spsChemUseBowl", "Pour the chemical into the bowl")
         return false
+    end
+    -- [SPS 2026-12-12] valve panel (SPSValvePanel, MANUAL mode): the bowl only takes chemical with the levers set for it
+    if SPSValvePanel ~= nil then
+        local panelOk, panelText = SPSValvePanel.check(entry, "CHEM")
+        if not panelOk then
+            clog("refused: valve panel")
+            SPSValvePanel.warn(panelText)
+            return false
+        end
     end
     return true
 end
@@ -216,7 +253,15 @@ end
 function SPSChemStation.update(dt)
     local m = g_slurryPipeManager
     if m == nil then return end
-    for _, e in ipairs(m.registeredSprayerVehicles or {}) do tickHandle(e) end
+    for _, e in ipairs(m.registeredSprayerVehicles or {}) do
+        tickHandle(e)
+        if m.tickDoses ~= nil then m:tickDoses(e) end
+        -- [SPS 2026-12-12] chemical dose (SPSM_FillTarget id 255): shutting the bowl's cover clears it
+        if g_server ~= nil and e.state ~= nil and e.state.chemDose ~= nil and e.chemStation ~= nil
+        and e.chemStation.bowlAnim ~= nil and not SPSChemStation.bowlIsOut(e) and m.setFillTargetServer ~= nil then
+            m:setFillTargetServer(e.object, SlurryPipeManager.FILL_TARGET_CHEM, nil)
+        end
+    end
     for _, e in ipairs(m.registeredLiquidLaneVehicles or {}) do tickHandle(e) end
 end
 

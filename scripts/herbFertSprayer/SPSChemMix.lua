@@ -1100,7 +1100,31 @@ function SPSChemMix.addFillLevel(vehicle, superFunc, farmId, fui, delta, fillTyp
         clog("%s %.1f l (share %.3f) onto %.1f l of pure concentrate -> chem %.1f / water %.1f", ftName(fillType), added, share, level, st.chemL, st.waterL)
         return added
     end
-    return addChemical(vehicle, superFunc, farmId, fui, delta, want, fillType, toolType, fillPositionData, st, level, held, share, conc ~= nil, isSprayer)
+    -- [SPS 2026-12-12] chemical dose (SPSM_FillTarget, coupler id 255): a hand pour of concentrate into a sprayer stops
+    -- at the amount set at the control; the rest stays in the container
+    local doseState = nil
+    if conc ~= nil and isSprayer and toolType ~= ToolType.TRIGGER and g_slurryPipeManager ~= nil
+    and g_slurryPipeManager.getSprayerVehicleEntry ~= nil then
+        local sEntry = g_slurryPipeManager:getSprayerVehicleEntry(vehicle)
+        doseState = sEntry ~= nil and sEntry.state or nil
+        if doseState ~= nil and doseState.chemDoseLeft == nil then doseState = nil end
+    end
+    if doseState ~= nil then
+        if doseState.chemDoseLeft <= 0.0005 then
+            doseState.chemDoseDoneTime = g_time or 0   -- still pouring: the reached dose stays (SlurryPipeManager:tickDoses)
+            warn("warning_spsChemDoseDone", string.format("%d l of chemical added - that is the amount set", doseState.chemDose or 0))
+            return 0
+        end
+        delta = math.min(delta, doseState.chemDoseLeft)
+    end
+    local applied = addChemical(vehicle, superFunc, farmId, fui, delta, want, fillType, toolType, fillPositionData, st, level, held, share, conc ~= nil, isSprayer)
+    if doseState ~= nil and (applied or 0) > 0 then
+        doseState.chemDoseLeft = math.max(0, doseState.chemDoseLeft - applied)
+        if doseState.chemDoseLeft <= 0.0005 then
+            clog("chem dose of %s l reached on %s", tostring(doseState.chemDose), tostring(vehicle.configFileName))
+        end
+    end
+    return applied
 end
 
 -- ---------------------------------------------------------------------------
@@ -1785,3 +1809,30 @@ function SPSChemMix:consolePallets(arg)
     return table.concat(out, "\n")
 end
 addConsoleCommand("spsChemPallets", "SPS: sprayer liquids + concentrate twins, and every shop chemical pallet with its price verdict (arg: rescan)", "consolePallets", SPSChemMix)
+
+-- ---------------------------------------------------------------------------
+-- [SPS 2026-12-12] WATER DOSE (mix calculator, SPSM_FillTarget coupler id 254): water going into a sprayer's chem tank
+-- stops at the amount set - whatever brings it (pipe, fill trigger, lance). Wraps the fill rule above; everything
+-- else goes straight through.
+-- ---------------------------------------------------------------------------
+local addFillLevelInner = SPSChemMix.addFillLevel
+function SPSChemMix.addFillLevel(vehicle, superFunc, farmId, fui, delta, fillType, toolType, fillPositionData)
+    local state = nil
+    if delta > 0 and fillType == FillType.WATER and vehicle.spec_sprayer ~= nil and g_slurryPipeManager ~= nil
+    and g_slurryPipeManager.getSprayerVehicleEntry ~= nil then
+        local sEntry = g_slurryPipeManager:getSprayerVehicleEntry(vehicle)
+        state = sEntry ~= nil and sEntry.state or nil
+        if state ~= nil and state.waterDoseLeft == nil then state = nil end
+    end
+    if state == nil then
+        return addFillLevelInner(vehicle, superFunc, farmId, fui, delta, fillType, toolType, fillPositionData)
+    end
+    if state.waterDoseLeft <= 0.0005 then
+        state.waterDoseDoneTime = g_time or 0
+        warn("warning_spsWaterDoseDone", string.format("%d l of water added - that is the amount set", state.waterDose or 0))
+        return 0
+    end
+    local applied = addFillLevelInner(vehicle, superFunc, farmId, fui, math.min(delta, state.waterDoseLeft), fillType, toolType, fillPositionData)
+    if (applied or 0) > 0 then state.waterDoseLeft = math.max(0, state.waterDoseLeft - applied) end
+    return applied
+end

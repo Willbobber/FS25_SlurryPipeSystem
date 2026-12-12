@@ -674,7 +674,10 @@ function SlurryPipeManager:physFreeEndSpillPos(coupling, intoStore, force)
     -- the SURFACE under the leak point: concrete aprons / floors of placed buildings count, not just the terrain
     local function surfaceAt(px, py, pz)
         if storeSurfY ~= nil then return storeSurfY end   -- pouring into a pit: the stream lands on its surface
-        if SPSSpill ~= nil and SPSSpill.surfaceY ~= nil then return SPSSpill.surfaceY(px, py, pz) end
+        -- [SPS 1.0.2.2] 2026-12-09 a bare coupler's own body / handles are not the ground (see SPSSpill.surfaceY)
+        if SPSSpill ~= nil and SPSSpill.surfaceY ~= nil then
+            return SPSSpill.surfaceY(px, py, pz, coupling.physPipe == nil and coupling.mountNode or nil)
+        end
         return getTerrainHeightAtWorldPos(terrain, px, py, pz)
     end
     local ty = surfaceAt(x, y, z)

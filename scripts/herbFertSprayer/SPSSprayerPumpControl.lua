@@ -247,13 +247,25 @@ function SPSSprayerPumpControl:update(dt)
         end
     end
 
+    if self._eventIds.mix ~= nil then
+        local show = SPSChemMix ~= nil and SPSChemMix.isOn()
+        g_inputBinding:setActionEventActive(self._eventIds.mix, show)
+        g_inputBinding:setActionEventTextVisibility(self._eventIds.mix, show)
+    end
+
     -- [SPS 1.0.2.1] "Fill to" amount: only while connected and set to LOAD
     if self._eventIds.target ~= nil then
         local st   = connected and g_slurryPipeManager:getSprayerObjectState(self.object) or nil
         local show = st ~= nil and st.direction == SPS_SPRAYER_DIRECTION_FILL
+        -- [SPS 2026-12-12] not loading by pipe, chem bowl open: the same two keys set the CHEMICAL DOSE (coupler id 255)
+        self._targetId = 0
+        if not show and self:_chemDoseMode() then
+            show = true
+            self._targetId = SlurryPipeManager.FILL_TARGET_CHEM
+        end
         g_inputBinding:setActionEventActive(self._eventIds.target, show)
         g_inputBinding:setActionEventTextVisibility(self._eventIds.target, show)
-        if show then g_inputBinding:setActionEventText(self._eventIds.target, g_slurryPipeManager:fillTargetText(self.object, 0)) end
+        if show then g_inputBinding:setActionEventText(self._eventIds.target, g_slurryPipeManager:fillTargetText(self.object, self._targetId)) end
         if self._eventIds.targetType ~= nil then
             g_inputBinding:setActionEventActive(self._eventIds.targetType, show)
             g_inputBinding:setActionEventTextVisibility(self._eventIds.targetType, show)
@@ -348,6 +360,24 @@ function SPSSprayerPumpControl:registerCustomInput(inputContext)
         self._eventIds.dir = dirId
     end
 
+    -- [SPS 2026-12-12] Mix calculator (SPSMixDialog): shown while Chem Mixing is on
+    if InputAction.SPS_MIX_CALC ~= nil and SPSMixDialog ~= nil then
+        local _, mixId = g_inputBinding:registerActionEvent(
+            InputAction.SPS_MIX_CALC, self,
+            function(target, actionName, inputValue, callbackState, isAnalog)
+                if inputValue > 0 then SPSMixDialog.show(target.object) end
+            end,
+            false, true, false, true, nil, true, false
+        )
+        if mixId ~= nil then
+            local key = "action_spsMixCalc"
+            g_inputBinding:setActionEventText(mixId, g_i18n:hasText(key) and g_i18n:getText(key) or "Mix calculator")
+            g_inputBinding:setActionEventTextPriority(mixId, GS_PRIO_NORMAL)
+            g_inputBinding:setActionEventTextVisibility(mixId, false)
+            self._eventIds.mix = mixId
+        end
+    end
+
     -- [SPS 1.0.2.1] "Fill to" amount (SPSM_FillTarget): one key steps the set amounts, one opens the number box
     if InputAction.SPS_FILL_TARGET ~= nil and g_slurryPipeManager ~= nil and g_slurryPipeManager.requestFillTarget ~= nil then
         local _, tgtId = g_inputBinding:registerActionEvent(
@@ -355,7 +385,8 @@ function SPSSprayerPumpControl:registerCustomInput(inputContext)
             function(target, actionName, inputValue, callbackState, isAnalog)
                 if inputValue > 0 then
                     local m = g_slurryPipeManager
-                    m:requestFillTarget(target.object, 0, m:fillTargetNextPreset(target.object, 0))
+                    local id = target._targetId or 0
+                    m:requestFillTarget(target.object, id, m:fillTargetNextPreset(target.object, id))
                 end
             end,
             false, true, false, true, nil, true, false
@@ -368,7 +399,7 @@ function SPSSprayerPumpControl:registerCustomInput(inputContext)
         local _, typeId = g_inputBinding:registerActionEvent(
             InputAction.SPS_FILL_TARGET_TYPE, self,
             function(target, actionName, inputValue, callbackState, isAnalog)
-                if inputValue > 0 then g_slurryPipeManager:fillTargetAskAmount(target.object, 0) end
+                if inputValue > 0 then g_slurryPipeManager:fillTargetAskAmount(target.object, target._targetId or 0) end
             end,
             false, true, false, true, nil, true, false
         )
@@ -539,6 +570,16 @@ end
 function SPSSprayerPumpControl:_onFlow()
     log("_onFlow: toggle valve cover=%s", coverStateOf(self.object))
     if g_slurryPipeManager ~= nil then
+        -- [SPS 2026-12-12] valve panel (SPSValvePanel, MANUAL mode): opening needs the levers on the chart position
+        local st0 = g_slurryPipeManager:getSprayerObjectState(self.object)
+        if SPSValvePanel ~= nil and st0 ~= nil and not st0.valveOpen then
+            local job = "EMPTY"
+            if st0.direction == SPS_SPRAYER_DIRECTION_FILL then
+                job = (SPSChemWashout ~= nil and SPSChemWashout.isRinseTarget(self.object)) and "RINSEFILL" or "FILL"
+            end
+            local ok, text = SPSValvePanel.allows(self.object, job)
+            if not ok then SPSValvePanel.warn(text) return end
+        end
         g_slurryPipeManager:onSprayerToggleValve(self.object)
         local st = g_slurryPipeManager:getSprayerObjectState(self.object)
         if st ~= nil then
@@ -574,4 +615,13 @@ function SPSSprayerPumpControl:_getCoupling()
             #entry.couplings, tostring(entry.couplings[1] and entry.couplings[1].id))
     end
     return entry.couplings[1]
+end
+-- [SPS 2026-12-12] the "Fill to" keys act as the chemical dose: Chem Mixing on, the sprayer has a chem station with a
+-- cover animation, and that cover is open
+function SPSSprayerPumpControl:_chemDoseMode()
+    if SPSChemStation == nil or not SPSChemStation.isOn() or SlurryPipeManager.FILL_TARGET_CHEM == nil then return false end
+    local m = g_slurryPipeManager
+    local entry = m ~= nil and m.getSprayerVehicleEntry ~= nil and m:getSprayerVehicleEntry(self.object) or nil
+    if entry == nil or entry.chemStation == nil or entry.chemStation.bowlAnim == nil then return false end
+    return SPSChemStation.bowlIsOut(entry)
 end

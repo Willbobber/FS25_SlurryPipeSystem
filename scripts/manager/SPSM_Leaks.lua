@@ -74,6 +74,20 @@ end
 -- ---------------------------------------------------------------------------
 -- SERVER: the litres
 -- ---------------------------------------------------------------------------
+-- [SPS 1.0.2.2] A store coupler with a head height node (the top of its pipe run, as the gravity levelling uses it)
+-- only lets slurry out by gravity while the store's surface is above that node. No node, or a surface that cannot be
+-- read: as before (true). Used by the leak (server) and the leak stream (every peer). Pumps are not gravity.
+function SlurryPipeManager:storeCouplingHasHead(sc, se)
+    local head = sc ~= nil and sc.headHeightNode or nil
+    if head == nil or not entityExists(head) then return true end
+    if se == nil or se.fillPlaneNode == nil or not entityExists(se.fillPlaneNode) then return true end
+    local px, _, pz = getWorldTranslation(se.fillPlaneNode)
+    local surfaceY = SlurryNodeUtil.getSurfaceWorldY(se, px, pz)
+    if surfaceY == nil or surfaceY == -math.huge then return true end
+    local _, headY, _ = getWorldTranslation(head)
+    return surfaceY > headY
+end
+
 function SlurryPipeManager:tickLeaks(dt)
     if g_server == nil or self.spillEnabled ~= true or self.physicalPipesEnabled ~= true then return end
     if SPSSpill == nil or SPSSpill.addLitres == nil or self.physFreeEndSpillPos == nil then return end
@@ -88,7 +102,7 @@ function SlurryPipeManager:tickLeaks(dt)
                     local se = sc.sourceEntry
                     if se ~= nil and se.type == SlurryNodeUtil.SOURCE_TYPE_STORAGE_PLANE and se.storage ~= nil then
                         local x, ty, z = self:physFreeEndSpillPos(sc)
-                        if x ~= nil then
+                        if x ~= nil and self:storeCouplingHasHead(sc, se) then
                             local ft = self:_resolveSourceFillType(se)
                             local lvl = ft ~= nil and (se.storage:getFillLevel(ft) or 0) or 0
                             local amt = math.min(SlurryPipeManager.LEAK_STORE_LPS * s, lvl)
@@ -326,7 +340,7 @@ function SlurryPipeManager:updateLeakStreams(dt)
                         local se = sc.sourceEntry
                         if se ~= nil and se.type == SlurryNodeUtil.SOURCE_TYPE_STORAGE_PLANE and se.storage ~= nil then
                             local x, ty, z, node, ny, ax, ay, az, fr = self:physFreeEndSpillPos(sc)
-                            if x ~= nil then
+                            if x ~= nil and self:storeCouplingHasHead(sc, se) then
                                 local ft = self:_resolveSourceFillType(se)
                                 if ft ~= nil and (se.storage:getFillLevel(ft) or 0) > SlurryPipeManager.EFFECT_EMPTY_LITRES then
                                     SPSLeakEffect.set(sc, pEntry.placeable, node, ny, ty, ft,

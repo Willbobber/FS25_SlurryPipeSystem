@@ -1,0 +1,848 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<vehicle type="sprayer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../shared/xml/schema/vehicle.xsd">
+    <annotation>Copyright (C) GIANTS Software GmbH, All Rights Reserved.</annotation>
+
+    <storeData>
+        <name>MEGA 1200L SPS</name>
+        <specs>
+            <workingWidth>24.0</workingWidth>
+            <combination xmlFilename="$data/vehicles/hardi/mega1200L/mega1200LTank.xml"/>
+        </specs>
+        <functions>
+            <function>$l10n_function_sprayer</function>
+        </functions>
+        <image>$data/vehicles/hardi/mega1200L/store_mega1200L.png</image>
+        <price>30500</price>
+        <lifetime>600</lifetime>
+        <rotation>0</rotation>
+        <brand>SPS</brand>
+        <category>sprayers</category>
+        <shopHeight>4</shopHeight>
+        <shopTranslationOffset>0 -0.021 0</shopTranslationOffset>
+        <shopRotationOffset>-5.337 0 0</shopRotationOffset>
+        <vertexBufferMemoryUsage>3063552</vertexBufferMemoryUsage>
+        <indexBufferMemoryUsage>1400832</indexBufferMemoryUsage>
+        <textureMemoryUsage>458752</textureMemoryUsage>
+        <instanceVertexBufferMemoryUsage>0</instanceVertexBufferMemoryUsage>
+        <instanceIndexBufferMemoryUsage>0</instanceIndexBufferMemoryUsage>
+        <audioMemoryUsage>0</audioMemoryUsage>
+    </storeData>
+
+    <base>
+        <typeDesc>$l10n_typeDesc_sprayer</typeDesc>
+        <filename>vehicles/hardi_mega1200L/mega1200L.i3d</filename>
+        <size width="2.4" length="2.2" height="3.3" lengthOffset="-0.3" />
+        <speedLimit value="12" />
+        <components>
+            <component centerOfMass="0 0.8 0" solverIterationCount="10" mass="1500" />
+        </components>
+        <schemaOverlay attacherJointPosition="0 0" name="IMPLEMENT" />
+        <sounds volumeFactor="1.3" />
+        <mapHotspot type="TOOL" />
+    </base>
+
+    <attachable>
+        <inputAttacherJoints>
+            <inputAttacherJoint node="attacherJoint" jointType="implement" topReferenceNode="topReferenceNode" lowerRotLimitScale="0 0 0" lowerTransLimitScale="0 0 0" upperRotationOffset="5" lowerRotationOffset="-8">
+                <distanceToGround lower="0.6" upper="1" />
+                <bottomArm categories="2 3" ballType="1" />
+            </inputAttacherJoint>
+        </inputAttacherJoints>
+    </attachable>
+
+    <connectionHoses>
+        <hose inputAttacherJointIndices="1" type="hydraulicIn"  node="hydraulicIn01" adapterNode="hydraulicIn01_connector" length="1.0" diameter="0.02" straighteningFactor="0.5">
+           <objectChange node="hydraulicIn01_detached" visibilityActive="false" visibilityInactive="true"/>
+        </hose>
+        <hose inputAttacherJointIndices="1" type="hydraulicOut" node="hydraulicOut01" adapterNode="hydraulicOut01_connector" length="1.0" diameter="0.02" straighteningFactor="0.5">
+            <objectChange node="hydraulicOut01_detached" visibilityActive="false" visibilityInactive="true"/>
+        </hose>
+        <hose inputAttacherJointIndices="1" type="hydraulicIn"  node="hydraulicIn02" adapterNode="hydraulicIn02_connector" length="1.0" diameter="0.02" straighteningFactor="0.5">
+           <objectChange node="hydraulicIn02_detached" visibilityActive="false" visibilityInactive="true"/>
+        </hose>
+        <hose inputAttacherJointIndices="1" type="hydraulicOut" node="hydraulicOut02" adapterNode="hydraulicOut02_connector" length="1.0" diameter="0.02" straighteningFactor="0.5">
+            <objectChange node="hydraulicOut02_detached" visibilityActive="false" visibilityInactive="true"/>
+        </hose>
+        <hose inputAttacherJointIndices="1" type="electric" node="electric" adapterNode="electric_connector" length="1.0" diameter="0.018" straighteningFactor="1.5">
+           <objectChange node="electric_detached" visibilityActive="false" visibilityInactive="true"/>
+        </hose>
+
+        <hose inputAttacherJointIndices="1" type="TOOL_CONNECTOR_BOTTOM_01" node="bottomPipe01" length="1.3" diameter="0.046"/>
+        <hose inputAttacherJointIndices="1" type="TOOL_CONNECTOR_BOTTOM_02" node="bottomPipe02" length="1.3" diameter="0.040" hoseType="DEFAULT"/>
+    </connectionHoses>
+
+    <powerTakeOffs>
+        <input inputAttacherJointIndices="1" detachNode="ptoDetachNode" inputNode="ptoInputNode" />
+    </powerTakeOffs>
+
+    <powerConsumer ptoRpm="400" neededMinPtoPower="10" neededMaxPtoPower="10" />
+
+    <lights>
+        <sharedLight linkNode="rearLight10_01"               filename="$data/shared/assets/lights/lizard/rearLight10_left.xml" />
+        <sharedLight linkNode="rearLight10_02"               filename="$data/shared/assets/lights/lizard/rearLight10_right.xml" />
+        <sharedLight linkNode="hellaWorkingLightRound_01_01" filename="$data/shared/assets/lights/hella/hellaWorkingLight02.xml" lightTypes="2"/>
+        <sharedLight linkNode="hellaWorkingLightRound_01_02" filename="$data/shared/assets/lights/hella/hellaWorkingLight02.xml" lightTypes="2"/>
+        <sharedLight linkNode="hellaWorkingLightRound_01_03" filename="$data/shared/assets/lights/hella/hellaWorkingLight02.xml" lightTypes="2"/>
+        <sharedLight linkNode="hellaWorkingLightRound_01_04" filename="$data/shared/assets/lights/hella/hellaWorkingLight02.xml" lightTypes="2"/>
+
+        <realLights>
+            <high>
+                <light          node="backLightsHigh"  lightTypes="0"/>
+                <light          node="workLightHigh01" lightTypes="2"/>
+                <light          node="workLightHigh02" lightTypes="2"/>
+                <light          node="workLightHigh03" lightTypes="2"/>
+                <light          node="workLightHigh04" lightTypes="2"/>
+                <brakeLight     node="backLightsHigh" />
+                <turnLightLeft  node="turnLightLeftBack" />
+                <turnLightRight node="turnLightRightBack" />
+            </high>
+        </realLights>
+    </lights>
+
+    <licensePlates>
+        <licensePlate node="licensePlateBack" position="BACK" preferedType="SQUARISH" placementArea="0.2 0.3 0.1 0.3"/>
+    </licensePlates>
+
+    <workAreas>
+        <workArea type="sprayer" functionName="processSprayerArea" disableBackwards="false" requiresGroundContact="false" >
+            <area startNode="workAreaStart" widthNode="workAreaWidth" heightNode="workAreaHeight" />
+            <onlyActiveWhenLowered value="false"/>
+        </workArea>
+    </workAreas>
+
+    <sprayer fillUnitIndex="1">
+        <usageScales workAreaIndex="1" scale="1"/>
+        <effects>
+            <effectNode effectNode="leftArm04Effect"  delay="0.4" materialType="sprayer"/>
+            <effectNode effectNode="leftArm03Effect"  delay="0.3" materialType="sprayer"/>
+            <effectNode effectNode="leftArm02Effect"  delay="0.2" materialType="sprayer"/>
+            <effectNode effectNode="leftArm01Effect"  delay="0.1" materialType="sprayer"/>
+            <effectNode effectNode="backArmEffect"    delay="0"   materialType="sprayer"/>
+            <effectNode effectNode="rightArm01Effect" delay="0.1" materialType="sprayer"/>
+            <effectNode effectNode="rightArm02Effect" delay="0.2" materialType="sprayer"/>
+            <effectNode effectNode="rightArm03Effect" delay="0.3" materialType="sprayer"/>
+            <effectNode effectNode="rightArm04Effect" delay="0.4" materialType="sprayer"/>
+        </effects>
+        <sounds>
+            <spray template="defaultSprayer" linkNode="leftArm03"  volumeScale="0.5"/>
+            <spray template="defaultSprayer" linkNode="rightArm03" pitchScale="0.9" volumeScale="0.5"/>
+            <work template="slurry03" pitchScale="0.6" linkNode="mega1200L_main_component1"/>
+        </sounds>
+    </sprayer>
+
+    <variableWorkWidth>
+        <sections>
+            <section isLeft="true" maxWidthNode="section01">
+                <effect node="leftArm04Effect" />
+            </section>
+            <section isLeft="true" maxWidthNode="section02">
+                <effect node="leftArm03Effect" />
+            </section>
+            <section isLeft="true" maxWidthNode="section03">
+                <effect node="leftArm02Effect" />
+            </section>
+            <section isLeft="true" maxWidthNode="section04">
+                <effect node="leftArm01Effect" />
+            </section>
+            <section isCenter="true" />
+            <section isLeft="false" maxWidthNode="section06">
+                <effect node="rightArm01Effect" />
+            </section>
+            <section isLeft="false" maxWidthNode="section07">
+                <effect node="rightArm02Effect" />
+            </section>
+            <section isLeft="false" maxWidthNode="section08">
+                <effect node="rightArm03Effect" />
+            </section>
+            <section isLeft="false" maxWidthNode="section09">
+                <effect node="rightArm04Effect" />
+            </section>
+        </sections>
+
+        <sectionNodes>
+            <sectionNode node="workAreaStart"  isLeft="true"  minTransX="1"  maxTransX="12" />
+            <sectionNode node="workAreaWidth"  isLeft="false" minTransX="-1" maxTransX="-12" />
+            <sectionNode node="workAreaHeight" isLeft="true"  minTransX="1"  maxTransX="12" />
+
+            <sectionNode node="aiMarkerLeft"   isLeft="true"  minTransX="1"  maxTransX="12" />
+            <sectionNode node="aiMarkerRight"  isLeft="false" minTransX="-1" maxTransX="-12" />
+        </sectionNodes>
+    </variableWorkWidth>
+
+    <groundAdjustedNodes>
+        <groundAdjustedNode node="boomAlignLeft" yOffset="2" minY="-4" maxY="2" moveSpeed="10" moveSpeedStateChange="0.5" activationTime="3">
+            <raycastNode node="boomRaycastLeft" distance="6"/>
+            <foldable minLimit="0" maxLimit="0.1"/>
+        </groundAdjustedNode>
+        <groundAdjustedNode node="boomAlignRight" yOffset="2" minY="-4" maxY="2" moveSpeed="10" moveSpeedStateChange="0.5" activationTime="3">
+            <raycastNode node="boomRaycastRight" distance="6"/>
+            <foldable minLimit="0" maxLimit="0.1"/>
+        </groundAdjustedNode>
+        <groundAdjustedNode node="boomAlignCenter" yOffset="0" minY="-3" maxY="0" moveSpeed="10" moveSpeedStateChange="0.5" activationTime="3">
+            <raycastNode node="boomRaycastCenter" distance="3"/>
+            <foldable minLimit="0" maxLimit="0.1"/>
+        </groundAdjustedNode>
+    </groundAdjustedNodes>
+
+    <foldable>
+        <foldingConfigurations>
+            <foldingConfiguration>
+                <foldingParts startMoveDirection="1" turnOnFoldMaxLimit="0.1" turnOnFoldMinLimit="0" >
+                    <foldingPart animationName="folding" speedScale="0.7" />
+                </foldingParts>
+            </foldingConfiguration>
+        </foldingConfigurations>
+    </foldable>
+
+    <animations>
+        <animation name="folding" resetOnStart="false">
+            <part node="leftArm04"          startTime="0"  endTime="3"  startRot="0 0 0"       endRot="0 179.9 0"  tangentType="spline"/>
+            <part node="leftArm03"          startTime="3"  endTime="9"  startRot="0 0 0"       endRot="0 -179.9 0" tangentType="spline"/>
+            <part node="leftArm02"          startTime="3"  endTime="9"  startRot="0 0 0"       endRot="0 179.9 0"  tangentType="spline"/>
+            <part node="leftArm01Rot"       startTime="9"  endTime="12" startRot="0 0 0"       endRot="0 0 -82.5"  tangentType="spline"/>
+            <part node="leftArm01Part"      startTime="11" endTime="12" startRot="0 0 0"       endRot="0 0 10"     tangentType="spline"/>
+            <part node="rightArm04"         startTime="0"  endTime="3"  startRot="0 0 0"       endRot="0 -179.9 0" tangentType="spline"/>
+            <part node="rightArm03"         startTime="3"  endTime="9"  startRot="0 0 0"       endRot="0 179.9 0"  tangentType="spline"/>
+            <part node="rightArm02"         startTime="3"  endTime="9"  startRot="0 0 0"       endRot="0 -179.9 0" tangentType="spline"/>
+            <part node="rightArm01Rot"      startTime="9"  endTime="12" startRot="0 0 0"       endRot="0 0 82.5"   tangentType="spline"/>
+            <part node="rightArm01Part"     startTime="11" endTime="12" startRot="0 0 0"       endRot="0 0 -10"    tangentType="spline"/>
+            <part node="backArmPart01"      startTime="0"  endTime="3"  startTrans="0 0.38 0"  endTrans="0 -0.2 0"/>
+            <part node="backArmPart01Punch" startTime="0"  endTime="3"  startTrans="0 0 0"     endTrans="0 -0.05 0"/>
+            <part node="backArmPart01"      startTime="12" endTime="13" startTrans="0 -0.2 0"  endTrans="0 -0.45 0"/>
+            <part node="backArmPart01Punch" startTime="12" endTime="13" startTrans="0 -0.05 0" endTrans="0 -0.1 0"/>
+
+            <sound template="hydraulicClose02"      startTime="12"   endTime="12.99" volumeScale="2.5" pitchScale="0.8" fadeIn="0.1" fadeOut="0.1" />
+            <sound template="hydraulicOpen02"       startTime="9"    endTime="12"    volumeScale="2.6" pitchScale="0.8" fadeIn="0.1" fadeOut="0.1" />
+            <sound template="hydraulicOpen05"       startTime="3"    endTime="8.99"  volumeScale="1.5" pitchScale="1.6" fadeIn="0.1" fadeOut="0.1" />
+            <sound template="hydraulicClose03"      startTime="0.01" endTime="3"     volumeScale="1.4" pitchScale="1.3" fadeIn="0.1" fadeOut="0.1" linkNode="leftArm04"/>
+            <sound template="hydraulicClose03"      startTime="0.01" endTime="3"     volumeScale="1.4" pitchScale="1.1" fadeIn="0.1" fadeOut="0.1" linkNode="rightArm04"/>
+            <sound template="sheetImp02"            startTime="0.01"                 volumeScale="1.9" pitchScale="1.1" />
+            <sound template="clackVar6"             startTime="0.01"                 volumeScale="1"   pitchScale="1.1" />
+            <sound template="clackVar4"             startTime="3.01"                 volumeScale="0.9" pitchScale="1.5" />
+            <sound template="sheetImp02"            startTime="3.02"                 volumeScale="2"   pitchScale="2.1" />
+            <sound template="sheetImp02"            startTime="9"                    volumeScale="1.6" pitchScale="1.9" />
+            <sound template="clackVar4"             startTime="9"                    volumeScale="1.4" pitchScale="1.5" />
+            <sound template="sheetImp05"            startTime="12"                   volumeScale="2"   pitchScale="1.1" />
+            <sound template="clackVar4"             startTime="12"                   volumeScale="1"   pitchScale="1.2" />
+            <sound template="sheetImp02"            startTime="12.99"                volumeScale="2.5" pitchScale="0.7" />
+            <sound template="sheetImp01"            startTime="12.99"                volumeScale="1.5" pitchScale="0.8" />
+        </animation>
+        <animation name="mainArmMovement">
+            <part node="backArmPart01Punch" startTime="0" endTime="1" startTrans="0 -0.2 0" endTrans="0 0.5 0"/>
+            <part node="backArmPart01" startTime="0" endTime="1" startTrans="0 -0.6 0" endTrans="0 1.0 0"/>
+
+            <sound template="hydraulicOpen05" startTime="0.01" endTime="0.99" direction="1"     volumeScale="2"   pitchScale="1.5" fadeIn="0.1" fadeOut="0.1" />
+            <sound template="hydraulicOpen06" startTime="0.01" endTime="0.99" direction="-1"    volumeScale="0.5" pitchScale="0.7" fadeIn="0.1" fadeOut="0.1" />
+            <sound template="hydraulicOpen02" startTime="0.01" endTime="0.99" direction="-1"    volumeScale="1.5" pitchScale="1.2" fadeIn="0.1" fadeOut="0.1" />
+            <sound template="metalImpHigh01"  startTime="0.01" direction="-1" volumeScale="0.6" pitchScale="0.8" />
+            <sound template="sheetImp02"      startTime="0.01" direction="-1" volumeScale="2.6" pitchScale="1.5" />
+            <sound template="metalImpHigh01"  startTime="0.99" direction="1"  volumeScale="0.6" pitchScale="0.8" />
+            <sound template="sheetImp05"      startTime="0.99" direction="1"  volumeScale="2.6" pitchScale="1.5" />
+        </animation>
+        <animation name="cableTrayAnimation">
+            <part node="cableTray" startTime="0" endTime="1" shaderParameter="lengthAndRadius" shaderStartValues="1.25 0.24 0 0" shaderEndValues="2.05 0.24 0 0"/>
+        </animation>
+        <animation name="fillLevelAnimation">
+            <part node="fillLevelIndicator" startTime="0.00" endTime="0.05" startTrans="0.24 2.6 0.67"   endTrans="0.24 2.533 0.67" />
+            <part node="fillLevelIndicator" startTime="0.05" endTime="0.10" startTrans="0.24 2.533 0.67" endTrans="0.24 2.447 0.67" />
+            <part node="fillLevelIndicator" startTime="0.10" endTime="0.15" startTrans="0.24 2.447 0.67" endTrans="0.24 2.381 0.67" />
+            <part node="fillLevelIndicator" startTime="0.15" endTime="0.20" startTrans="0.24 2.381 0.67" endTrans="0.24 2.333 0.67" />
+            <part node="fillLevelIndicator" startTime="0.20" endTime="0.30" startTrans="0.24 2.333 0.67" endTrans="0.24 2.249 0.67" />
+            <part node="fillLevelIndicator" startTime="0.30" endTime="0.40" startTrans="0.24 2.249 0.67" endTrans="0.24 2.177 0.67" />
+            <part node="fillLevelIndicator" startTime="0.40" endTime="0.50" startTrans="0.24 2.177 0.67" endTrans="0.24 2.112 0.67" />
+            <part node="fillLevelIndicator" startTime="0.50" endTime="0.60" startTrans="0.24 2.112 0.67" endTrans="0.24 2.043 0.67" />
+            <part node="fillLevelIndicator" startTime="0.60" endTime="0.70" startTrans="0.24 2.043 0.67" endTrans="0.24 1.981 0.67" />
+            <part node="fillLevelIndicator" startTime="0.70" endTime="0.80" startTrans="0.24 1.981 0.67" endTrans="0.24 1.918 0.67" />
+            <part node="fillLevelIndicator" startTime="0.80" endTime="0.90" startTrans="0.24 1.918 0.67" endTrans="0.24 1.853 0.67" />
+            <part node="fillLevelIndicator" startTime="0.90" endTime="0.95" startTrans="0.24 1.853 0.67" endTrans="0.24 1.82 0.67" />
+            <part node="fillLevelIndicator" startTime="0.95" endTime="1.00" startTrans="0.24 1.82 0.67"  endTrans="0.24 1.784 0.67" />
+            <part node="fillLevelIndicator" startTime="1.00" endTime="1.05" startTrans="0.24 1.784 0.67" endTrans="0.24 1.753 0.67" />
+            <part node="fillLevelIndicator" startTime="1.05" endTime="1.10" startTrans="0.24 1.753 0.67" endTrans="0.24 1.718 0.67" />
+            <part node="fillLevelIndicator" startTime="1.10" endTime="1.15" startTrans="0.24 1.718 0.67" endTrans="0.24 1.681 0.67" />
+            <part node="fillLevelIndicator" startTime="1.15" endTime="1.20" startTrans="0.24 1.681 0.67" endTrans="0.24 1.647 0.67" />
+        </animation>
+
+        <!-- [SPS 2026-12-11] valve panel. Rest poses are William's i3d poses (levers 0 0 0). Lever = 180 about its own X.
+             time 0 = the rest pose, time 1 = the other position:
+               switch01 0 = chem bowl / pump out to an external tank   1 = spraying
+               switch02 0 = agitation                                  1 = hand lance
+               switch03 0 = fill main tank                             1 = tank rinse nozzle
+               switch04 0 = off                                        1 = front tank
+               switch05 0 = off                                        1 = suck from an external tank
+               switch06 0 = suck from the main tank                    1 = suck from the rinse tank
+               switch07 0 = out                                        1 = pushed in (rinse tank filling) -->
+        <!-- [SPS 2026-12-12] valve panel levers. Each animation's TIME is the lever position that the valvePanel block below names.
+             Since the 16:59 master every lever sits in its own switchNNNode and is zeroed at OFF (William); about the
+             node's X: +90 = towards the panel's left / up, -90 = towards the right / down. -->
+        <animation name="spsSwitch01">   <!-- 0 = spray (left)   0.5 = off (up)   1 = chem bowl / outside (right) -->
+            <part node="switch01" startTime="0" endTime="1" startRot="90 0 0" endRot="-90 0 0"/>
+        </animation>
+        <animation name="spsSwitch02">   <!-- 0 = agitation (left)   0.5 = off (up)   1 = hand lance (right) -->
+            <part node="switch02" startTime="0" endTime="1" startRot="90 0 0" endRot="-90 0 0"/>
+        </animation>
+        <animation name="spsSwitch03">   <!-- 0 = fill main tank (left)   0.5 = off (up)   1 = wash main tank (right) -->
+            <part node="switch03" startTime="0" endTime="1" startRot="90 0 0" endRot="-90 0 0"/>
+        </animation>
+        <animation name="spsSwitch04">   <!-- 0 = off (up)   1 = front tank (left) -->
+            <part node="switch04" startTime="0" endTime="0.4" startRot="0 0 0" endRot="90 0 0"/>
+        </animation>
+        <animation name="spsSwitch05">   <!-- 0 = shut   1 = open, suction from the outside source (down) -->
+            <part node="switch05" startTime="0" endTime="0.4" startRot="0 0 0" endRot="-90 0 0"/>
+        </animation>
+        <animation name="spsSwitch06">   <!-- 0 = wash tank (up)   0.5 = off   1 = main tank (down) -->
+            <part node="switch06" startTime="0" endTime="1" startRot="90 0 0" endRot="-90 0 0"/>
+        </animation>
+        <animation name="spsSwitch07">   <!-- push knob: 0 = out   1 = in -->
+            <part node="switch07" startTime="0" endTime="0.2" startTrans="0 0 0" endTrans="-0.01 0 0"/>
+        </animation>
+        <!-- [SPS 2026-12-12] chem bowl lid: key poses = William's guide lids chemBowlLid2 / 3 / 4 (hidden in the i3d),
+             time 0 = shut, end = open (pose of chemBowlLid4) -->
+        <animation name="spsChemLid">
+            <part node="chemBowlLid" startTime="0"   endTime="0.5" startTrans="0 0 0" endTrans="0.0737874 0.131053 0" startRot="0 0 0" endRot="0 0 -15.9143"/>
+            <part node="chemBowlLid" startTime="0.5" endTime="1.3" startTrans="0.0737874 0.131053 0" endTrans="0.384252 -0.00879043 0" startRot="0 0 -15.9143" endRot="0 0 -87.0823"/>
+            <part node="chemBowlLid" startTime="1.3" endTime="2.0" startTrans="0.384252 -0.00879043 0" endTrans="0.248625 -0.508835 0" startRot="0 0 -87.0823" endRot="0 0 -113.939"/>
+        </animation>
+        <!-- [SPS 2026-12-12] chem bowl push buttons: each sits in its own switchNNNode (William), pushed 6 mm along -Z -->
+        <animation name="spsSwitch08">
+            <part node="switch08" startTime="0" endTime="0.2" startTrans="0 0 0" endTrans="0 0 -0.006"/>
+        </animation>
+        <animation name="spsSwitch09">
+            <part node="switch09" startTime="0" endTime="0.2" startTrans="0 0 0" endTrans="0 0 -0.006"/>
+        </animation>
+        <animation name="spsSwitch10">
+            <part node="switch10" startTime="0" endTime="0.2" startTrans="0 0 0" endTrans="0 0 -0.006"/>
+        </animation>
+    </animations>
+
+    <cylindered>
+        <movingTools>
+            <movingTool node="backArmPart01" playSound="true" foldMinLimit="0" foldMaxLimit="0.1">
+                <controls axis="AXIS_SPRAYER_ARM" invertAxis="false" mouseSpeedFactor="0.3" iconName="SPRAYER_ARM_TRANSLATE_Y" />
+                <animation animSpeed="0.15" animAcceleration="5" animName="mainArmMovement" />
+                <dependentAnimation name="cableTrayAnimation" translationAxis="2" minValue="-0.6" maxValue="1.0"/>
+            </movingTool>
+            <movingTool node="leftArm01" playSound="true">
+                <dependentPart node="leftArm01Hydraulic" />
+            </movingTool>
+            <movingTool node="leftArm01Rot" playSound="true">
+                <dependentPart node="leftArm01Hydraulic" />
+            </movingTool>
+            <movingTool node="rightArm01" playSound="true">
+                <dependentPart node="rightArm01Hydraulic" />
+            </movingTool>
+            <movingTool node="rightArm01Rot" playSound="true">
+                <dependentPart node="rightArm01Hydraulic" />
+            </movingTool>
+            <movingTool node="leftArm02" playSound="true">
+                <dependentPart node="leftArm02Part01" />
+            </movingTool>
+            <movingTool node="leftArm03" playSound="true">
+                <dependentPart node="leftArm03Part01" />
+            </movingTool>
+            <movingTool node="leftArm04" playSound="true">
+                <dependentPart node="leftArm04Part01" />
+            </movingTool>
+            <movingTool node="rightArm02" playSound="true">
+                <dependentPart node="rightArm02Part01" />
+            </movingTool>
+            <movingTool node="rightArm03" playSound="true">
+                <dependentPart node="rightArm03Part01" />
+            </movingTool>
+            <movingTool node="rightArm04" playSound="true">
+                <dependentPart node="rightArm04Part01" />
+            </movingTool>
+            <movingTool node="backArmPart02" playSound="true">
+                <dependentPart node="backArmPart02Arm01" />
+            </movingTool>
+            <movingTool node="boomAlignLeft">
+                <dependentPart node="boomAlignCenterLeft" />
+                <dependentPart node="boomAlignLeftRot" />
+            </movingTool>
+            <movingTool node="boomAlignRight">
+                <dependentPart node="boomAlignCenterRight" />
+                <dependentPart node="boomAlignLeftRot" />
+            </movingTool>
+            <movingTool node="boomAlignCenter">
+                <dependentPart node="boomAlignCenterLeft" />
+                <dependentPart node="boomAlignCenterRight" />
+            </movingTool>
+        </movingTools>
+
+        <movingParts>
+            <movingPart node="leftArm01Hydraulic" referencePoint="leftArm01HydraulicRef" referenceFrame="leftArm01HydraulicRef">
+                <translatingPart node="leftArm01HydraulicPunch" />
+            </movingPart>
+            <movingPart node="rightArm01Hydraulic" referencePoint="rightArm01HydraulicRef" referenceFrame="rightArm01HydraulicRef">
+                <translatingPart node="rightArm01HydraulicPunch" />
+            </movingPart>
+            <movingPart node="leftArm02Part01" localReferencePoint="leftArm02Part02" referencePoint="leftArm02Part02Ref" referenceFrame="leftArm02Part01RefFrame" limitedAxis="1">
+                <dependentPart node="leftArm02Part02" />
+                <dependentPart node="leftArm02Part02Hydraulic" />
+            </movingPart>
+            <movingPart node="leftArm02Part02"          referencePoint="leftArm02Part02Ref"          referenceFrame="leftArm02Part02Ref"/>
+            <movingPart node="leftArm02Part02Hydraulic" referencePoint="leftArm02Part02HydraulicRef" referenceFrame="leftArm02Part02HydraulicRefFrame">
+                <translatingPart node="leftArm02Part02HydraulicPunch" />
+            </movingPart>
+            <movingPart node="leftArm03Part01" localReferencePoint="leftArm03Part02" referencePoint="leftArm03Part02Ref" referenceFrame="leftArm03Part01RefFrame" limitedAxis="1">
+                <dependentPart node="leftArm03Part02" />
+                <dependentPart node="leftArm03Part02Hydraulic" />
+            </movingPart>
+            <movingPart node="leftArm03Part02"          referencePoint="leftArm03Part02Ref"          referenceFrame="leftArm03Part02Ref"/>
+            <movingPart node="leftArm03Part02Hydraulic" referencePoint="leftArm03Part02HydraulicRef" referenceFrame="leftArm03Part02HydraulicRefFrame">
+                <translatingPart node="leftArm03Part02HydraulicPunch" />
+            </movingPart>
+            <movingPart node="leftArm04Part01" localReferencePoint="leftArm04Part02" referencePoint="leftArm04Part02Ref" referenceFrame="leftArm04Part01RefFrame" limitedAxis="1">
+                <dependentPart node="leftArm04Part02" />
+                <dependentPart node="leftArm04Part02Hydraulic" />
+            </movingPart>
+            <movingPart node="leftArm04Part02"          referencePoint="leftArm04Part02Ref"          referenceFrame="leftArm04Part02Ref"/>
+            <movingPart node="leftArm04Part02Hydraulic" referencePoint="leftArm04Part02HydraulicRef" referenceFrame="leftArm04Part02HydraulicRefFrame">
+                <translatingPart node="leftArm04Part02HydraulicPunch" />
+            </movingPart>
+            <movingPart node="rightArm02Part01" localReferencePoint="rightArm02Part02" referencePoint="rightArm02Part02Ref" referenceFrame="rightArm02Part01RefFrame" limitedAxis="1">
+                <dependentPart node="rightArm02Part02" />
+                <dependentPart node="rightArm02Part02Hydraulic" />
+            </movingPart>
+            <movingPart node="rightArm02Part02"          referencePoint="rightArm02Part02Ref"          referenceFrame="rightArm02Part02Ref"/>
+            <movingPart node="rightArm02Part02Hydraulic" referencePoint="rightArm02Part02HydraulicRef" referenceFrame="rightArm02Part02HydraulicRefFrame">
+                <translatingPart node="rightArm02Part02HydraulicPunch" />
+            </movingPart>
+            <movingPart node="rightArm03Part01" localReferencePoint="rightArm03Part02" referencePoint="rightArm03Part02Ref" referenceFrame="rightArm03Part01RefFrame" limitedAxis="1">
+                <dependentPart node="rightArm03Part02" />
+                <dependentPart node="rightArm03Part02Hydraulic" />
+            </movingPart>
+            <movingPart node="rightArm03Part02"          referencePoint="rightArm03Part02Ref"          referenceFrame="rightArm03Part02Ref"/>
+            <movingPart node="rightArm03Part02Hydraulic" referencePoint="rightArm03Part02HydraulicRef" referenceFrame="rightArm03Part02HydraulicRefFrame">
+                <translatingPart node="rightArm03Part02HydraulicPunch" />
+            </movingPart>
+            <movingPart node="rightArm04Part01" localReferencePoint="rightArm04Part02" referencePoint="rightArm04Part02Ref" referenceFrame="rightArm04Part01RefFrame" limitedAxis="1">
+                <dependentPart node="rightArm04Part02" />
+                <dependentPart node="rightArm04Part02Hydraulic" />
+            </movingPart>
+            <movingPart node="rightArm04Part02"          referencePoint="rightArm04Part02Ref"          referenceFrame="rightArm04Part02Ref"/>
+            <movingPart node="rightArm04Part02Hydraulic" referencePoint="rightArm04Part02HydraulicRef" referenceFrame="rightArm04Part02HydraulicRefFrame">
+                <translatingPart node="rightArm04Part02HydraulicPunch" />
+            </movingPart>
+            <movingPart node="backArmPart02Arm01" localReferencePoint="backArmPart02Arm02" referencePoint="backArmPart02Arm02Ref" referenceFrame="backArmPart02Arm01RefFrame" limitedAxis="1">
+                <dependentPart node="backArmPart02Arm02" />
+                <dependentPart node="backArmPart02Arm03" />
+                <dependentPart node="backArmPart02Arm02Hydraulic" />
+            </movingPart>
+            <movingPart node="backArmPart02Arm02"          referencePoint="backArmPart02Arm02Ref"          referenceFrame="backArmPart02Arm02Ref"/>
+            <movingPart node="backArmPart02Arm02Hydraulic" referencePoint="backArmPart02Arm02HydraulicRef" referenceFrame="backArmPart02Arm02HydraulicRef">
+                <translatingPart node="backArmPart02Arm02HydraulicPunch" />
+            </movingPart>
+            <movingPart node="backArmPart02Arm03" localReferencePoint="backArmPart02Arm04" referencePoint="backArmPart02Arm04Ref" referenceFrame="backArmPart02Arm03RefFrame" limitedAxis="1">
+                <dependentPart node="backArmPart02Arm04" />
+            </movingPart>
+            <movingPart node="backArmPart02Arm04"  referencePoint="backArmPart02Arm04Ref"  referenceFrame="backArmPart02Arm04Ref"/>
+            <movingPart node="boomAlignCenterLeft" referencePoint="boomAlignCenterLeftRef" referenceFrame="boomAlignCenterLeftRef">
+                <dependentPart node="leftArm01" />
+                <dependentPart node="leftArm01Hydraulic" />
+            </movingPart>
+            <movingPart node="boomAlignCenterRight" referencePoint="boomAlignCenterRightRef" referenceFrame="boomAlignCenterRightRef">
+                <dependentPart node="rightArm01" />
+                <dependentPart node="rightArm01Hydraulic" />
+            </movingPart>
+            <movingPart node="boomAlignLeftRot" referencePoint="boomAlignLeftRotRef" referenceFrame="boomAlignLeftRotRef">
+                <dependentPart node="backArmPart02" />
+                <dependentPart node="backArmPart02Arm01" />
+            </movingPart>
+            <movingPart node="backArmPart02" referenceFrame="mainArmRotPart01Ref" limitedAxis="1" minRot="-9" maxRot="9">
+                <dependentPart node="boomAlignCenterLeft" />
+                <dependentPart node="boomAlignCenterRight" />
+            </movingPart>
+            <movingPart node="leftArm01"  referenceFrame="leftArm02Ref"/>
+            <movingPart node="rightArm01" referenceFrame="rightArm02Ref"/>
+        </movingParts>
+    </cylindered>
+
+    <fillUnit>
+        <fillUnitConfigurations>
+            <fillUnitConfiguration>
+                <fillUnits>
+                    <unloading width="7" offset="0 0 0" />
+                    <fillUnit unitTextOverride="$l10n_unit_literShort" fillTypeCategories="sprayer" capacity="1200">
+                        <exactFillRootNode node="exactFillRootNode"/>
+                        <fillLevelAnimation name="fillLevelAnimation"/>
+                    </fillUnit>
+                    <!-- [SPS 2026-12-11] clean-water rinse tank (10 % of the main tank), filled by pipe (Y: load rinse tank) -->
+                    <fillUnit unitTextOverride="$l10n_unit_literShort" fillTypes="WATER" capacity="120" showOnHud="true" showOnInfoHud="false"/>
+                </fillUnits>
+            </fillUnitConfiguration>
+        </fillUnitConfigurations>
+        <!-- [SPS] fill sound: the game plays it at its own fill triggers, SPS plays it while a pipe fills either tank -->
+        <sounds>
+            <fill template="defaultRefuelSound"/>
+        </sounds>
+    </fillUnit>
+
+    <dischargeable requiresTipOcclusionArea="false">
+        <dischargeNode node="dischargeTrigger" emptySpeed="200" fillUnitIndex="1" allowAIDischarge="true">
+            <info width="1.0" length="0.5" zOffset="0.4" />
+            <trigger node="dischargeTrigger" />
+            <!-- [SPS] plays when it tips AND while an SPS pipe empties it -->
+            <dischargeSound template="defaultRefuelSound"/>
+        </dischargeNode>
+    </dischargeable>
+
+    <turnOnVehicle turnOffIfNotAllowed="true" />
+
+    <ai>
+        <areaMarkers leftNode="aiMarkerLeft" rightNode="aiMarkerRight" backNode="aiMarkerBack" />
+        <needsLowering value="false"/>
+        <collisionTrigger node="aiCollisionNode" width="24.0" height="3.5"/>
+        <agentAttachment width="2.4" height="3.4" length="2.2" lengthOffset="-0.2"/>
+    </ai>
+
+    <foliageBending>
+        <bendingNode minX="-1.15" maxX="1.15"  minZ="-1.3"  maxZ="0.7"  yOffset="0.25"/>
+        <bendingNode minX="-2.4"  maxX="0"     minZ="-0.2"  maxZ="0.3"  yOffset="-0.1"  node="leftArm01Rot"/>
+        <bendingNode minX="0"     maxX="2.4"   minZ="-0.2"  maxZ="0.3"  yOffset="-0.1"  node="rightArm01Rot"/>
+        <bendingNode minX="-0.1"  maxX="2.5"   minZ="-0.08" maxZ="0.33" yOffset="-0.25" node="leftArm02"/>
+        <bendingNode minX="-2.5"  maxX="0.1"   minZ="-0.08" maxZ="0.33" yOffset="-0.25" node="rightArm02"/>
+        <bendingNode minX="0"     maxX="3"     minZ="-0.3"  maxZ="0.1"  yOffset="-0.2"  node="leftArm03"/>
+        <bendingNode minX="-3"    maxX="0"     minZ="-0.3"  maxZ="0.1"  yOffset="-0.2"  node="rightArm03"/>
+        <bendingNode minX="0.05"  maxX="3"     minZ="-0.1"  maxZ="0.3"  yOffset="-0.15" node="leftArm04"/>
+        <bendingNode minX="-3"    maxX="-0.05" minZ="-0.1"  maxZ="0.3"  yOffset="-0.15" node="rightArm04"/>
+    </foliageBending>
+
+    <wearable wearDuration="480" workMultiplier="5" fieldMultiplier="2"/>
+    <washable dirtDuration="90"  workMultiplier="2" fieldMultiplier="2" washDuration="1"/>
+
+    <!-- [SPS 2026-12-11] Hardi Mega 1200L SPS (William's i3d: valve panel switch01-07, chem bowl lid + buttons switch08-10,
+         hand lance, filler caps). Base set-up = the UX 5201 Super SPS pattern. NOT wired yet: the switch positions
+         (animations spsSwitch01-07 above), the lid, switch08-10, the lance (SPS_washOutlet01 / lanceTip) and the rinse
+         filler SPS_sprayerPipeCoupler02 (the rinse tank loads through coupler 1 for now). -->
+    <!-- [SPS 2026-12-12] hand lance, as on the base game pressure washer: walk into lancePlayerTrigger, take the lance, it is
+         tethered to the sprayer. lanceHolderNode = where the lance hangs (the hand tool's holderNode lines up with it). -->
+    <!-- [SPS 2026-12-12] Interactive Control (FS25_interactiveControl, optional), simplified (William): one click point
+         per SETTING, not per lever. A click does what the SPS key does and the levers follow by themselves (valvePanel
+         below). Only lever 4 (front tank) is set by the click itself. Click points = the ic* nodes in the i3d.
+         icChemMixing is in the i3d but not used: Chem Mixing is a setting of the whole savegame. -->
+    <interactiveControl>
+        <interactiveControls>
+            <outdoorTrigger linkNode="spsParts" filename="SHARED_INTERACTIVE_TRIGGER" translation="1.6 0.8 0.1" width="4" height="4" length="4"/>
+            <interactiveControl posText="Shut the flow valve" negText="Open the flow valve">
+                <function name="SPS_SPRAYER_FLOW"/>
+                <clickPoint node="icFlow" size="0.03" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Direction: set to fill" negText="Direction: set to empty">
+                <function name="SPS_SPRAYER_DIRECTION"/>
+                <clickPoint node="icDirection" size="0.03" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Tank to fill: set to main tank" negText="Tank to fill: set to wash tank">
+                <function name="SPS_SPRAYER_FILL_TANK"/>
+                <clickPoint node="icTank" size="0.03" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Front tank: turn off" negText="Front tank: turn on">
+                <animation name="spsSwitch04"/>
+                <clickPoint node="icFrontTank" size="0.03" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Stop the washout" negText="Wash out the sprayer">
+                <function name="SPS_SPRAYER_WASHOUT"/>
+                <clickPoint node="icWashout" size="0.03" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Hand lance valve: turn off" negText="Hand lance valve: turn on">
+                <function name="SPS_SPRAYER_LANCE"/>
+                <clickPoint node="icLance" size="0.03" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Mix calculator" negText="Mix calculator">
+                <function name="SPS_SPRAYER_MIX_CALC"/>
+                <clickPoint node="icMixCalc" size="0.03" type="OUTDOOR"/>
+            </interactiveControl>
+            <!-- chem bowl lid: the SPS animation control of this sprayer (same as the SPS key) -->
+            <interactiveControl posText="Close the chem bowl lid" negText="Open the chem bowl lid">
+                <function name="SPS_TOGGLE_ANIMATION_CONTROL"/>
+                <clickPoint node="chemBowlLidIC01" size="0.03" type="OUTDOOR"/>
+            </interactiveControl>
+        </interactiveControls>
+    </interactiveControl>
+
+    <handToolHolders>
+        <handToolHolder>
+            <actions takeText="$l10n_action_takeHandTool" storeText="$l10n_action_returnHandTool"/>
+            <holder type="HPWLANCE" node="lanceHolderNode"/>
+            <trigger node="lancePlayerTrigger"/>
+            <spawnedHandToolFilename>vehicles/hardi_mega1200L/megaLance.xml</spawnedHandToolFilename>
+        </handToolHolder>
+    </handToolHolders>
+
+    <sprayerPipeSystem>
+        <flow litersPerSecond="10"/>
+        <washout rinseFillUnitIndex="2" rinseShare="0.03" sumpShare="0.01" tankFlushTime="30" boomFlushTime="30"
+                 finalFlushTime="10" rinseFillTime="10" boomFlushShare="0.1" drainTime="20" requireField="true" autoUnfold="true"
+                 nozzlePuddles="true" puddleLength="4" puddleWidth="1.2" puddleOverlap="1.15">
+            <sounds>
+                <tankFlush  file="$data/sounds/vehicles/surfaces/surWaterLoop_03.ogg"   innerRadius="4" outerRadius="35" fadeIn="0.6" fadeOut="0.8">
+                    <volume indoor="0.45" outdoor="1.0"/>
+                </tankFlush>
+                <tankFlush2 file="$data/sounds/vehicles/surfaces/vehWaterSplash_01.ogg" innerRadius="4" outerRadius="30" fadeIn="0.6" fadeOut="0.8">
+                    <volume indoor="0.35" outdoor="0.8"/>
+                </tankFlush2>
+                <tankFlush3 file="$data/sounds/vehicles/shared/rainInVehicle.ogg"       innerRadius="3" outerRadius="25" fadeIn="0.6" fadeOut="0.8">
+                    <volume indoor="0.4" outdoor="0.7"/>
+                </tankFlush3>
+            </sounds>
+        </washout>
+        <pump selfPowered="true"/>
+        <!-- [SPS 2026-12-12] valve levers turn with the state (SPSValvePanel.lua). on = states with the lever in its OTHER (time 1) position -->
+        <valvePanel>
+            <!-- positions = NAME=animation time; rest = where the lever sits when no job needs it (and on a new machine) -->
+            <switch animation="spsSwitch01" label="lever 1 (top left)"      positions="SPRAY=0 OFF=0.5 FILL=1" rest="OFF"/>
+            <switch animation="spsSwitch02" label="lever 2 (middle left)"   positions="WASHOUT=0 OFF=0.5 LANCE=1" rest="OFF"/>
+            <switch animation="spsSwitch03" label="lever 3 (bottom left)"   positions="FILL_MAIN_TANK=0 OFF=0.5 FILL_WASH_TANK=1" rest="OFF"/>
+            <switch animation="spsSwitch04" label="lever 4 (front tank)"    positions="OFF=0 FRONT_TANK=1" rest="OFF"/>
+            <switch animation="spsSwitch05" label="lever 5 (flow valve)"    positions="SHUT=0 OPEN=1" rest="SHUT"/>
+            <switch animation="spsSwitch06" label="lever 6 (tank select)"   positions="WASH_TANK=0 OFF=0.5 MAIN_TANK=1" rest="OFF"/>
+            <switch animation="spsSwitch07" label="the push knob"           positions="OUT=0 IN=1" rest="OUT"/>
+            <switch animation="spsSwitch08" label="the top bowl button"     positions="OUT=0 IN=1" rest="OUT"/>
+            <switch animation="spsSwitch09" label="the middle bowl button"  positions="OUT=0 IN=1" rest="OUT"/>
+            <switch animation="spsSwitch10" label="the bottom bowl button"  positions="OUT=0 IN=1" rest="OUT"/>
+            <!-- lever positions per command (William 2026-12-12, 21:30). Levers 1-6: time 0 = +90, 0.5 = 0 (off), 1 = -90.
+                 Buttons 7-10 as before (not respecified). -->
+            <job name="SPRAY"     needs="spsSwitch01=SPRAY"/>
+            <job name="FILL"      needs="spsSwitch01=FILL spsSwitch03=FILL_MAIN_TANK"/>
+            <job name="RINSEFILL" needs="spsSwitch01=FILL spsSwitch03=FILL_WASH_TANK spsSwitch07=IN"/>
+            <job name="EMPTY"     needs="spsSwitch06=MAIN_TANK"/>
+            <job name="FLOW"      needs="spsSwitch05=OPEN"/>
+            <job name="WASHOUT"   needs="spsSwitch02=WASHOUT spsSwitch06=WASH_TANK"/>
+            <job name="LANCE"     needs="spsSwitch02=LANCE spsSwitch06=WASH_TANK"/>
+            <job name="FRONTTANK" needs="spsSwitch04=FRONT_TANK"/>
+            <job name="CHEM"      needs="spsSwitch09=IN spsSwitch10=IN"/>
+            <job name="CANRINSE"  needs="spsSwitch08=IN"/>
+        </valvePanel>
+        <!-- [SPS 2026-12-12] the lid is the bowl's gate: product only goes in with the lid open (X at the control spot) -->
+        <chemStation bowlFillNode="chemBowlFillNode" bowlAnimation="spsChemLid" cover="LID"/>
+        <animationControls>
+            <animationControl id="1" nodeName="sprayerControlNode" radius="1.5" animation="spsChemLid"/>   <!-- prompt from cover="LID" -->
+        </animationControls>
+        <!-- [SPS 2026-12-12] hand lance = the <handToolHolders> lance below, tied to the rinse tank and lever 02 -->
+        <handLance holderIndex="1" fillUnitIndex="2" litersPerSecond="0.25" hideNode="lance" valveClick="true"/>
+        <sounds>
+            <engineLoop file="$data/vehicles/agi/utx44/sounds/utx44_loop.gls" linkNode="exhaustNode" innerRadius="10" outerRadius="80"/>
+        </sounds>
+        <sprayerPipeCouplings>
+            <sprayerPipeCoupling id="1" mountNodeName="SPS_sprayerPipeCoupler01" flowDirection="BOTH" pipeType="sprayerPipe"
+                                 maxPipeLength="7.5" fillUnitIndex="1" valveFromRearControl="true" connectorAnimation="3"/>
+        </sprayerPipeCouplings>
+        <sprayerPumpControls>
+            <sprayerPumpControl id="1" nodeName="sprayerControlNode" radius="1.5"/>
+        </sprayerPumpControls>
+    </sprayerPipeSystem>
+
+    <i3dMappings>
+        <i3dMapping id="mega1200L_main_component1" node="0>" />
+        <i3dMapping id="mega1200L_vis" node="0>0" />
+        <i3dMapping id="attacherJoint" node="0>0|0|0" />
+        <i3dMapping id="topReferenceNode" node="0>0|0|1" />
+        <i3dMapping id="hydraulicIn01" node="0>0|0|2|0" />
+        <i3dMapping id="hydraulicIn01_detached" node="0>0|0|2|0|0" />
+        <i3dMapping id="hydraulicIn01_connector" node="0>0|0|2|0|0|0" />
+        <i3dMapping id="hydraulicOut01" node="0>0|0|2|1" />
+        <i3dMapping id="hydraulicOut01_detached" node="0>0|0|2|1|0" />
+        <i3dMapping id="hydraulicOut01_connector" node="0>0|0|2|1|0|0" />
+        <i3dMapping id="hydraulicIn02" node="0>0|0|2|2" />
+        <i3dMapping id="hydraulicIn02_detached" node="0>0|0|2|2|0" />
+        <i3dMapping id="hydraulicIn02_connector" node="0>0|0|2|2|0|0" />
+        <i3dMapping id="hydraulicOut02" node="0>0|0|2|3" />
+        <i3dMapping id="hydraulicOut02_detached" node="0>0|0|2|3|0" />
+        <i3dMapping id="hydraulicOut02_connector" node="0>0|0|2|3|0|0" />
+        <i3dMapping id="electric" node="0>0|0|2|4" />
+        <i3dMapping id="electric_detached" node="0>0|0|2|4|0" />
+        <i3dMapping id="electric_connector" node="0>0|0|2|4|0|0" />
+        <i3dMapping id="bottomPipe01" node="0>0|0|2|5" />
+        <i3dMapping id="bottomPipe02" node="0>0|0|2|6" />
+        <i3dMapping id="ptoInputNode" node="0>0|0|3" />
+        <i3dMapping id="ptoDetachNode" node="0>0|0|4" />
+        <i3dMapping id="backArmPart01" node="0>0|1|0" />
+        <i3dMapping id="backArmPart02" node="0>0|1|0|0|0" />
+        <i3dMapping id="leftArm01Part" node="0>0|1|0|0|0|0|0" />
+        <i3dMapping id="leftArm01Rot" node="0>0|1|0|0|0|0|0|0|0" />
+        <i3dMapping id="leftArm01" node="0>0|1|0|0|0|0|0|0|0|0" />
+        <i3dMapping id="leftArm02" node="0>0|1|0|0|0|0|0|0|0|0|0|0" />
+        <i3dMapping id="leftArm03" node="0>0|1|0|0|0|0|0|0|0|0|0|0|0" />
+        <i3dMapping id="leftArm04" node="0>0|1|0|0|0|0|0|0|0|0|0|0|0|0" />
+        <i3dMapping id="leftArm04Part02Ref" node="0>0|1|0|0|0|0|0|0|0|0|0|0|0|0|0" />
+        <i3dMapping id="leftArm04Effect" node="0>0|1|0|0|0|0|0|0|0|0|0|0|0|0|1" />
+        <i3dMapping id="leftArm03Part02Ref" node="0>0|1|0|0|0|0|0|0|0|0|0|0|0|1" />
+        <i3dMapping id="leftArm04Part01RefFrame" node="0>0|1|0|0|0|0|0|0|0|0|0|0|0|2" />
+        <i3dMapping id="leftArm04Part01" node="0>0|1|0|0|0|0|0|0|0|0|0|0|0|2|0" />
+        <i3dMapping id="leftArm04Part02" node="0>0|1|0|0|0|0|0|0|0|0|0|0|0|2|0|0" />
+        <i3dMapping id="leftArm04Part02HydraulicRef" node="0>0|1|0|0|0|0|0|0|0|0|0|0|0|2|0|1" />
+        <i3dMapping id="leftArm04Part02HydraulicRefFrame" node="0>0|1|0|0|0|0|0|0|0|0|0|0|0|3" />
+        <i3dMapping id="leftArm04Part02Hydraulic" node="0>0|1|0|0|0|0|0|0|0|0|0|0|0|3|0" />
+        <i3dMapping id="leftArm04Part02HydraulicPunch" node="0>0|1|0|0|0|0|0|0|0|0|0|0|0|3|0|0" />
+        <i3dMapping id="leftArm03Effect" node="0>0|1|0|0|0|0|0|0|0|0|0|0|0|4" />
+        <i3dMapping id="leftArm02Part01RefFrame" node="0>0|1|0|0|0|0|0|0|0|0|0|0|1" />
+        <i3dMapping id="leftArm02Part01" node="0>0|1|0|0|0|0|0|0|0|0|0|0|1|0" />
+        <i3dMapping id="leftArm02Part02" node="0>0|1|0|0|0|0|0|0|0|0|0|0|1|0|0" />
+        <i3dMapping id="leftArm02Part02HydraulicRef" node="0>0|1|0|0|0|0|0|0|0|0|0|0|1|0|1" />
+        <i3dMapping id="leftArm02Part02HydraulicRefFrame" node="0>0|1|0|0|0|0|0|0|0|0|0|0|2" />
+        <i3dMapping id="leftArm02Part02Hydraulic" node="0>0|1|0|0|0|0|0|0|0|0|0|0|2|0" />
+        <i3dMapping id="leftArm02Part02HydraulicPunch" node="0>0|1|0|0|0|0|0|0|0|0|0|0|2|0|0" />
+        <i3dMapping id="leftArm03Part02HydraulicRefFrame" node="0>0|1|0|0|0|0|0|0|0|0|0|0|3" />
+        <i3dMapping id="leftArm03Part02Hydraulic" node="0>0|1|0|0|0|0|0|0|0|0|0|0|3|0" />
+        <i3dMapping id="leftArm03Part02HydraulicPunch" node="0>0|1|0|0|0|0|0|0|0|0|0|0|3|0|0" />
+        <i3dMapping id="leftArm03Part01RefFrame" node="0>0|1|0|0|0|0|0|0|0|0|0|0|4" />
+        <i3dMapping id="leftArm03Part01" node="0>0|1|0|0|0|0|0|0|0|0|0|0|4|0" />
+        <i3dMapping id="leftArm03Part02" node="0>0|1|0|0|0|0|0|0|0|0|0|0|4|0|0" />
+        <i3dMapping id="leftArm03Part02HydraulicRef" node="0>0|1|0|0|0|0|0|0|0|0|0|0|4|0|1" />
+        <i3dMapping id="hellaWorkingLightRound_01_03" node="0>0|1|0|0|0|0|0|0|0|0|0|0|5" />
+        <i3dMapping id="workLightHigh03" node="0>0|1|0|0|0|0|0|0|0|0|0|0|6" />
+        <i3dMapping id="leftArm02Effect" node="0>0|1|0|0|0|0|0|0|0|0|0|0|10" />
+        <i3dMapping id="leftArm01HydraulicRef" node="0>0|1|0|0|0|0|0|0|0|0|1" />
+        <i3dMapping id="leftArm02Part02Ref" node="0>0|1|0|0|0|0|0|0|0|0|2" />
+        <i3dMapping id="leftArm01Effect" node="0>0|1|0|0|0|0|0|0|0|0|3" />
+        <i3dMapping id="hellaWorkingLightRound_01_01" node="0>0|1|0|0|0|0|0|1" />
+        <i3dMapping id="workLightHigh01" node="0>0|1|0|0|0|0|0|2" />
+        <i3dMapping id="rightArm01Part" node="0>0|1|0|0|0|1|0" />
+        <i3dMapping id="rightArm01Rot" node="0>0|1|0|0|0|1|0|0|0" />
+        <i3dMapping id="rightArm01" node="0>0|1|0|0|0|1|0|0|0|0" />
+        <i3dMapping id="rightArm02" node="0>0|1|0|0|0|1|0|0|0|0|0|0" />
+        <i3dMapping id="rightArm03" node="0>0|1|0|0|0|1|0|0|0|0|0|0|0" />
+        <i3dMapping id="rightArm04" node="0>0|1|0|0|0|1|0|0|0|0|0|0|0|0" />
+        <i3dMapping id="rightArm04Part02Ref" node="0>0|1|0|0|0|1|0|0|0|0|0|0|0|0|0" />
+        <i3dMapping id="rightArm04Effect" node="0>0|1|0|0|0|1|0|0|0|0|0|0|0|0|1" />
+        <i3dMapping id="rightArm03Part02Ref" node="0>0|1|0|0|0|1|0|0|0|0|0|0|0|1" />
+        <i3dMapping id="rightArm04Part01RefFrame" node="0>0|1|0|0|0|1|0|0|0|0|0|0|0|2" />
+        <i3dMapping id="rightArm04Part01" node="0>0|1|0|0|0|1|0|0|0|0|0|0|0|2|0" />
+        <i3dMapping id="rightArm04Part02" node="0>0|1|0|0|0|1|0|0|0|0|0|0|0|2|0|0" />
+        <i3dMapping id="rightArm04Part02HydraulicRef" node="0>0|1|0|0|0|1|0|0|0|0|0|0|0|2|0|1" />
+        <i3dMapping id="rightArm04Part02HydraulicRefFrame" node="0>0|1|0|0|0|1|0|0|0|0|0|0|0|3" />
+        <i3dMapping id="rightArm04Part02Hydraulic" node="0>0|1|0|0|0|1|0|0|0|0|0|0|0|3|0" />
+        <i3dMapping id="rightArm04Part02HydraulicPunch" node="0>0|1|0|0|0|1|0|0|0|0|0|0|0|3|0|0" />
+        <i3dMapping id="rightArm03Effect" node="0>0|1|0|0|0|1|0|0|0|0|0|0|0|4" />
+        <i3dMapping id="rightArm02Part01RefFrame" node="0>0|1|0|0|0|1|0|0|0|0|0|0|1" />
+        <i3dMapping id="rightArm02Part01" node="0>0|1|0|0|0|1|0|0|0|0|0|0|1|0" />
+        <i3dMapping id="rightArm02Part02" node="0>0|1|0|0|0|1|0|0|0|0|0|0|1|0|0" />
+        <i3dMapping id="rightArm02Part02HydraulicRef" node="0>0|1|0|0|0|1|0|0|0|0|0|0|1|0|1" />
+        <i3dMapping id="rightArm02Part02HydraulicRefFrame" node="0>0|1|0|0|0|1|0|0|0|0|0|0|2" />
+        <i3dMapping id="rightArm02Part02Hydraulic" node="0>0|1|0|0|0|1|0|0|0|0|0|0|2|0" />
+        <i3dMapping id="rightArm02Part02HydraulicPunch" node="0>0|1|0|0|0|1|0|0|0|0|0|0|2|0|0" />
+        <i3dMapping id="rightArm03Part01RefFrame" node="0>0|1|0|0|0|1|0|0|0|0|0|0|3" />
+        <i3dMapping id="rightArm03Part01" node="0>0|1|0|0|0|1|0|0|0|0|0|0|3|0" />
+        <i3dMapping id="rightArm03Part02" node="0>0|1|0|0|0|1|0|0|0|0|0|0|3|0|0" />
+        <i3dMapping id="rightArm03Part02HydraulicRef" node="0>0|1|0|0|0|1|0|0|0|0|0|0|3|0|1" />
+        <i3dMapping id="rightArm03Part02HydraulicRefFrame" node="0>0|1|0|0|0|1|0|0|0|0|0|0|4" />
+        <i3dMapping id="rightArm03Part02Hydraulic" node="0>0|1|0|0|0|1|0|0|0|0|0|0|4|0" />
+        <i3dMapping id="rightArm03Part02HydraulicPunch" node="0>0|1|0|0|0|1|0|0|0|0|0|0|4|0|0" />
+        <i3dMapping id="hellaWorkingLightRound_01_04" node="0>0|1|0|0|0|1|0|0|0|0|0|0|5" />
+        <i3dMapping id="workLightHigh04" node="0>0|1|0|0|0|1|0|0|0|0|0|0|6" />
+        <i3dMapping id="rightArm02Effect" node="0>0|1|0|0|0|1|0|0|0|0|0|0|7" />
+        <i3dMapping id="rightArm01HydraulicRef" node="0>0|1|0|0|0|1|0|0|0|0|1" />
+        <i3dMapping id="rightArm02Part02Ref" node="0>0|1|0|0|0|1|0|0|0|0|2" />
+        <i3dMapping id="rightArm01Effect" node="0>0|1|0|0|0|1|0|0|0|0|3" />
+        <i3dMapping id="hellaWorkingLightRound_01_02" node="0>0|1|0|0|0|1|0|1" />
+        <i3dMapping id="workLightHigh02" node="0>0|1|0|0|0|1|0|2" />
+        <i3dMapping id="leftArm01Hydraulic" node="0>0|1|0|0|0|3" />
+        <i3dMapping id="leftArm01HydraulicPunch" node="0>0|1|0|0|0|3|0" />
+        <i3dMapping id="rightArm01Hydraulic" node="0>0|1|0|0|0|4" />
+        <i3dMapping id="rightArm01HydraulicPunch" node="0>0|1|0|0|0|4|0" />
+        <i3dMapping id="backArmPart02Arm02Ref" node="0>0|1|0|0|0|5" />
+        <i3dMapping id="backArmPart02Arm04Ref" node="0>0|1|0|0|0|6" />
+        <i3dMapping id="bigTriangle" node="0>0|1|0|0|0|7|0|0" />
+        <i3dMapping id="redRound_02" node="0>0|1|0|0|0|7|0|1" />
+        <i3dMapping id="redRound_03" node="0>0|1|0|0|0|7|0|2" />
+        <i3dMapping id="rearLight10_01" node="0>0|1|0|0|0|7|0|3" />
+        <i3dMapping id="rearLight10_02" node="0>0|1|0|0|0|7|0|4" />
+        <i3dMapping id="backLightsHigh" node="0>0|1|0|0|0|7|1|0" />
+        <i3dMapping id="turnLightLeftBack" node="0>0|1|0|0|0|7|2|0" />
+        <i3dMapping id="turnLightRightBack" node="0>0|1|0|0|0|7|2|1" />
+        <i3dMapping id="backArmEffect" node="0>0|1|0|0|0|8" />
+        <i3dMapping id="backArmPart02Arm01RefFrame" node="0>0|1|0|1" />
+        <i3dMapping id="backArmPart02Arm01" node="0>0|1|0|1|0" />
+        <i3dMapping id="backArmPart02Arm02" node="0>0|1|0|1|0|0" />
+        <i3dMapping id="backArmPart02Arm02HydraulicRef" node="0>0|1|0|1|0|0|0" />
+        <i3dMapping id="backArmPart02Arm02Hydraulic" node="0>0|1|0|2" />
+        <i3dMapping id="backArmPart02Arm02HydraulicPunch" node="0>0|1|0|2|0" />
+        <i3dMapping id="backArmPart02Arm03RefFrame" node="0>0|1|0|3" />
+        <i3dMapping id="backArmPart02Arm03" node="0>0|1|0|3|0" />
+        <i3dMapping id="backArmPart02Arm04" node="0>0|1|0|3|0|0" />
+        <i3dMapping id="boomAligment" node="0>0|1|0|4" />
+        <i3dMapping id="boomRaycastLeftRot" node="0>0|1|0|4|0" />
+        <i3dMapping id="boomRaycastLeft" node="0>0|1|0|4|0|0" />
+        <i3dMapping id="boomAlignLeft" node="0>0|1|0|4|0|1" />
+        <i3dMapping id="boomAlignLeftRot" node="0>0|1|0|4|0|1|0" />
+        <i3dMapping id="mainArmRotPart01Ref" node="0>0|1|0|4|0|1|0|0" />
+        <i3dMapping id="boomAlignCenterLeftRef" node="0>0|1|0|4|0|1|1" />
+        <i3dMapping id="boomRaycastRightRot" node="0>0|1|0|4|1" />
+        <i3dMapping id="boomRaycastRight" node="0>0|1|0|4|1|0" />
+        <i3dMapping id="boomAlignRight" node="0>0|1|0|4|1|1" />
+        <i3dMapping id="boomAlignLeftRotRef" node="0>0|1|0|4|1|1|0" />
+        <i3dMapping id="boomAlignCenterRightRef" node="0>0|1|0|4|1|1|1" />
+        <i3dMapping id="boomRaycastCenterRot" node="0>0|1|0|4|2" />
+        <i3dMapping id="boomRaycastCenter" node="0>0|1|0|4|2|0" />
+        <i3dMapping id="boomAlignCenter" node="0>0|1|0|4|2|1" />
+        <i3dMapping id="boomAlignCenterLeft" node="0>0|1|0|4|2|1|0" />
+        <i3dMapping id="leftArm02Ref" node="0>0|1|0|4|2|1|0|0" />
+        <i3dMapping id="boomAlignCenterRight" node="0>0|1|0|4|2|1|1" />
+        <i3dMapping id="rightArm02Ref" node="0>0|1|0|4|2|1|1|0" />
+        <i3dMapping id="licensePlateBack" node="0>0|1|0|5" />
+        <i3dMapping id="backArmPart01Punch" node="0>0|1|1" />
+        <i3dMapping id="cableTray" node="0>0|1|2" />
+        <i3dMapping id="exactFillRootNode" node="0>0|2|0" />
+        <i3dMapping id="dischargeTrigger" node="0>0|2|1" />
+        <i3dMapping id="fillLevelIndicator" node="0>0|2|2" />
+        <i3dMapping id="workAreaStart" node="0>0|3|0" />
+        <i3dMapping id="workAreaWidth" node="0>0|3|1" />
+        <i3dMapping id="workAreaHeight" node="0>0|3|2" />
+        <i3dMapping id="section01" node="0>0|3|3|0" />
+        <i3dMapping id="section02" node="0>0|3|3|1" />
+        <i3dMapping id="section03" node="0>0|3|3|2" />
+        <i3dMapping id="section04" node="0>0|3|3|3" />
+        <i3dMapping id="section06" node="0>0|3|3|4" />
+        <i3dMapping id="section07" node="0>0|3|3|5" />
+        <i3dMapping id="section08" node="0>0|3|3|6" />
+        <i3dMapping id="section09" node="0>0|3|3|7" />
+        <i3dMapping id="aiMarkerLeft" node="0>0|4|0" />
+        <i3dMapping id="aiMarkerRight" node="0>0|4|1" />
+        <i3dMapping id="aiMarkerBack" node="0>0|4|2" />
+        <i3dMapping id="aiCollisionNode" node="0>0|4|3" />
+        <!-- [SPS 2026-12-11] William's parts + SPS nodes (paths from mega1200L.i3d) -->
+        <i3dMapping id="spsParts" node="0>0|6" />
+        <i3dMapping id="switch01Node" node="0>0|6|0" />
+        <i3dMapping id="switch01" node="0>0|6|0|0" />
+        <i3dMapping id="switch02Node" node="0>0|6|1" />
+        <i3dMapping id="switch02" node="0>0|6|1|0" />
+        <i3dMapping id="switch03Node" node="0>0|6|2" />
+        <i3dMapping id="switch03" node="0>0|6|2|0" />
+        <i3dMapping id="switch04Node" node="0>0|6|3" />
+        <i3dMapping id="switch04" node="0>0|6|3|0" />
+        <i3dMapping id="switch05Node" node="0>0|6|4" />
+        <i3dMapping id="switch05" node="0>0|6|4|0" />
+        <i3dMapping id="switch06Node" node="0>0|6|5" />
+        <i3dMapping id="switch06" node="0>0|6|5|0" />
+        <i3dMapping id="switch07Node" node="0>0|6|6" />
+        <i3dMapping id="switch07" node="0>0|6|6|0" />
+        <i3dMapping id="switch08Node" node="0>0|6|7" />
+        <i3dMapping id="switch08" node="0>0|6|7|0" />
+        <i3dMapping id="switch09Node" node="0>0|6|8" />
+        <i3dMapping id="switch09" node="0>0|6|8|0" />
+        <i3dMapping id="switch10Node" node="0>0|6|9" />
+        <i3dMapping id="switch10" node="0>0|6|9|0" />
+        <i3dMapping id="icDirection" node="0>0|6|10" />
+        <i3dMapping id="icWashout" node="0>0|6|11" />
+        <i3dMapping id="icFrontTank" node="0>0|6|12" />
+        <i3dMapping id="icFlow" node="0>0|6|13" />
+        <i3dMapping id="icTank" node="0>0|6|14" />
+        <i3dMapping id="icChemMixing" node="0>0|6|15" />
+        <i3dMapping id="icMixCalc" node="0>0|6|16" />
+        <i3dMapping id="icLance" node="0>0|6|18" />
+        <i3dMapping id="chemBowlLidNode" node="0>0|6|17" />
+        <i3dMapping id="chemBowlLidIC01" node="0>0|6|17|0" />
+        <i3dMapping id="chemBowlLid" node="0>0|6|17|1" />
+        <i3dMapping id="lance" node="0>0|1|0|9" />
+        <i3dMapping id="lanceTip" node="0>0|1|0|9|0" />
+        <i3dMapping id="lanceHose" node="0>0|1|0|10" />
+        <i3dMapping id="lanceHolderNode" node="0>0|1|0|12" />
+        <i3dMapping id="lancePlayerTrigger" node="0>0|1|0|13" />
+        <i3dMapping id="SPS_washOutlet01" node="0>0|1|0|11" />
+        <i3dMapping id="SPS_mega1200L" node="0>0|7" />
+        <i3dMapping id="SPS_sprayerPipeCoupler01" node="0>0|7|0|0|0" />
+        <i3dMapping id="SPS_sprayerPipeCoupler02" node="0>0|7|0|0|1" />
+        <i3dMapping id="sprayerControlNode" node="0>0|7|1|0|0" />
+        <i3dMapping id="exhaustNode" node="0>0|7|1|0|1" />
+        <i3dMapping id="chemBowlFillNode" node="0>0|7|2|0" />
+    </i3dMappings>
+</vehicle>

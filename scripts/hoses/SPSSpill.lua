@@ -107,7 +107,11 @@ end
 -- not laying on that concrete"), falling back to the terrain height. Same mask / pattern as SPSPipeChain's floor probe.
 SPSSpill.SURFACE_RAY_UP   = 0.5
 SPSSpill.SURFACE_RAY_DOWN = 6.0
-function SPSSpill.surfaceY(x, y, z)
+-- [SPS 1.0.2.2] 2026-12-09 `ignoreRoot` (optional): hits on this node or anything under it are passed through. A leak at
+-- a bare coupler gives the coupler's mount node: the coupler body and its clamp / valve handles carry collisions and
+-- stand HIGHER than the socket, so the puddle landed on a valve handle and hung above the valve (William, the
+-- FS25_mrhLiquidManureTank store valve left open). Callers without it behave exactly as before.
+local function probeSurfaceY(x, y, z, ignoreRoot)
     local terrain = g_currentMission ~= nil and g_currentMission.terrainRootNode or nil
     local ty = terrain ~= nil and getTerrainHeightAtWorldPos(terrain, x, y or 0, z) or (y or 0)
     if SPSSpill._rayMask == nil then
@@ -119,13 +123,55 @@ function SPSSpill.surfaceY(x, y, z)
             SPSSpill._rayMask = false
         end
     end
-    if SPSSpill._rayMask == false then return ty end
-    local hitId, _, hitY, _ = RaycastUtil.raycastClosest(x, (y or ty) + SPSSpill.SURFACE_RAY_UP, z, 0, -1, 0,
-        SPSSpill.SURFACE_RAY_UP + SPSSpill.SURFACE_RAY_DOWN, SPSSpill._rayMask)
-    if hitId ~= nil and hitId ~= 0 and hitY ~= nil and hitY > ty then return hitY end
-    return ty
+    if SPSSpill._rayMask == false then return ty, ty end
+    local startY  = (y or ty) + SPSSpill.SURFACE_RAY_UP
+    local bottomY = startY - (SPSSpill.SURFACE_RAY_UP + SPSSpill.SURFACE_RAY_DOWN)
+    for _ = 1, 6 do
+        local hitId, _, hitY, _ = RaycastUtil.raycastClosest(x, startY, z, 0, -1, 0, startY - bottomY, SPSSpill._rayMask)
+        if hitId == nil or hitId == 0 or hitY == nil or hitY <= ty then break end
+        local skip = false
+        if ignoreRoot ~= nil and ignoreRoot ~= 0 and entityExists(ignoreRoot) then
+            local n, guard = hitId, 0
+            while n ~= nil and n ~= 0 and guard < 32 do
+                if n == ignoreRoot then skip = true break end
+                n = getParent(n); guard = guard + 1
+            end
+        end
+        if not skip then return hitY, ty end
+        dbg("surface probe passed through a coupler part at %.2f (leak point %.2f)", hitY, y or ty)
+        startY = hitY - 0.02
+        if startY <= bottomY then break end
+    end
+    return ty, ty
 end
 
+-- [SPS 1.0.2.2] 2026-12-11 A raised surface must be big enough to carry a puddle (William: the puddle sat on a stand
+-- pipe's 1.5 m concrete base and hung in the air over the grass around it; a shed's concrete floor must still carry it).
+-- When the point lands on something above the terrain, four more points SMALL_PAD_RADIUS away are probed. Two or more
+-- of them lower than the centre = the thing underneath is smaller than a puddle (a plinth, a base, a kerb): the puddle
+-- goes to the highest of those lower levels. A real floor has all four at the centre's level and nothing changes.
+-- The level is picked once, where the leak starts.
+SPSSpill.SMALL_PAD_RADIUS = 1.0
+SPSSpill.SMALL_PAD_DROP   = 0.05
+function SPSSpill.surfaceY(x, y, z, ignoreRoot)
+    local hitY, ty = probeSurfaceY(x, y, z, ignoreRoot)
+    if hitY <= ty + SPSSpill.SMALL_PAD_DROP then return hitY end
+    local r = SPSSpill.SMALL_PAD_RADIUS
+    local lowerCount, lowerY = 0, nil
+    for i = 0, 3 do
+        local a = i * math.pi * 0.5
+        local ringY = probeSurfaceY(x + math.cos(a) * r, hitY, z + math.sin(a) * r, ignoreRoot)
+        if ringY < hitY - SPSSpill.SMALL_PAD_DROP then
+            lowerCount = lowerCount + 1
+            if lowerY == nil or ringY > lowerY then lowerY = ringY end
+        end
+    end
+    if lowerCount >= 2 then
+        dbg("surface at %.2f is smaller than a puddle (%d of 4 edge points lower): puddle goes to %.2f", hitY, lowerCount, lowerY)
+        return lowerY
+    end
+    return hitY
+end
 -- ---------------------------------------------------------------------------
 -- server side
 -- ---------------------------------------------------------------------------

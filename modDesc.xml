@@ -2,7 +2,7 @@
 <modDesc descVersion="117">
 
     <author>Oscar Mods</author>
-    <version>1.0.2.1</version>
+    <version>1.0.2.2</version>
     <title>
         <en>Slurry Pipe System</en>
         <de>Gülle-Rohrsystem</de>
@@ -264,6 +264,9 @@ Funkce:
 		<sourceFile filename="scripts/manager/SPSFillSound.lua"/>   <!-- [SPS 2026-11-06] fill / pipe flow sounds -->
 		<sourceFile filename="scripts/hud/SPSChemHUD.lua"/>   <!-- [SPS CHEM 2026-11-05] chem mix panel -->
 		<sourceFile filename="scripts/herbFertSprayer/SPSChemStation.lua"/>   <!-- after SlurryPipeManager.lua: adds SlurryPipeManager:* functions -->
+		<sourceFile filename="scripts/gui/SPSMixDialog.lua"/>   <!-- [SPS 2026-12-12] sprayer mix calculator popup (before the pump control's key is registered at run time) -->
+		<sourceFile filename="scripts/herbFertSprayer/SPSBottleLabel.lua"/>   <!-- [SPS 2026-12-12] 5 L chem bottle: label shows the product inside -->
+		<sourceFile filename="scripts/herbFertSprayer/SPSValvePanel.lua"/>   <!-- [SPS 2026-12-12] sprayer valve levers that turn with the state -->
 		<sourceFile filename="scripts/manager/SPSM_IBC.lua"/>
 		<sourceFile filename="scripts/manager/SPSM_FrontMount.lua"/>
 		<sourceFile filename="scripts/manager/SPSM_LiquidLanes.lua"/>
@@ -315,9 +318,10 @@ Funkce:
 		<action name="SPS_BOWSER_HOSE"				axisType="HALF"/>   <!-- [2026-11-10] H: take / put back the 550 bowser's wash hose (original mode); its own key - X is the hands' secondary action too -->
 		<action name="SPS_CHEM_WASHOUT"				axisType="HALF"/>
 		<action name="SPS_SELECT_TANK"				axisType="HALF"/>   <!-- [2026-11-11] Shift+Y: next tank of a multi-tank fitting (MKS 8 Dual Tank) -->
-		<action name="SPS_REMOVE_EMPTY"			axisType="HALF"/>   <!-- [2026-12-07] Ctrl+R (was Shift+R, key conflict): remove an empty IBC / hand tub (R alone fills a held tub) -->
-		<action name="SPS_FILL_TARGET"			axisType="HALF"/>   <!-- [2026-12-07] Ctrl+B: "Fill to" set amounts (sprayer loading / silo Fill IBC) -->
-		<action name="SPS_FILL_TARGET_TYPE"		axisType="HALF"/>   <!-- [2026-12-07] Ctrl+T: type the "Fill to" amount -->
+		<action name="SPS_REMOVE_EMPTY"			axisType="HALF"/>   <!-- [2026-12-07] Alt+E (was Ctrl+R, before that Shift+R): remove an empty IBC / hand tub (R alone fills a held tub) -->
+		<action name="SPS_FILL_TARGET"			axisType="HALF"/>   <!-- [2026-12-07] Alt+L (was Ctrl+B - Ctrl is crouch on foot): "Fill to" set amounts (sprayer loading / silo Fill IBC) -->
+		<action name="SPS_FILL_TARGET_TYPE"		axisType="HALF"/>   <!-- [2026-12-07] Alt+K (was Ctrl+T): type the "Fill to" amount -->
+		<action name="SPS_MIX_CALC"				axisType="HALF"/>   <!-- [2026-12-12] Alt+C: sprayer mix calculator popup -->
 	</actions>
 	
 	<inputBinding>
@@ -337,7 +341,7 @@ Funkce:
 			<binding device="KB_MOUSE_DEFAULT" input="KEY_n" axisComponent="+" index="1" />
 		</actionBinding>
 		<actionBinding action="SPS_CHEM_WASHOUT">
-			<binding device="KB_MOUSE_DEFAULT" input="KEY_lctrl KEY_w" axisComponent="+" index="1" />
+			<binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_o" axisComponent="+" index="1" />
 		</actionBinding>
 		<actionBinding action="SPS_TOGGLE_ANIMATION">
 			<binding device="KB_MOUSE_DEFAULT" input="KEY_x" axisComponent="+" index="1" />
@@ -346,13 +350,16 @@ Funkce:
 			<binding device="KB_MOUSE_DEFAULT" input="KEY_h" axisComponent="+" index="1" />
 		</actionBinding>
 		<actionBinding action="SPS_FILL_TARGET">
-			<binding device="KB_MOUSE_DEFAULT" input="KEY_lctrl KEY_b" axisComponent="+" index="1" />
+			<binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_l" axisComponent="+" index="1" />
 		</actionBinding>
 		<actionBinding action="SPS_FILL_TARGET_TYPE">
-			<binding device="KB_MOUSE_DEFAULT" input="KEY_lctrl KEY_t" axisComponent="+" index="1" />
+			<binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_k" axisComponent="+" index="1" />
+		</actionBinding>
+		<actionBinding action="SPS_MIX_CALC">
+			<binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_c" axisComponent="+" index="1" />
 		</actionBinding>
 		<actionBinding action="SPS_REMOVE_EMPTY">
-			<binding device="KB_MOUSE_DEFAULT" input="KEY_lctrl KEY_r" axisComponent="+" index="1" />
+			<binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_e" axisComponent="+" index="1" />
 		</actionBinding>
 		<actionBinding action="SPS_SELECT_TANK">
 			<binding device="KB_MOUSE_DEFAULT" input="KEY_lshift KEY_y" axisComponent="+" index="1" />
@@ -441,6 +448,8 @@ Funkce:
         <storeItem xmlFilename="vehicles/kotte_TSA_SPS/tsa.xml"/>
         <storeItem xmlFilename="vehicles/kotte_FRC65/frc65_SPS.xml"/>   <!-- [SPS 1.0.2.0] Kotte FRC 65 SPS build (re-added 2026-11-02 after a workbench modDesc deploy dropped it) -->
         <storeItem xmlFilename="vehicles/amazone_UX5201Super/ux5201Super.xml"/>
+        <storeItem xmlFilename="vehicles/hardi_mega1200L/mega1200L.xml"/>   <!-- [SPS DEV 2026-12-11] Hardi Mega 1200L SPS (William's valve panel / chem bowl / lance build, base set-up only) -->
+        <storeItem xmlFilename="vehicles/chemBottle/chemBottle.xml"/>   <!-- [SPS DEV 2026-12-12] 5 L chem bottle (William's model), hand-liftable, label follows the product -->
         <storeItem xmlFilename="vehicles/waterTrailer550/waterTrailer550.xml"/>   <!-- [SPS CHEM 2026-11-09] 550 Water/Chem Bowser (William's build, chem bowl as a design configuration) -->
         <storeItem xmlFilename="vehicles/farmtech_supercis800/supercis800.xml"/>   <!-- [SPS DEV 2026-11-04] Supercis 800 SPS build on William's supercis800.i3d re-export (supercis800_test.xml = the 03/11 line, not in the shop) -->   <!-- [SPS DEV 2026-10-28] UX5201 chem-station build, in test -->
         <storeItem xmlFilename="vehicles/kaweco_Profi2_SPS/profi2.xml"/>

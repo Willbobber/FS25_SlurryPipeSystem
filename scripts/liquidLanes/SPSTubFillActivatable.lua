@@ -34,7 +34,14 @@ function SPSTubFillActivatable.findSource(tub, tx, ty, tz, range)
     local mgr = g_slurryPipeManager
     if mgr == nil or not alive(tub) or tub.getFillUnits == nil then return nil end
     local best, bestFui, bestFt, bestTubFui, bestDist = nil, nil, nil, nil, range
-    for _, e in ipairs(mgr.registeredSprayerPlaceables or {}) do
+    -- [SPS 2026-12-12] another hand tub is a source too (William: "need to be able to load them from other tubs"):
+    -- the tub in the hands is filled from the tub standing next to you. IBCs first, then tubs (same shape of entry).
+    local sources = {}
+    for _, e in ipairs(mgr.registeredSprayerPlaceables or {}) do table.insert(sources, e) end
+    for other, _ in pairs(mgr.registeredHandTubs or {}) do
+        if other ~= tub then table.insert(sources, { object = other, isSourceVehicle = true }) end
+    end
+    for _, e in ipairs(sources) do
         local ibc = e.object
         if e.isSourceVehicle and ibc ~= tub and alive(ibc) and ibc.getFillUnitFillLevel ~= nil then
             local ix, iy, iz = getWorldTranslation(ibc.rootNode)

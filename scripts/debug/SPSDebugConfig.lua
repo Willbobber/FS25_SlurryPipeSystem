@@ -93,6 +93,8 @@ SPSDebugConfig.channels = {
     ["SPSSprayerPipeVisual"]           = false, -- [SPS SSPV]
     ["SPSSprayerPumpControl"]          = false, -- [SPS SPR CTRL]
     ["SPSChemStation"]                 = false,  -- [SPS CHEM] chem bowl / water / washout bookkeeping  (TEMP ON 2026-11-07 washout test)
+    ["SPSBottleLabel"]                 = false, -- [SPS BOTTLE] 5 L chem bottle: label follows the product (2026-12-12)
+    ["SPSValvePanel"]                  = false, -- [SPS PANEL] valve levers that follow the sprayer's state (2026-12-12)
     ["SPSSprayerTankSwitch"]           = false, -- [SPS TANK SW] multi-tank coupler walk-up switch (1.0.1.8)
 
     -- ------------------------------------------------------------ agitators

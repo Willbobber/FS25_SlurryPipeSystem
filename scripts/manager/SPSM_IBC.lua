@@ -342,6 +342,7 @@ function SlurryPipeManager:registerHandTub(vehicle)
         tub.fillActivatable = SPSTubFillActivatable.new(vehicle)   -- "Fill <tub> from <IBC>"
         g_currentMission.activatableObjectsSystem:addActivatable(tub.fillActivatable)
     end
+    if SPSBottleLabel ~= nil then SPSBottleLabel.attach(vehicle) end   -- [SPS 2026-12-12] the 5 L chem bottle's product label
     spsInfo(string.format("[SPS TUB] hand tub found: %s (keep when empty: %s)", tostring(vehicle.configFileName), tostring(self.tubPersistWhenEmpty == true)))
 end
 
@@ -350,6 +351,7 @@ function SlurryPipeManager:unregisterHandTub(vehicle)
     if tub == nil then return end
     if tub.removeEmptyActivatable ~= nil then tub.removeEmptyActivatable:delete() end
     if tub.fillActivatable ~= nil then tub.fillActivatable:delete() end
+    if SPSBottleLabel ~= nil then SPSBottleLabel.detach(vehicle) end
     self.registeredHandTubs[vehicle] = nil
 end
 

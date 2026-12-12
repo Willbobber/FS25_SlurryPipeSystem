@@ -7,29 +7,28 @@ physically connect tanker fill arms or pipes, run a PTO-driven pump, build press
 flow direction, and watch slurry move through real plumbing — with a slurry that actually
 thickens, crusts and blocks if you neglect it.
 
-Current version: **1.0.2.1** — full list of changes in `RELEASE_NOTES_V1.0.2.1.md` inside the mod.
+Current version: **1.0.2.2** — full list of changes in `RELEASE_NOTES_V1.0.2.2.md` inside the mod.
 
 ---
 
-## What's new in 1.0.2.1
+## What's new in 1.0.2.2
 
-- **Fill a hand tub from an IBC** — hold a tub, stand next to an IBC and press **R**.
-- **Fill an IBC from the fert / herb silo** — pipe the silo to an IBC and press **B** at the silo.
-- **"Fill to" amount** — when loading a sprayer, or filling an IBC from the silo, choose the level
-  to stop at: **Ctrl+B** steps through set amounts, **Ctrl+T** lets you type the litres.
-- **Hand valve on the fert / herb silo** (bought pipes) — the valve no longer opens when a pipe is
-  plugged in; **R** at the coupler opens and closes it.
-- **Remove empty IBCs and hand tubs** — **Ctrl+R** next to an empty one.
-- **Dosing bowser** — a water bowser that carries chemical IBCs and mixes on the way out to the
-  sprayer, with a source selector (water, one IBC, or automatic mix). Support for the Bailey Bowser
-  is included.
-- **Interactive Control support** — pump, direction, flow valve and spreader valve on click points
-  when FS25_interactiveControl is installed.
-- **Gravity-flow sound**, and HUD pressure to two decimals.
-- **Fixes** — top fill opening in the wrong pump mode, spreader HUD always reading "Vacuum",
-  dribble bar couplers (leak, vacuum vent, discharge sound), two-mode bar outlets on the HUD,
-  "Direction is zero" log spam, exact held pressure for multiplayer clients, hand tubs dropping
-  out of the hands while filling.
+- **Hardi Mega 1200L SPS** — the base game sprayer built for SPS: chem bowl under a lid, rinse tank,
+  hand lance and a valve panel whose levers follow what the sprayer is doing.
+- **Sprayer mix calculator** — **Left Alt + C** at a sprayer with Chem Mixing on: pick the ratio and
+  the amount of spray, it sets the chemical and the water as doses.
+- **Chemical dose and water dose** — a hand pour into the chem bowl and the water load each stop at
+  the set amount.
+- **5 L chem bottle** — a hand-held bottle for every sprayer liquid; its label shows the product inside.
+- **Fill a hand tub from another hand tub** — hold one, stand next to a full one and press **R**.
+- **Interactive Control** — click points for a sprayer's flow valve, direction, tank to fill, washout,
+  hand lance valve, mix calculator and chem bowl lid when FS25_interactiveControl is installed.
+- **On-foot keys no longer use Ctrl** — washout **Left Alt + O**, "Fill to" **Left Alt + L**, type an
+  amount **Left Alt + K**, remove an empty IBC / tub **Left Alt + E**. Saved key profiles keep their
+  old keys until rebound.
+- **Fixes** — a store's open valve leaking while the slurry is below the coupler, leak puddles hanging
+  in the air above a valve or over the edge of a small concrete base, a script error with a tank-less
+  pump from another mod piped to a store.
 
 ---
 
@@ -192,6 +191,7 @@ Use physical pipes, pipe holders and the docking station | **SPS_README_06_Physi
 Use the SPS Tower Mixer | **SPS_README_07_Tower_Mixer.md**
 Use the MKS 8 tanker, coupler reach and arcs, settings (new in 1.0.2.0) | **SPS_README_08_New_in_1.0.2.0.md**
 Fill tubs and IBCs, "Fill to" amount, silo hand valve, dosing bowser (new in 1.0.2.1) | **SPS_README_09_New_in_1.0.2.1.md**
+Mix calculator, doses, Hardi Mega 1200L SPS, 5 L chem bottle, new keys (new in 1.0.2.2) | **SPS_README_10_New_in_1.0.2.2.md**
 Understand thickness, crust and mixing | **SlurryPipeSystem_SlurryGuide.md**
 
 ---
@@ -231,8 +231,8 @@ and is **not** a supported way to add your own content — use the embedded path
 ```
 FS25_SlurryPipeSystem/
 ├── modDesc.xml
-├── RELEASE_NOTES_V1.0.2.1.md                  ← everything since 1.0.2.0
-├── SPS_README_01 … 09_*.md                    ← player / modder guides (see documentation map)
+├── RELEASE_NOTES_V1.0.2.2.md                  ← everything since 1.0.2.1
+├── SPS_README_01 … 10_*.md                    ← player / modder guides (see documentation map)
 ├── SlurryPipeSystem_SlurryGuide.md            ← thickness, crust and mixing explained
 │
 ├── configs/

@@ -147,6 +147,7 @@
 		<text name="input_SPS_REMOVE_EMPTY"				text="Remove empty container" />
 		<text name="input_SPS_FILL_TARGET"	text="Fill to: set amounts" />
 		<text name="input_SPS_FILL_TARGET_TYPE"	text="Fill to: type amount" />
+		<text name="input_SPS_MIX_CALC"	text="Sprayer mix calculator" />
 		<text name="action_spsFillTarget"	text="Fill to: %s" />
 		<text name="action_spsFillTargetType"	text="Type fill amount" />
 		<text name="sps_fillTargetFull"	text="Full" />

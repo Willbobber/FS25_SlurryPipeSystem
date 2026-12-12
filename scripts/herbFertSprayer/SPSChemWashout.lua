@@ -1271,6 +1271,11 @@ function SPSChemWashout.actionEventWashout(self, actionName, inputValue, callbac
             if key ~= nil then warn(key, fb, a) end
             return
         end
+        -- [SPS 2026-12-12] valve panel (SPSValvePanel, MANUAL mode): a washout needs the levers on the chart position
+        if SPSValvePanel ~= nil then
+            local panelOk, panelText = SPSValvePanel.allows(self, "WASHOUT")
+            if not panelOk then SPSValvePanel.warn(panelText) return end
+        end
     end
     P.request(self, P.ACT_START)
 end

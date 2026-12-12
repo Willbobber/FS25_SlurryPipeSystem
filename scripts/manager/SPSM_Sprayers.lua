@@ -814,10 +814,21 @@ function SlurryPipeManager:registerSprayerVehicle(vehicle)
                 bowlFillNode = findLinkedNode(xmlFile:getString(kp .. "chemStation#bowlFillNode")),
                 bowlAnim     = xmlFile:getString(kp .. "chemStation#bowlAnimation"),
                 handleAnim   = xmlFile:getString(kp .. "chemStation#handleAnimation"),   -- [SPS CHEM 2026-11-09] open while pouring
+                -- [SPS 2026-12-12] cover="BOWL" (folds out, default) | "LID" | "DOOR": what bowlAnimation opens. Picks the
+                -- prompt at the control and the warning when chemical is poured with it shut (William: "in the xml we
+                -- tell the code its a lid or a door")
+                cover        = string.upper(xmlFile:getString(kp .. "chemStation#cover") or "BOWL"),
             }
+            if SPSChemStation.applyCoverTexts ~= nil then SPSChemStation.applyCoverTexts(entry) end
         end
         SPSChemStation.install(vehicle, entry)
         if self._applyPendingSprayerChem ~= nil then self:_applyPendingSprayerChem(vehicle, entry) end
+    end
+
+    -- [SPS 2026-12-12] <valvePanel>: valve levers that turn with the sprayer's state (SPSValvePanel, Hardi Mega 1200L)
+    if SPSValvePanel ~= nil then
+        entry.valvePanel = SPSValvePanel.readConfig(xmlFile, kp)
+        entry.handLance  = SPSValvePanel.readLance(xmlFile, kp, findLinkedNode)
     end
 
     if xmlFileOwned then xmlFile:delete() end
@@ -4530,6 +4541,11 @@ function SlurryPipeManager:_updateSprayerCombos()
                 and self:_comboIsForwardOfRoot(obj, root) then
                     front = obj
                     rear, frontFui, rearFui = self:_comboFindRearForFront(front, root)
+                end
+                -- [SPS 2026-12-12] valve panel (SPSValvePanel, MANUAL mode): the front tank only works with the rear
+                -- sprayer's front tank lever turned on
+                if front ~= nil and rear ~= nil and SPSValvePanel ~= nil and not SPSValvePanel.allows(rear, "FRONTTANK") then
+                    front = nil
                 end
                 if front ~= nil and rear ~= nil and combos[rear] == nil then
                     local rearEntry  = self:getSprayerVehicleEntry(rear)

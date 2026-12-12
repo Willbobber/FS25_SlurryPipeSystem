@@ -149,6 +149,7 @@
 		<text name="input_SPS_REMOVE_EMPTY"				text="Lege container verwijderen" />
 		<text name="input_SPS_FILL_TARGET"	text="Vullen tot: vaste hoeveelheden" />
 		<text name="input_SPS_FILL_TARGET_TYPE"	text="Vullen tot: hoeveelheid invoeren" />
+		<text name="input_SPS_MIX_CALC"	text="Sprayer mix calculator" />
 		<text name="action_spsFillTarget"	text="Vullen tot: %s" />
 		<text name="action_spsFillTargetType"	text="Hoeveelheid invoeren" />
 		<text name="sps_fillTargetFull"	text="Vol" />

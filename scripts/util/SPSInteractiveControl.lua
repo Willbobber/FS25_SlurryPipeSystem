@@ -12,6 +12,8 @@
 --   SPS_PUMPMIXER_VALVE           tower mixer valve    SlurryPipeManager:onActionToggleFlow     (pump mixers)
 --   SPS_ENGAGE_AGITATOR           fixed agitator PTO   SPSFixedAgitator.requestEngage           (tractor on an agitator)
 --   SPS_TOGGLE_ANIMATION_SPRAYER  sprayer cover        SPSSprayerPumpControl:_onAnimToggle      (pipe not connected)
+--   SPS_TOGGLE_ANIMATION_CONTROL  sprayer chem bowl / lid   SPSAnimationControlActivatable:_onToggle (sprayer <animationControl>)
+--   SPS_SPRAYER_FLOW / _DIRECTION / _FILL_TANK / _WASHOUT / _LANCE / _MIX_CALC   sprayer valve panel click points (end of file)
 -- Used in a vehicle XML like any IC function:  <function name="SPS_TOGGLE_PUMP"/>
 --
 -- IC API (TobiasF92/FS25_interactiveControl, src/misc/InteractiveFunctions.lua + InteractiveActorFunction.lua):
@@ -203,6 +205,155 @@ function SPSInteractiveControl.register()
         isBlockedFunc = function(target, data)
             local _, c = sprayerCover(target)
             return c ~= nil and not c.isConnected
+        end,
+    })
+
+    -- [SPS 2026-12-12] sprayer <animationControl> (chem bowl / chem bowl lid, Hardi Mega 1200L): on = moved out / open.
+    -- The control the sprayer's walk-up pump control drives with the SPS animation key
+    -- (SPSSprayerPumpControl:_stationAnimControl -> SPSAnimationControlActivatable:_onToggle, with its own gates).
+    local function stationControl(target)
+        if M() == nil or M().getSprayerVehicleEntry == nil then return nil end
+        for _, v in ipairs(combination(target)) do
+            local entry = M():getSprayerVehicleEntry(v)
+            -- every animation control of the sprayer is in entry.animationControlActivatables (SPSM_Sprayers), whether
+            -- it shares a pump control's prompt or stands alone
+            for _, aca in ipairs(entry ~= nil and entry.animationControlActivatables or {}) do
+                if aca:_hasAnimation() then return aca end
+            end
+        end
+        return nil
+    end
+    local function setStation(target, want, noEventSend)
+        if noEventSend then return end
+        local aca = stationControl(target)
+        if aca ~= nil and aca:_isOut() ~= want then aca:_onToggle() end
+    end
+    add("SPS_TOGGLE_ANIMATION_CONTROL", {
+        posFunc = function(target, data, noEventSend) setStation(target, true,  noEventSend) end,
+        negFunc = function(target, data, noEventSend) setStation(target, false, noEventSend) end,
+        updateFunc = function(target, data)
+            local aca = stationControl(target)
+            if aca == nil then return nil end
+            return aca:_isOut()
+        end,
+        isBlockedFunc = function(target, data)
+            return stationControl(target) ~= nil
+        end,
+    })
+
+    -- [SPS 2026-12-12] Sprayer valve panel click points (Hardi Mega 1200L, William: one click point per setting, the
+    -- levers follow by themselves - SPSValvePanel). Each does what the key at the sprayer's control spot does.
+    -- The sprayer of the combination + its entry (a water / milk trailer's lane bridge is not a sprayer).
+    local function sprayerFor(target)
+        if M() == nil or M().getSprayerVehicleEntry == nil then return nil, nil end
+        for _, v in ipairs(combination(target)) do
+            local entry = M():getSprayerVehicleEntry(v)
+            if entry ~= nil and entry.state ~= nil and not entry.isLiquidLaneBridge then return v, entry end
+        end
+        return nil, nil
+    end
+    local function pipeOn(entry)
+        for _, c in ipairs(entry.couplings or {}) do
+            if c.isConnected then return true end
+        end
+        return false
+    end
+    -- isOn(v, entry) reads the state, set(v, entry, want) changes it (called only when it differs), usable(v, entry)
+    local function addSprayer(name, isOn, set, usable)
+        local function apply(target, want, noEventSend)
+            if noEventSend then return end
+            local v, entry = sprayerFor(target)
+            if v == nil or isAI(v) or (usable ~= nil and not usable(v, entry)) then return end
+            if isOn(v, entry) ~= want then set(v, entry, want) end
+        end
+        add(name, {
+            posFunc = function(target, data, noEventSend) apply(target, true,  noEventSend) end,
+            negFunc = function(target, data, noEventSend) apply(target, false, noEventSend) end,
+            updateFunc = function(target, data)
+                local v, entry = sprayerFor(target)
+                if v == nil then return nil end
+                return isOn(v, entry)
+            end,
+            isBlockedFunc = function(target, data)
+                local v, entry = sprayerFor(target)
+                return v ~= nil and not isAI(v) and (usable == nil or usable(v, entry))
+            end,
+        })
+    end
+
+    -- flow valve: on = open. Pipe connected (the key is only offered then). Same handler as the key.
+    addSprayer("SPS_SPRAYER_FLOW",
+        function(v, entry) return entry.state.valveOpen == true end,
+        function(v, entry)
+            local pc = entry.pumpControls ~= nil and entry.pumpControls[1] or nil
+            if pc ~= nil and pc.activatable ~= nil and pc.activatable._onFlow ~= nil then
+                pc.activatable:_onFlow()
+            else
+                M():onSprayerToggleValve(v)
+            end
+        end,
+        function(v, entry) return pipeOn(entry) end)
+
+    -- direction: on = empty (unload), off = fill. Only with the flow valve shut. The key steps main tank -> wash tank
+    -- -> empty; here the tank is its own click point (SPS_SPRAYER_FILL_TANK), so this one only swaps fill / empty.
+    addSprayer("SPS_SPRAYER_DIRECTION",
+        function(v, entry) return entry.state.direction ~= SPS_SPRAYER_DIRECTION_FILL end,
+        function(v, entry, want)
+            local newDir = want and SPS_SPRAYER_DIRECTION_DISCHARGE or SPS_SPRAYER_DIRECTION_FILL
+            entry.state.direction = newDir                      -- as SlurryPipeManager:onSprayerToggleDirection
+            SPSSprayerDirectionEvent.sendEvent(v, newDir)
+        end,
+        function(v, entry) return pipeOn(entry) and not entry.state.valveOpen end)
+
+    -- tank to fill: on = wash (rinse) tank, off = main tank. Sprayers with a rinse tank, flow valve shut.
+    addSprayer("SPS_SPRAYER_FILL_TANK",
+        function(v) return SPSChemWashout ~= nil and SPSChemWashout.isRinseTarget(v) end,
+        function(v, entry, want) SPSChemWashout.request(v, SPSChemWashout.ACT_TARGET, want) end,
+        function(v, entry)
+            return SPSChemWashout ~= nil and SPSChemWashout.hasRinseTank(v) and not entry.state.valveOpen
+        end)
+
+    -- washout: on = a washout is running. Chem Mixing on (as the key). The key's handler with all its checks.
+    addSprayer("SPS_SPRAYER_WASHOUT",
+        function(v) return SPSChemWashout ~= nil and SPSChemWashout.isBusy(v.spsChemMix) == true end,
+        function(v) SPSChemWashout.actionEventWashout(v) end,
+        function(v)
+            return SPSChemMix ~= nil and SPSChemMix.isOn() and SPSChemWashout ~= nil
+                and SPSChemMix.isChemSprayer ~= nil and SPSChemMix.isChemSprayer(v)
+        end)
+
+    -- hand lance valve (<handLance valveClick="true">): on = valve open, the lance may run and the lever shows it
+    -- (SPSValvePanel). The state lives on this PC's entry; Interactive Control replays the click on the other
+    -- machines (noEventSend = true), so it is applied there too.
+    local function setLance(target, want)
+        local v, entry = sprayerFor(target)
+        if entry ~= nil and entry.handLance ~= nil then entry.handLance.valveOn = want end
+    end
+    add("SPS_SPRAYER_LANCE", {
+        posFunc = function(target, data, noEventSend) setLance(target, true)  end,
+        negFunc = function(target, data, noEventSend) setLance(target, false) end,
+        updateFunc = function(target, data)
+            local v, entry = sprayerFor(target)
+            if entry == nil or entry.handLance == nil then return nil end
+            return entry.handLance.valveOn == true
+        end,
+        isBlockedFunc = function(target, data)
+            local v, entry = sprayerFor(target)
+            return entry ~= nil and entry.handLance ~= nil
+        end,
+    })
+
+    -- mix calculator popup: no state, every click opens it (on the PC that clicked). Chem Mixing on (as the key).
+    local function mixCalc(target, data, noEventSend)
+        if noEventSend or SPSMixDialog == nil then return end
+        local v = sprayerFor(target)
+        if v ~= nil and SPSChemMix ~= nil and SPSChemMix.isOn() then SPSMixDialog.show(v) end
+    end
+    add("SPS_SPRAYER_MIX_CALC", {
+        posFunc = mixCalc,
+        negFunc = mixCalc,
+        isBlockedFunc = function(target, data)
+            return sprayerFor(target) ~= nil and SPSMixDialog ~= nil and SPSChemMix ~= nil and SPSChemMix.isOn()
         end,
     })
 end
