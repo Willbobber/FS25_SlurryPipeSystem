@@ -49,6 +49,7 @@ SPSSpill.TYPES = {
     WATER       = { child = 1, color = SPSSpill.COLOR_WATER, opacity = 1.0, dryAfterMs = 5 * 60 * 1000, dryLitresPerS = 8 },
     MILK        = { child = 2, color = SPSSpill.COLOR_MILK,  opacity = 1.0, dryAfterMs = 5 * 60 * 1000, dryLitresPerS = 8 },
     BUFFALOMILK = { child = 2, color = SPSSpill.COLOR_MILK,  opacity = 1.0, dryAfterMs = 5 * 60 * 1000, dryLitresPerS = 8 },
+    GOATMILK    = { child = 2, color = SPSSpill.COLOR_MILK,  opacity = 1.0, dryAfterMs = 5 * 60 * 1000, dryLitresPerS = 8 },   -- [SPS 1.0.2.3] 2026-12-26
 }
 SPSSpill._typeByIndex = nil
 

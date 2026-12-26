@@ -591,6 +591,16 @@ function SPSChainActivatable:_getState()
             end
         end
 
+        -- [SPS 1.0.2.3] 2026-12-26 lid-linked coupler that is NOT deployable (another mod's sheds: the
+        -- player opens the lid himself): no first pipe while the lid is shut or still travelling. The deployable
+        -- case keeps its own wait below; a coupler with no lid link always reads open.
+        if self.coupling ~= nil and self.coupling.deployAnimObjectSaveId ~= nil and not self.coupling.deployable
+        and g_slurryPipeManager ~= nil
+        and (self.chain == nil or (#self.chain.segments == 0 and self.chain.liveSegment == nil and self.chain.dockingStation == nil))
+        and not g_slurryPipeManager:getCouplingLidOpen(self.coupling) then
+            return nil
+        end
+
         if self.chain == nil then
             -- Conduit pump couplings: pipes connect TO them, not FROM them
             if self.coupling ~= nil and g_slurryPipeManager ~= nil then

@@ -14,7 +14,7 @@
 	
 	<pump selfPowered="true"/>
 	
-	<washout rinseFillUnitIndex="2" rinseShare="0.03" sumpShare="0.01" tankFlushTime="30" boomFlushTime="30"
+	<washout rinseShare="0.03" sumpShare="0.01" tankFlushTime="30" boomFlushTime="30"
         finalFlushTime="10" rinseFillTime="10" boomFlushShare="0.1" drainTime="20" requireField="true" autoUnfold="true"
         nozzlePuddles="true" puddleLength="4" puddleWidth="1.2" puddleOverlap="1.15">
         <sounds>

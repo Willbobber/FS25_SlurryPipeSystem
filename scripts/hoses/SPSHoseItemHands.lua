@@ -65,6 +65,16 @@ local function pipeOf(node)
     return nil
 end
 
+-- [SPS 1.0.2.3] 2026-12-26 true while the player on THIS machine carries an SPS pipe in the hands
+-- (the lid lock of a lid-linked coupler asks: SPSM_Couplers getCouplingLidObject)
+function SPSHoseItemHands.localPlayerHoldsPipe()
+    local player = g_localPlayer
+    if player == nil or player.getHeldHandTool == nil then return false end
+    local hands = player:getHeldHandTool(true)
+    local spec = hands ~= nil and hands.spec_hands or nil
+    return spec ~= nil and pipeOf(spec.heldItemNode) ~= nil
+end
+
 -- [SPS 1.0.1.8] the SPS Docking Station in the hands (SPSDockingStation): placed on a vehicle's frame like a pipe on a rack
 local function dsOf(node)
     if not nodeOk(node) or g_currentMission == nil then return nil end

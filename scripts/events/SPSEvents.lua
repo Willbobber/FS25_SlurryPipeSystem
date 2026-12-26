@@ -2199,3 +2199,55 @@ function SPSLinePressureEvent.sendEvent(vehicle, partKind, partId, pressure)
         g_server:broadcastEvent(SPSLinePressureEvent.new(vehicle, partKind, partId, pressure), nil, nil, vehicle, nil, nil, true)
     end
 end
+
+-- [SPS 1.0.2.2 IC] Hand clamp of a vehicle's slurry coupler (SPSM_PhysPipes applyCouplerClamp). A client's request is
+-- applied on the server first and rebroadcast only when it took; the join dump sends the shut ones.
+SPSCouplerClampEvent = {}
+local SPSCouplerClampEvent_mt = Class(SPSCouplerClampEvent, Event)
+InitEventClass(SPSCouplerClampEvent, "SPSCouplerClampEvent")
+
+function SPSCouplerClampEvent.emptyNew()
+    return Event.new(SPSCouplerClampEvent_mt)
+end
+
+function SPSCouplerClampEvent.new(vehicle, couplingId, closed)
+    local self = SPSCouplerClampEvent.emptyNew()
+    self.vehicle    = vehicle
+    self.couplingId = couplingId
+    self.closed     = closed == true
+    return self
+end
+
+function SPSCouplerClampEvent:readStream(streamId, connection)
+    self.vehicle    = NetworkUtil.readNodeObject(streamId)
+    self.couplingId = streamReadInt32(streamId)
+    self.closed     = streamReadBool(streamId)
+    self:run(connection)
+end
+
+function SPSCouplerClampEvent:writeStream(streamId, connection)
+    NetworkUtil.writeNodeObject(streamId, self.vehicle)
+    streamWriteInt32(streamId, self.couplingId or 0)
+    streamWriteBool(streamId, self.closed == true)
+end
+
+function SPSCouplerClampEvent:run(connection)
+    local ok = false
+    local mgr = g_slurryPipeManager
+    if mgr ~= nil and mgr.applyCouplerClamp ~= nil and self.vehicle ~= nil then
+        ok = mgr:applyCouplerClamp(self.vehicle, self.couplingId, self.closed) == true
+    end
+    if not connection:getIsServer() and ok then
+        g_server:broadcastEvent(self, false, nil, self.vehicle, nil, nil, true)
+    end
+end
+
+function SPSCouplerClampEvent.sendEvent(vehicle, couplingId, closed, noEventSend)
+    if noEventSend == true then return end
+    if g_server ~= nil then
+        g_server:broadcastEvent(SPSCouplerClampEvent.new(vehicle, couplingId, closed), nil, nil, vehicle, nil, nil, true)
+        return
+    end
+    spsSendEventToServer(SPSCouplerClampEvent.new(vehicle, couplingId, closed))
+end
+

@@ -100,6 +100,8 @@ function SPSSprayerPumpControl:getIsActivatable()
         if self._dbgReason ~= "noCoupling" then self._dbgReason = "noCoupling"; log("getIsActivatable: FALSE — no coupling") end
         return false
     end
+    -- [SPS 1.0.2.3] pipe mode, a pipe on the fitting: its hand valve is on R here (pipe on, nothing connected yet too)
+    if self:_handValveOnR(coupling) then return true end
     if coupling.isConnected then
         if self._dbgReason ~= "connected" then
             self._dbgReason = "connected"
@@ -170,7 +172,12 @@ function SPSSprayerPumpControl:update(dt)
     end
 
     -- ACTIVATE_OBJECT (R): tap = connect/disconnect, hold = add IBC (arc empty)
-    if self._eventIds.activate ~= nil then
+    -- [SPS 1.0.2.3] pipe mode with a pipe on the fitting: R is the fitting's hand valve instead
+    if self._eventIds.activate ~= nil and self:_handValveOnR(coupling) then
+        g_inputBinding:setActionEventTextVisibility(self._eventIds.activate, true)
+        g_inputBinding:setActionEventText(self._eventIds.activate,
+            g_i18n:getText(coupling.ballValveOpen and "action_spsFittingValveClose" or "action_spsFittingValveOpen"))
+    elseif self._eventIds.activate ~= nil then
         local coverOk    = (not hasLoadAnim) or animPlayed
         local overlap    = (not connected) and g_slurryPipeManager:findOverlappingSprayerCoupler(coupling) or nil
         local canConnect = not connected and coverOk and overlap ~= nil
@@ -290,7 +297,29 @@ function SPSSprayerPumpControl:update(dt)
             end
         end
     end
+
+    -- [SPS 1.0.2.2 IC] a click point of this sprayer does the job (and this player's Interactive Control is on): the
+    -- key stays, its line in the help menu goes (William 2026-12-13)
+    if SPSInteractiveControl ~= nil and SPSInteractiveControl.owns ~= nil then
+        for key, icName in pairs(SPSSprayerPumpControl.IC_FOR_EVENT) do
+            local id = self._eventIds[key]
+            if id ~= nil and SPSInteractiveControl.owns(self.object, icName) then
+                g_inputBinding:setActionEventTextVisibility(id, false)
+            end
+        end
+    end
 end
+
+-- event key of self._eventIds -> the Interactive Control function that replaces its prompt
+SPSSprayerPumpControl.IC_FOR_EVENT = {
+    anim    = "SPS_TOGGLE_ANIMATION_SPRAYER",
+    station = "SPS_TOGGLE_ANIMATION_CONTROL",
+    activate = "SPS_SPRAYER_IBC",
+    wash    = "SPS_SPRAYER_WASHOUT",
+    pump    = "SPS_SPRAYER_FLOW",
+    mix     = "SPS_SPRAYER_MIX_CALC",
+    dir     = "SPS_SPRAYER_DIRECTION",
+}
 
 function SPSSprayerPumpControl:run()
 end
@@ -535,6 +564,7 @@ end
 function SPSSprayerPumpControl:_onLongHold()
     local coupling = self:_getCoupling()
     if coupling == nil or coupling.isConnected then return end
+    if self:_handValveOnR(coupling) then return end   -- [SPS 1.0.2.3]
     if g_slurryPipeManager == nil then return end
     if g_slurryPipeManager:findOverlappingSprayerCoupler(coupling) ~= nil then return end
     if coupling.loadAnimationName ~= nil and not coupling.loadAnimPlayed then
@@ -548,6 +578,12 @@ end
 function SPSSprayerPumpControl:_onActivate()
     local coupling = self:_getCoupling()
     if coupling == nil then log("_onActivate: no coupling"); return end
+
+    -- [SPS 1.0.2.3] pipe mode, a pipe on the fitting: R works its hand valve (SPSM_SiloFill)
+    if self:_handValveOnR(coupling) then
+        if SPSSiloValveEvent ~= nil then SPSSiloValveEvent.sendRequest(self.object, coupling.id, not coupling.ballValveOpen) end
+        return
+    end
 
     if coupling.isConnected then
         log("_onActivate: disconnect id=%s cover=%s", tostring(coupling.id), coverStateOf(self.object))
@@ -603,6 +639,16 @@ end
 -- ---------------------------------------------------------------------------
 -- Internal helpers
 -- ---------------------------------------------------------------------------
+-- [SPS 1.0.2.3] The fitting's hand valve is on R at this control spot: pipe mode, a physical pipe on a fitting with a
+-- handle (coupling.manualValve), and no Interactive Control click point doing that job for this player.
+function SPSSprayerPumpControl:_handValveOnR(coupling)
+    local mgr = g_slurryPipeManager
+    if mgr == nil or coupling == nil or mgr.siloValveShown == nil or not mgr:siloValveShown(coupling) then return false end
+    if SPSInteractiveControl ~= nil and SPSInteractiveControl.owns ~= nil
+       and SPSInteractiveControl.owns(self.object, "SPS_SILO_VALVE", coupling.id) then return false end
+    return true
+end
+
 function SPSSprayerPumpControl:_getCoupling()
     if g_slurryPipeManager == nil then return nil end
     local entry = g_slurryPipeManager:getSprayerVehicleEntry(self.object)

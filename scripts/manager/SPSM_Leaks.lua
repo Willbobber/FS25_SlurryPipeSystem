@@ -36,7 +36,7 @@ function SlurryPipeManager.pipeEffectMaterialFor(fillType)
     if fillType == FillType.WATER then return g_spsWaterMaterial or g_spsSlurryMaterial end
     if fillType ~= nil and g_fillTypeManager ~= nil then
         local name = g_fillTypeManager:getFillTypeNameByIndex(fillType)
-        if name == "MILK" or name == "BUFFALOMILK" then return g_spsMilkMaterial or g_spsWaterMaterial or g_spsSlurryMaterial end
+        if name == "MILK" or name == "BUFFALOMILK" or name == "GOATMILK" then return g_spsMilkMaterial or g_spsWaterMaterial or g_spsSlurryMaterial end
         -- [SPS CHEM 2026-11-09] sprayer liquids pour like water, not slurry (SPSSpill.typeInfo keeps the same rule)
         if SPSSpill ~= nil and SPSSpill.typeInfo ~= nil then
             local info = SPSSpill.typeInfo(fillType)
@@ -89,10 +89,13 @@ function SlurryPipeManager:storeCouplingHasHead(sc, se)
 end
 
 function SlurryPipeManager:tickLeaks(dt)
-    if g_server == nil or self.spillEnabled ~= true or self.physicalPipesEnabled ~= true then return end
+    if g_server == nil or self.physicalPipesEnabled ~= true then return end
     if SPSSpill == nil or SPSSpill.addLitres == nil or self.physFreeEndSpillPos == nil then return end
     local s = (dt or 0) * 0.001
     if s <= 0 then return end
+    -- [SPS 1.0.2.3] 2026-12-26 water poured into a fill point (trough) runs with "Pipe leakage" on or off
+    self:_tickLanePours(s)
+    if self.spillEnabled ~= true then return end
 
     -- 1. slurry stores
     for _, pEntry in ipairs(self.registeredPlaceables) do
@@ -172,7 +175,7 @@ function SlurryPipeManager:tickLeaks(dt)
         if vehicle ~= nil and not (entry.state ~= nil and entry.state.valveOpen) then
             for _, c in ipairs(entry.couplings or {}) do
                 if c.ballValveOpen and not c.isConnected and c.bridgeCoupling == nil and c.doseLink == nil then
-                    local x, ty, z = self:physFreeEndSpillPos(c)
+                    local x, ty, z = self:physFreeEndSpillPos(c)   -- nil over a water fill point (_tickLanePours has it)
                     if x ~= nil and vehicle.getFillUnitFillLevel ~= nil then
                         local fui = c.fillUnitIndex or 1
                         local lvl = vehicle:getFillUnitFillLevel(fui) or 0
@@ -193,6 +196,45 @@ function SlurryPipeManager:tickLeaks(dt)
                     end
                 else
                     c._spsLeakLogged = nil
+                end
+            end
+        end
+    end
+end
+
+-- [SPS 1.0.2.3] 2026-12-26 SERVER: a tanker's 80 mm fitting (ball valve open, nothing connected, pump off) whose
+-- mouth - the fitting itself or the free end of a plugged pipe, held or laid - is over / in a water fill point
+-- (physPourTarget: a trough's own tip box) pours its WATER into it by gravity at LEAK_LANE_LPS until it is full.
+-- Slurry couplers do the same through the flow session (SPSM_Flow resolveExternalSource, pourTarget).
+function SlurryPipeManager:_tickLanePours(s)
+    if self.physPourTarget == nil then return end
+    for _, entry in ipairs(self.registeredLiquidLaneVehicles or {}) do
+        local vehicle = entry.object
+        if vehicle ~= nil and vehicle.getFillUnitFillLevel ~= nil and not (entry.state ~= nil and entry.state.valveOpen) then
+            for _, c in ipairs(entry.couplings or {}) do
+                local pouring = false
+                if c.ballValveOpen and not c.isConnected and c.bridgeCoupling == nil and c.doseLink == nil then
+                    local target = self:physPourTarget(c)
+                    if target ~= nil then
+                        local fui = c.fillUnitIndex or 1
+                        local farmId = vehicle.getOwnerFarmId ~= nil and vehicle:getOwnerFarmId() or nil
+                        local lvl = vehicle:getFillUnitFillLevel(fui) or 0
+                        local amt = math.min(SlurryPipeManager.LEAK_LANE_LPS * s, lvl, self:pourTargetFree(target, farmId))
+                        if amt > 0 then
+                            local took = self:pourInto(target, amt, farmId)
+                            if took > 0 then
+                                self:removeFromSource({ type = "FILL_UNIT_ONLY", vehicle = vehicle, fillUnitIndex = fui }, took, FillType.WATER, vehicle)
+                                pouring = true
+                            end
+                        end
+                    end
+                end
+                if pouring and not c._spsPourLogged then
+                    c._spsPourLogged = true
+                    print(string.format("[SPS POUR] %s liquid connector id=%s pouring WATER into a fill point (%s)",
+                        tostring(vehicle.configFileName), tostring(c.id), c.physPipe ~= nil and "pipe end" or "bare fitting"))
+                elseif not pouring then
+                    c._spsPourLogged = nil
                 end
             end
         end
@@ -302,6 +344,14 @@ function SlurryPipeManager:updateLeakStreams(dt)
                         local x, ty, z, node, ny, ax, ay, az, fr, pitSe
                         if on then x, ty, z, node, ny, ax, ay, az, fr = self:physFreeEndSpillPos(c) end
                         if x == nil then x, ty, z, node, ny, ax, ay, az, fr, pitSe = self:physFreeEndSpillPos(c, true) end
+                        -- [SPS 1.0.2.3] 2026-12-26 ...else water into a fill point (trough): stream to its top, none when full
+                        local pourT
+                        if x == nil then
+                            x, ty, z, node, ny, ax, ay, az, fr, pitSe, pourT = self:physFreeEndSpillPos(c, false, false, true)
+                            if pourT ~= nil and self:pourTargetFree(pourT, vehicle.getOwnerFarmId ~= nil and vehicle:getOwnerFarmId() or nil) <= 0 then
+                                x = nil
+                            end
+                        end
                         -- the TANK behind this coupler: the vehicle itself, or for an implement with attachedCouplers
                         -- (dribble bar) the tanker it is hitched to - its level, pump, state and flow, as tickFlow uses
                         -- (none hitched = nothing flows, so no stream). The stream itself stays at the bar's coupler.
@@ -325,6 +375,24 @@ function SlurryPipeManager:updateLeakStreams(dt)
                                         fr or self:leakStreamFrame(c, vehicle, node, ax, ay, az))
                                 end
                             end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    if phys and self.physPourTarget ~= nil then
+        -- [SPS 1.0.2.3] 2026-12-26 tanker 80 mm fittings pouring water into a fill point (trough), "Pipe leakage" on or off
+        for _, entry in ipairs(self.registeredLiquidLaneVehicles or {}) do
+            local vehicle = entry.object
+            if vehicle ~= nil and vehicle.getFillUnitFillLevel ~= nil and not (entry.state ~= nil and entry.state.valveOpen) then
+                for _, c in ipairs(entry.couplings or {}) do
+                    if c.ballValveOpen and not c.isConnected and c.bridgeCoupling == nil and c.doseLink == nil then
+                        local target, x, ty, z, node, ny, ax, ay, az, fr = self:physPourTarget(c)
+                        if target ~= nil and (vehicle:getFillUnitFillLevel(c.fillUnitIndex or 1) or 0) > SlurryPipeManager.EFFECT_EMPTY_LITRES
+                        and self:pourTargetFree(target, vehicle.getOwnerFarmId ~= nil and vehicle:getOwnerFarmId() or nil) > 0 then
+                            SPSLeakEffect.set(c, vehicle, node, ny, ty, FillType.WATER,
+                                fr or self:leakStreamFrame(c, vehicle, node, ax, ay, az))
                         end
                     end
                 end

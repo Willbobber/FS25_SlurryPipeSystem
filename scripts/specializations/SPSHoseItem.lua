@@ -169,6 +169,7 @@ function SPSHoseItem.initSpecialization()
         sg:register(XMLValueType.BOOL,   base .. "#sprayer",   "Coupling belongs to the fert / herb sprayer system", false)
         sg:register(XMLValueType.BOOL,   base .. "#valveOpen", "Valve of that coupling was open (slurry coupler valve / lane fitting ball valve)", false)
         sg:register(XMLValueType.BOOL,   base .. "#handValveOpen", "Hand valve of a manualValve coupler (fert / herb silo) was open", false)
+        sg:register(XMLValueType.BOOL,   base .. "#clampClosed",   "Hand clamp (Interactive Control) of the coupler this end sits in was shut")
         sg:register(XMLValueType.STRING, base .. "#joinPipe",  "Unique id of the pipe this end is joined to")
         sg:register(XMLValueType.INT,    base .. "#joinEnd",   "End index (1 / 2) on that pipe")
         -- [SPS 1.0.1.8] stowed on a vehicle's pipe holder (SPSHoseItem:spsStow)
@@ -466,6 +467,7 @@ function SPSHoseItem:onLoad(savegame)
                     isSprayer   = savegame.xmlFile:getValue(eKey .. "#sprayer", false),
                     valveOpen   = savegame.xmlFile:getValue(eKey .. "#valveOpen", false),
                     handValveOpen = savegame.xmlFile:getValue(eKey .. "#handValveOpen", false),
+                    clampClosed = savegame.xmlFile:getValue(eKey .. "#clampClosed"),   -- nil = a save from before the hand clamp
                     joinPipe    = savegame.xmlFile:getValue(eKey .. "#joinPipe"),
                     joinEnd     = savegame.xmlFile:getValue(eKey .. "#joinEnd"),
                 }
@@ -508,6 +510,10 @@ function SPSHoseItem:saveToXMLFile(xmlFile, key, usedModNames)
             if vOpen == true then xmlFile:setValue(eKey .. "#valveOpen", true) end
             -- [SPS 1.0.2.1] the hand valve of a manualValve coupler (fert / herb silo) is its own state, not the flow (B)
             if e.coupling.manualValve and e.coupling.ballValveOpen then xmlFile:setValue(eKey .. "#handValveOpen", true) end
+            -- [SPS 1.0.2.2 IC] hand clamp state of the coupler this end sits in
+            if g_slurryPipeManager ~= nil and g_slurryPipeManager.physClampManual ~= nil and g_slurryPipeManager:physClampManual(e.coupling) then
+                xmlFile:setValue(eKey .. "#clampClosed", e.coupling.clampClosed == true)
+            end
         end
         local other = e.joinedTo ~= nil and e.joinedTo.pipe or nil
         local otherId = other ~= nil and other.getUniqueId ~= nil and other:getUniqueId() or nil
@@ -805,10 +811,19 @@ function SPSHoseItem:spsAttachEnd(idx, coupling, object, isPlaceable)
     if e == nil or coupling == nil then return false end
     e.coupling, e.object, e.isPlaceable, e.couplingId = coupling, object, isPlaceable == true, coupling.id
     coupling.physPipe, coupling.physPipeEnd = self, idx
+    -- [SPS 1.0.2.3] 2026-12-26 lid-linked coupler: resolve the lid now so its lock is installed on every path that
+    -- plugs an end in (savegame load and client sync do not pass the plug check). No lid link = returns nil at once.
+    if coupling.deployAnimObjectSaveId ~= nil and g_slurryPipeManager ~= nil and g_slurryPipeManager.getCouplingLidObject ~= nil then
+        g_slurryPipeManager:getCouplingLidObject(coupling)
+    end
     -- slurry couplers: the connector animation (clamp handles) closes on the pipe, as on a hose connect.
     -- 80 mm lane fittings: NOTHING moves on plug - their handle is the fitting VALVE (R at the fitting).
     -- [SPS 1.0.2.1] manualValve couplers (fert / herb silo): the same - the handle is a valve, opened by hand (R)
-    if SPSCouplerAnimator ~= nil and coupling.connectorAnim ~= nil and not coupling.isLiquidLane and not coupling.manualValve then
+    -- [SPS 1.0.2.2 IC] hand clamp (an Interactive Control click point shuts it): the end only sits on the node here
+    local handClamp = g_slurryPipeManager ~= nil and g_slurryPipeManager.physClampManual ~= nil
+        and g_slurryPipeManager:physClampManual(coupling)
+    if SPSCouplerAnimator ~= nil and coupling.connectorAnim ~= nil and not coupling.isLiquidLane and not coupling.manualValve
+       and not handClamp then
         SPSCouplerAnimator.play(coupling.connectorAnim, 1)
     end
     if self.isServer then
@@ -854,7 +869,10 @@ function SPSHoseItem:spsSetEndCollision(e, plugged)
                     spec.savedMasks[ci] = getCollisionFilterMask(comp.node)
                 end
                 local mask = 0
-                if k > 0 then
+                -- [SPS 1.0.2.3] 2026-12-26 a ONE-body pipe (water spill pipe) has no neighbour body to aim at: with
+                -- mask 0 only its grab cube was left, behind the coupler, and it could not be taken off again
+                -- (William). It keeps its collision, minus vehicles, like a neighbour body.
+                if k > 0 or #self.components == 1 then
                     mask = bit32.band(spec.savedMasks[ci], bit32.bnot(CollisionFlag.VEHICLE))
                 end
                 setBodyMask(comp.node, mask)
@@ -916,8 +934,14 @@ function SPSHoseItem:spsDetachEnd(idx)
             local anim = coupling.valveAnim or coupling.connectorAnim
             if SPSCouplerAnimator ~= nil and anim ~= nil then SPSCouplerAnimator.play(anim, -1) end
         elseif SPSCouplerAnimator ~= nil and coupling.connectorAnim ~= nil then
-            SPSCouplerAnimator.play(coupling.connectorAnim, -1)
+            -- [SPS 1.0.2.2 IC] hand clamp already open (the normal way to take a pipe off): nothing to play - playing
+            -- "open" on a stopped animation starts it from the CLOSED end, so the clamp snapped shut and swung open again
+            -- (William 2026-12-13). Still played when the pipe is ripped off a shut clamp (driving away).
+            local handClampOpen = coupling.clampClosed ~= true and g_slurryPipeManager ~= nil
+                and g_slurryPipeManager.physClampManual ~= nil and g_slurryPipeManager:physClampManual(coupling)
+            if not handClampOpen then SPSCouplerAnimator.play(coupling.connectorAnim, -1) end
         end
+        coupling.clampClosed = false   -- [SPS 1.0.2.2 IC] a pipe that leaves (taken, or ripped off by driving away) leaves an open clamp
     end
     local pairedObject, pairedIsPlaceable = e.object, e.isPlaceable
     e.coupling, e.object, e.isPlaceable, e.couplingId = nil, nil, false, nil

@@ -259,7 +259,7 @@ function SlurryPipeManager:findSprayerVehicleConfigForVehicle(vehicle)
         end
     end
 
-    local cfn = vehicle.configFileName:lower():gsub("\\", "/")
+    local cfn = SPSConfigPath.matchPath(vehicle.configFileName)   -- [1.0.2.3] a replaced XML (MoreRealistic) matches on its original
     for matchPathLower, config in pairs(self.sprayerVehicleConfigMap) do
         if cfn:sub(-#matchPathLower) == matchPathLower then
             return config
@@ -373,7 +373,7 @@ function SlurryPipeManager:findSprayerSourceVehicleConfigForVehicle(vehicle)
         end
     end
 
-    local cfn = vehicle.configFileName:lower():gsub("\\", "/")
+    local cfn = SPSConfigPath.matchPath(vehicle.configFileName)   -- [1.0.2.3] a replaced XML (MoreRealistic) matches on its original
     for matchPathLower, config in pairs(self.sprayerSourceVehicleConfigMap) do
         if cfn:sub(-#matchPathLower) == matchPathLower then
             return config
@@ -406,7 +406,90 @@ function SlurryPipeManager:findSprayerSourceVehicleConfigForVehicle(vehicle)
         hop         = SlurryPipeManager._rawParentFileOf(resolved)
         _, baseDir  = Utils.getModNameAndBaseDirectory(resolved)
     end
-    return nil
+
+    -- [SPS 1.0.2.3] AUTO IBC: not listed, not derived from a listed tank -> recognised by what it is.
+    return self:_autoSprayerSourceConfigFor(vehicle.configFileName)
+end
+
+-- ---------------------------------------------------------------------------
+-- [SPS 1.0.2.3] AUTO IBC (William 2026-12-21: "read other IBCs without them being on a list, recognised from the
+-- mod itself"). Any mod's liquid tank pallet is a sprayer source when its own XML says so:
+--   * vehicle type ends in "pallet"                       (a water / fuel trailer never qualifies)
+--   * <fillTriggerVehicle> present                        (the tank a sprayer refills from)
+--   * <base><supportsPickUp> not true                     (hand tubs keep their own path, SPSM_IBC isHandTub)
+--   * a fill unit takes a sprayer liquid: LIQUIDFERTILIZER / HERBICIDE, a type in the SPRAYER, LIQUIDFERTILIZER or
+--     HERBICIDE category, or an SPS chem type - and nothing from the SPREADER category (big bags of solid fertilizer)
+-- Read from the XML (parent files merged by XMLFile), not from the loaded vehicle, so the answer is the same for the
+-- bare { configFileName = ... } shim of _ibcTankXmlForSprayer and stays a pure function of the file name (cached by
+-- the front below). Such a tank takes the base game fertilizerTank config; its own geometry has no SPS coupler
+-- branch, so registration links the coupler kit in (_ensureSprayerSourceCouplerKit) at the base IBC's position.
+-- Proven against FS25_Liquid_Lime (liquidLimeTank.xml) and FS25_VirtualTSZPrecisionFarmingExtension
+-- (ibc_NITROSOL30.xml, ibc_ELESZTOVINASZ.xml) by reading their files; first game test pending.
+-- ---------------------------------------------------------------------------
+local function spsIsIbcLiquid(ft)
+    local fm = g_fillTypeManager
+    if ft == nil or ft == FillType.UNKNOWN or fm == nil then return false end
+    if fm:getIsFillTypeInCategory(ft, "SPREADER") then return false end
+    if ft == FillType.LIQUIDFERTILIZER or ft == FillType.HERBICIDE then return true end
+    if SPSChemMix ~= nil and SPSChemMix.isChemBase ~= nil and SPSChemMix.isConcentrate ~= nil
+       and (SPSChemMix.isChemBase(ft) or SPSChemMix.isConcentrate(ft)) then
+        return true
+    end
+    return fm:getIsFillTypeInCategory(ft, "SPRAYER") or fm:getIsFillTypeInCategory(ft, "LIQUIDFERTILIZER")
+        or fm:getIsFillTypeInCategory(ft, "HERBICIDE")
+end
+
+function SlurryPipeManager:_autoSprayerSourceConfigFor(filename)
+    if filename == nil or filename == "" or g_fillTypeManager == nil or self.sprayerSourceVehicleConfigMap == nil then return nil end
+
+    local baseKey    = "liquidtank/fertilizertank.xml"
+    local baseConfig = nil
+    for matchPathLower, config in pairs(self.sprayerSourceVehicleConfigMap) do
+        if matchPathLower:sub(-#baseKey) == baseKey then baseConfig = config break end
+    end
+    if baseConfig == nil then return nil end
+
+    local xml = XMLFile.loadIfExists("spsAutoIbcCheck", filename, nil)
+    if xml == nil then return nil end
+
+    local typeName   = xml:getString("vehicle#type") or ""
+    local isPallet   = typeName:lower():match("pallet$") ~= nil
+    local hasTrigger = xml:hasProperty("vehicle.fillTriggerVehicle")
+    local pickUp     = xml:getBool("vehicle.base.supportsPickUp", false) == true
+
+    local liquid, solid = false, false
+    if isPallet and hasTrigger and not pickUp then
+        local c = 0
+        while c < 16 do
+            local cKey = string.format("vehicle.fillUnit.fillUnitConfigurations.fillUnitConfiguration(%d)", c)
+            if not xml:hasProperty(cKey) then break end
+            local u = 0
+            while u < 16 do
+                local uKey = string.format("%s.fillUnits.fillUnit(%d)", cKey, u)
+                if not xml:hasProperty(uKey) then break end
+                local types = {}
+                g_fillTypeManager:getFillTypesByNames(xml:getString(uKey .. "#fillTypes"), nil, types)
+                g_fillTypeManager:getFillTypesByCategoryNames(xml:getString(uKey .. "#fillTypeCategories"), nil, types)
+                for _, ft in ipairs(types) do
+                    if spsIsIbcLiquid(ft) then
+                        liquid = true
+                    elseif g_fillTypeManager:getIsFillTypeInCategory(ft, "SPREADER") then
+                        solid = true
+                    end
+                end
+                u = u + 1
+            end
+            c = c + 1
+        end
+    end
+    xml:delete()
+
+    if not liquid or solid then return nil end
+    if spsInfo ~= nil then
+        spsInfo(string.format("[SPS IBC] %s recognised as an IBC by its own XML (not on the list) -> config %s",
+            tostring(filename), tostring(baseConfig.xmlFilePath)))
+    end
+    return baseConfig
 end
 
 -- Raw read of <vehicle><parentFile xmlFilename=.../> from a file on disk / in a mod
@@ -735,6 +818,13 @@ function SlurryPipeManager:registerSprayerVehicle(vehicle)
                     tostring(couplingEntry.id), tostring(couplingEntry.connectorAnimationId), tostring(couplingEntry.valveAnimationId),
                     tostring(couplingEntry.connectorAnim ~= nil), tostring(couplingEntry.valveAnim ~= nil))
             end
+            -- [SPS 1.0.2.3] hand valve (William 2026-12-21: "in phys pipe mode the handles should be in manual mode, not
+            -- via the pipe connection; auto in old pipe mode"). A sprayer fitting with a handle of the connector library
+            -- (connectorAnimation / valveAnimation) is a hand valve under a PHYSICAL pipe, the fert / herb silo rules
+            -- (SPSM_SiloFill): nothing swings on plugging in, R at the control spot / the click point opens it, nothing
+            -- flows while it is shut, the pipe stays on while it is open. manualValve="false" keeps the old behaviour.
+            couplingEntry.manualValve = xmlFile:getBool(cKey .. "#manualValve",
+                couplingEntry.connectorAnimationId ~= nil or couplingEntry.valveAnimationId ~= nil)
             table.insert(entry.couplings, couplingEntry)
             -- Control node activatable handles connect/disconnect for vehicles with sprayerPumpControls.
             -- SPSSprayerPipeActivatable is not registered; control node is single interaction point.
@@ -1997,7 +2087,9 @@ function SlurryPipeManager:registerSprayerPlaceable(placeable)
                 valveAnimationId         = xmlFile:getInt(cKey .. "#valveAnimation"),
                 -- [SPS 1.0.2.1] manualValve="true": with a PHYSICAL pipe on it the coupler's handle is a hand valve (R at the
                 -- coupler) - nothing swings on plugging in, nothing flows while it is shut (SPSM_SiloFill). Original mode: unchanged.
-                manualValve              = xmlFile:getBool(cKey .. "#manualValve", false),
+                -- [SPS 1.0.2.3] default: a coupler with a library handle IS a hand valve in pipe mode (every store, not only the silo)
+                manualValve              = xmlFile:getBool(cKey .. "#manualValve",
+                    xmlFile:getInt(cKey .. "#connectorAnimation") ~= nil or xmlFile:getInt(cKey .. "#valveAnimation") ~= nil),
                 isConnected              = false,
                 valveOpen                = false,
                 connectedTarget          = nil,
@@ -3778,7 +3870,16 @@ function SlurryPipeManager:tickSprayerFlow(session, dt)
         if pc ~= nil and pc.manualValve and pc.physPipe ~= nil and not pc.ballValveOpen then
             strace("STOP:store-hand-valve-closed", "coupler=" .. tostring(pc.id))
             if not session._handValveWarned and g_currentMission ~= nil and g_dedicatedServer == nil then
-                g_currentMission:showBlinkingWarning(g_i18n:getText("warning_spsSiloValveClosed"), 3000)
+                g_currentMission:showBlinkingWarning(g_i18n:getText(pc.placeable ~= nil and "warning_spsSiloValveClosed" or "warning_spsSprayerValveClosed"), 3000)
+            end
+            session._handValveWarned = true
+            return
+        end
+        -- [SPS 1.0.2.3] ...and the same on the sprayer's own fitting (its handle is a hand valve in pipe mode)
+        if activeCoupling.manualValve and activeCoupling.physPipe ~= nil and not activeCoupling.ballValveOpen then
+            strace("STOP:own-hand-valve-closed", "coupler=" .. tostring(activeCoupling.id))
+            if not session._handValveWarned and g_currentMission ~= nil and g_dedicatedServer == nil then
+                g_currentMission:showBlinkingWarning(g_i18n:getText("warning_spsSprayerValveClosed"), 3000)
             end
             session._handValveWarned = true
             return
@@ -3992,6 +4093,22 @@ function SlurryPipeManager:tickSprayerFlow(session, dt)
     -- Destination must accept this fillType (dynamic compartments enforce their
     -- own permit + capacity above/below, and pre-seeded zero-capacity types
     -- would fail the vanilla free-capacity check before the first lock).
+    -- [SPS 1.0.2.3] Chem Mixing off: a hose between a tanker / bowser and a sprayer VEHICLE moves water only
+    -- (William 2026-12-26: "only water if chem mixing is off")
+    do
+        local pc = activeCoupling.connectedPartnerCoupling
+        local tankerHose = (pc ~= nil and pc.spsLaneCoupling ~= nil and activeCoupling.placeable == nil)
+            or (activeCoupling.spsLaneCoupling ~= nil and pc ~= nil and pc.placeable == nil)
+        if tankerHose and fillType ~= FillType.WATER and SPSChemMix ~= nil and not SPSChemMix.isOn() then
+            strace("STOP:chem-mixing-off-water-only", "fillType=" .. tostring(fillType))
+            if not session._waterOnlyWarned and g_currentMission ~= nil and g_dedicatedServer == nil then
+                g_currentMission:showBlinkingWarning(g_i18n:getText("warning_spsSprayerNoWater"), 4000)
+            end
+            session._waterOnlyWarned = true
+            return
+        end
+        session._waterOnlyWarned = nil
+    end
     if dynStoreCoupler == nil and not comboDestAccepts and not self:_destAcceptsFillType(dstEntry, fillType, vehicle) then 
         strace("STOP:dest-rejects-fillType",
             string.format("dir=%s fillType=%s dstType=%s", tostring(state.direction), tostring(fillType), tostring(dstEntry.type)))

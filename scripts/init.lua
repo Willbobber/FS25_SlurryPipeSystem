@@ -612,6 +612,8 @@ function SPSMod:loadMap(filename)
     -- [SPS 1.0.2.1] Interactive Control buttons SPS_TOGGLE_PUMP / SPS_TOGGLE_DIRECTION (only when IC is installed);
     -- before any vehicle loads so IC configs can resolve the function names
     if SPSInteractiveControl ~= nil then SPSInteractiveControl.register() end
+    -- [SPS 1.0.2.3] Interactive Control click points on placeables: schema before any placeable loads
+    if SPSICPlaceable ~= nil then SPSICPlaceable.reset(); SPSICPlaceable.registerSchema() end
 
     if g_slurryPipeManager ~= nil then
         g_slurryPipeManager:delete()
@@ -973,6 +975,7 @@ function SPSMod:update(dt)
             g_slurryPipeManager:updateLiquidLanes(dt)
         end
     end
+    if SPSICPlaceable ~= nil then SPSICPlaceable.update(dt) end   -- [SPS 1.0.2.3] Interactive Control click points on placeables
     if SPSTubFillActivatable ~= nil then SPSTubFillActivatable.serverUpdate(dt) end   -- [SPS 1.0.2.1] hand tub filling from an IBC
     if g_slurryPipeManager ~= nil and g_slurryPipeManager.siloFillUpdate ~= nil then g_slurryPipeManager:siloFillUpdate(dt) end   -- [SPS 1.0.2.1] IBC filling from a silo
     -- [SPS 1.0.1.8] proof hoses follow their end nodes (no-op when none are laid)
@@ -1227,6 +1230,20 @@ local function spsAddControl(registrar, events, action, target, callback, trigge
     if ok and id ~= nil and id ~= "" then
         spsKeysLog("registered %s id=%s target=%s registrar=%s", tostring(action), tostring(id),
             tostring(target and target.configFileName), tostring(registrar and registrar.configFileName))
+        -- [SPS 1.0.2.2 IC] an Interactive Control button of the combination does this job: the key stays, its line in
+        -- the help menu goes (William 2026-12-13)
+        if SPSInteractiveControl ~= nil and SPSInteractiveControl.ownsAny ~= nil then
+            local names = (action == InputAction.SPS_TOGGLE_PUMP and { "SPS_TOGGLE_PUMP" })
+                or (action == InputAction.SPS_TOGGLE_DIRECTION and { "SPS_TOGGLE_DIRECTION" })
+                or (action == InputAction.SPS_TOGGLE_FLOW and { "SPS_TOGGLE_FLOW", "SPS_PUMPMIXER_VALVE" })
+                or (action == InputAction.SPS_TOGGLE_SPREADER and { "SPS_TOGGLE_SPREADER" }) or nil
+            for _, n in ipairs(names or {}) do
+                if SPSInteractiveControl.ownsAny(target, n) then
+                    g_inputBinding:setActionEventTextVisibility(id, false)
+                    break
+                end
+            end
+        end
         return id
     end
     spsKeysLog("addActionEvent refused %s for %s (state=%s id=%s)", tostring(action),
@@ -1681,6 +1698,7 @@ end
 -- ---------------------------------------------------------------------------
 local origVehicleDelete = Vehicle.delete
 function Vehicle:delete(immediate)
+    if SPSICPlaceable ~= nil and SPSICPlaceable.onVehicleDeleted ~= nil then SPSICPlaceable.onVehicleDeleted(self) end   -- [SPS 1.0.2.3]
     if g_slurryPipeManager ~= nil then
         if g_slurryPipeManager:isRegistered(self) then
             g_slurryPipeManager:unregisterVehicle(self)
@@ -1747,10 +1765,13 @@ function Placeable:finalizePlacement()
             g_slurryPipeManager:registerLiquidLanePlaceable(self)
         end
     end
+    -- [SPS 1.0.2.3] <interactiveControl> in the placeable's XML (any placeable)
+    if SPSICPlaceable ~= nil then SPSICPlaceable.onPlaceableFinalized(self) end
 end
 
 local origPlaceableDelete = Placeable.delete
 function Placeable:delete(immediate)
+    if SPSICPlaceable ~= nil then SPSICPlaceable.onPlaceableDeleted(self) end   -- [SPS 1.0.2.3]
     if g_slurryPipeManager ~= nil and (self.spec_silo ~= nil or self.spec_husbandry ~= nil or self.spec_siloExtension ~= nil or self.spec_productionPoint ~= nil or self.spec_buyingStation ~= nil) then
         g_slurryPipeManager:unregisterPlaceable(self)
         g_slurryPipeManager:unregisterSprayerPlaceable(self)

@@ -125,6 +125,21 @@
         <text name="function_spsSprayerSilo" text="Čtyři samostatné nádrže na kapaliny za jednou přípojkou SPS. Vstupte do spínací skříňky a vyberte nádrž; každá nádrž pojme kapalné hnojivo nebo herbicid a zůstane mu vyhrazena, dokud se nevyprázdní. Jen potrubím: bez plnění podjetím." />
         <text name="shopItem_spsWashoutStation"     text="Mycí místo pro postřikovač (SPS)" />
         <text name="function_spsWashoutStation"     text="Mycí plocha s roštem a 80mm hadicovou přípojkou. Připojte vodní hadici postřikovače a nastavte vyprazdňování: oplachová voda odtéká roštem a časem se vyčistí. Postřikovač si z ní může oplachovou vodu také načerpat." />
+        <text name="shopItem_spsWaterTank01Storage" text="Nádrž na vodu (malá, zásobník, SPS)" />
+        <text name="shopItem_spsWaterTank01Supply" text="Nádrž na vodu (malá, placená dodávka, SPS)" />
+        <text name="shopItem_spsWaterTank02Supply" text="Nádrž na vodu (velká, placená dodávka, SPS)" />
+        <text name="shopItem_spsWaterTank02Storage" text="Nádrž na vodu (velká, zásobník, SPS)" />
+        <text name="shopItem_spsWindPumpWater" text="Větrné čerpadlo (voda zdarma, SPS)" />
+        <text name="sps_laneWaterTank" text="Nádrž na vodu" />
+		<text name="action_spsICWaterValveOpen"		text="Otevřít vodní ventil" />
+		<text name="action_spsICWaterValveClose"		text="Zavřít vodní ventil" />
+		<text name="action_spsICValveOpen"		text="Otevřít ventil" />
+		<text name="action_spsICValveClose"		text="Zavřít ventil" />
+		<text name="action_spsICMilkValveOpen"		text="Otevřít ventil mléka" />
+		<text name="action_spsICMilkValveClose"		text="Zavřít ventil mléka" />
+        <text name="warning_spsWaterTankEmpty" text="Nádrž na vodu je prázdná" />
+        <text name="warning_spsWaterTankFull" text="Nádrž na vodu je plná" />
+        <text name="warning_spsWaterTankWaterOnly" text="Do nádrže na vodu lze čerpat pouze vodu" />
 		
 		<!-- Water -->
 		<text name="warning_spsPipeTooShort"			text="Hadice je příliš krátká (minimálně 2 m)" />
@@ -368,6 +383,7 @@
 		<text name="warning_spsAnimalWaterEmpty"		text="Nádrž je prázdná" />
 		<text name="warning_spsMilkOnly"				text="Tímto přípojem prochází pouze mléko" />
 		<text name="warning_spsMilkBarnEmpty"			text="Ve stáji není mléko k odběru" />
+		<text name="warning_spsPipeInWay"				text="Hadice překáží" />
 		<text name="warning_spsLiquidTankFull"			text="Nádrž je plná" />
 		<text name="warning_spsLiquidBarnFull"			text="Napájecí voda je plná" />
 		<text name="warning_spsLiquidDirectionFixed"	text="Směr je u tohoto přípoje pevně daný" />
@@ -376,6 +392,10 @@
 		<text name="action_spsFittingValveClose"		text="Zavřít ventil" />
 		<text name="warning_spsFittingValveClosed"		text="Nejprve otevřete ventily na obou přípojkách" />
 		<text name="warning_spsCloseValveFirst"		text="Před odpojením trubky zavřete ventil" />
+		<text name="action_spsCloseClamp" text="Zavřít sponu" />
+		<text name="action_spsOpenClamp" text="Otevřít sponu" />
+		<text name="warning_spsOpenClampFirst" text="Před sejmutím potrubí otevřete sponu" />
+		<text name="warning_spsHangersHoldPipe" text="Nejprve sundejte trubky z těchto držáků"/>
 		<!-- [SPS 1.0.2.1] dosing bowser (SPSM_Dosing) -->
 		<text name="sps_doseIbcLine"	text="IBC %d: %s, %d l, ventil %s" />
 		<text name="sps_doseValveOpen"	text="otevřen" />
@@ -406,6 +426,8 @@
 		<text name="sps_siloFillNoAccess"	text="K tomuto silu nemáte přístup" />
 		<text name="sps_siloFillBuyStation"	text="IBC nelze plnit z nákupní stanice" />
 		<text name="warning_spsSiloValveClosed"	text="Nejprve otevřete ventil na sile" />
+		<text name="warning_spsSprayerValveClosed"	text="Nejprve otevřete ventil na postřikovači" />
+		<text name="warning_spsSprayerNoWater" text="Míchání chemie (postřikovače) je vypnuto: tato hadice vede pouze vodu" />
 		<text name="sps_tubFillSourceEmpty"	text="%s je prázdný" />
 		<text name="sps_tubFillTubFull"	text="%s je plný" />
 		<text name="sps_tubFillWrongProduct"	text="%s nemůže obsahovat %s" />
@@ -449,6 +471,8 @@
 		<text name="spsBowserPipe_wash"		text="Wash hose" />
 		<text name="spsBowserPipe_small"		text="Small water hose (sprayer / tanker)" />
 		<text name="warning_spsBowserEndNotInWater"		text="Lay the suction pipe's end in the water first" />
+		<text name="shopItem_spsSpillPipe"		text="Výtoková trubka na vodu" />
+		<text name="function_spsSpillPipe"		text="Krátká výpusť na kejdovou spojku cisterny nebo na volný konec kejdové trubky. Posune výtok dál od cisterny, aby voda snáze tekla do napajedla." />
 		<text name="shopItem_spsCage"		text="Water Cage" />
 		<text name="function_spsCage"		text="Strainer cage for a pipe end lying in a lake, river or pond. A pipe only draws water with a cage fitted on its free end and the cage under the surface; pushing water out needs none. Small cage: 80 mm water and milk pipes, either end. Large cage: the male end of a slurry pipe. Carry it to the pipe end and join it like another pipe." />
 		<text name="spsCage_small"		text="Small cage (water / milk pipe)" />

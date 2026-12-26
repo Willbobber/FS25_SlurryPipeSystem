@@ -112,6 +112,10 @@
 
     <sprayer fillUnitIndex="1">
         <usageScales workAreaIndex="1" scale="1"/>
+        <pulseWidthModulationConfigurations isYesNoOption="true">
+            <pulseWidthModulationConfiguration name="$l10n_configuration_valueNo"/>
+            <pulseWidthModulationConfiguration name="$l10n_configuration_valueYes"/>
+        </pulseWidthModulationConfigurations>
         <effects>
             <effectNode effectNode="leftArm04Effect"  delay="0.4" materialType="sprayer"/>
             <effectNode effectNode="leftArm03Effect"  delay="0.3" materialType="sprayer"/>
@@ -129,6 +133,13 @@
             <work template="slurry03" pitchScale="0.6" linkNode="mega1200L_main_component1"/>
         </sounds>
     </sprayer>
+
+    <weedSpotSpray>
+        <weedSpotSprayConfigurations isYesNoOption="true" title="PTx Trimble - WeedSeeker&#174; 2">
+            <weedSpotSprayConfiguration name="$l10n_configuration_valueNo"/>
+            <weedSpotSprayConfiguration name="$l10n_configuration_valueYes"/>
+        </weedSpotSprayConfigurations>
+    </weedSpotSpray>
 
     <variableWorkWidth>
         <sections>
@@ -190,6 +201,103 @@
                 <foldingParts startMoveDirection="1" turnOnFoldMaxLimit="0.1" turnOnFoldMinLimit="0" >
                     <foldingPart animationName="folding" speedScale="0.7" />
                 </foldingParts>
+                <sprayerNozzles>
+                    <nozzle node="leftArm04" translation="2.788 -0.088 0.106" rotation="0 0 0"/>
+                    <nozzle node="leftArm04" translation="2.302 -0.088 0.106" rotation="0 0 0"/>
+                    <nozzle node="leftArm04" translation="1.787 -0.088 0.106" rotation="0 0 0"/>
+                    <nozzle node="leftArm04" translation="1.302 -0.088 0.106" rotation="0 0 0"/>
+                    <nozzle node="leftArm04" translation="0.787 -0.088 0.106" rotation="0 0 0"/>
+                    <nozzle node="leftArm04" translation="0.308 -0.088 0.106" rotation="0 0 0"/>
+                    <nozzle node="leftArm03" translation="2.751 -0.119 -0.104" rotation="0 0 0"/>
+                    <nozzle node="leftArm03" translation="2.252 -0.119 -0.104" rotation="0 0 0"/>
+                    <nozzle node="leftArm03" translation="1.751 -0.119 -0.104" rotation="0 0 0"/>
+                    <nozzle node="leftArm03" translation="1.253 -0.119 -0.104" rotation="0 0 0"/>
+                    <nozzle node="leftArm03" translation="0.753 -0.119 -0.104" rotation="0 0 0"/>
+                    <nozzle node="leftArm03" translation="0.252 -0.119 -0.104" rotation="0 0 0"/>
+                    <nozzle node="leftArm02" translation="2.255 -0.170 0.115" rotation="0 0 0"/>
+                    <nozzle node="leftArm02" translation="1.756 -0.170 0.115" rotation="0 0 0"/>
+                    <nozzle node="leftArm02" translation="1.255 -0.170 0.115" rotation="0 0 0"/>
+                    <nozzle node="leftArm02" translation="0.756 -0.170 0.115" rotation="0 0 0"/>
+                    <nozzle node="leftArm02" translation="0.256 -0.170 0.115" rotation="0 0 0"/>
+                    <nozzle node="leftArm01" translation="-0.039 0.002 2.212" rotation="0 -95 0"/>
+                    <nozzle node="leftArm01" translation="0.005 0.002 1.715" rotation="0 -95 0"/>
+                    <nozzle node="leftArm01" translation="0.048 0.002 1.216" rotation="0 -95 0"/>
+                    <nozzle node="leftArm01" translation="0.092 0.002 0.720" rotation="0 -95 0"/>
+                    <nozzle node="leftArm01" translation="0.135 0.002 0.221" rotation="0 -95 0"/>
+                    <nozzle node="backArmPart02" translation="0.252 -0.356 0.739" rotation="0 -90 0"/>
+                    <nozzle node="backArmPart02" translation="0.252 -0.356 0.273" rotation="0 -90 0"/>
+                    <nozzle node="backArmPart02" translation="0.252 -0.356 -0.271" rotation="0 -90 0"/>
+                    <nozzle node="backArmPart02" translation="0.252 -0.356 -0.730" rotation="0 -90 0"/>
+                    <nozzle node="rightArm01" translation="-0.135 -0.001 0.220" rotation="0 95 0"/>
+                    <nozzle node="rightArm01" translation="-0.091 -0.001 0.720" rotation="0 95 0"/>
+                    <nozzle node="rightArm01" translation="-0.048 -0.001 1.216" rotation="0 95 0"/>
+                    <nozzle node="rightArm01" translation="-0.004 -0.001 1.715" rotation="0 95 0"/>
+                    <nozzle node="rightArm01" translation="0.039 -0.001 2.213" rotation="0 95 0"/>
+                    <nozzle node="rightArm02" translation="-0.256 -0.172 0.115" rotation="0 0 0"/>
+                    <nozzle node="rightArm02" translation="-0.756 -0.172 0.115" rotation="0 0 0"/>
+                    <nozzle node="rightArm02" translation="-1.255 -0.172 0.115" rotation="0 0 0"/>
+                    <nozzle node="rightArm02" translation="-1.756 -0.172 0.115" rotation="0 0 0"/>
+                    <nozzle node="rightArm02" translation="-2.255 -0.172 0.115" rotation="0 0 0"/>
+                    <nozzle node="rightArm03" translation="-0.252 -0.121 -0.104" rotation="0 0 0"/>
+                    <nozzle node="rightArm03" translation="-0.753 -0.121 -0.104" rotation="0 0 0"/>
+                    <nozzle node="rightArm03" translation="-1.253 -0.121 -0.104" rotation="0 0 0"/>
+                    <nozzle node="rightArm03" translation="-1.751 -0.121 -0.104" rotation="0 0 0"/>
+                    <nozzle node="rightArm03" translation="-2.252 -0.121 -0.104" rotation="0 0 0"/>
+                    <nozzle node="rightArm03" translation="-2.751 -0.121 -0.104" rotation="0 0 0"/>
+                    <nozzle node="rightArm04" translation="-0.310 -0.092 0.106" rotation="0 0 0"/>
+                    <nozzle node="rightArm04" translation="-0.787 -0.092 0.106" rotation="0 0 0"/>
+                    <nozzle node="rightArm04" translation="-1.302 -0.092 0.106" rotation="0 0 0"/>
+                    <nozzle node="rightArm04" translation="-1.789 -0.092 0.106" rotation="0 0 0"/>
+                    <nozzle node="rightArm04" translation="-2.302 -0.092 0.106" rotation="0 0 0"/>
+                    <nozzle node="rightArm04" translation="-2.787 -0.092 0.106" rotation="0 0 0"/>
+                </sprayerNozzles>
+
+                <weedSpotSpraySensors>
+                    <sensorNode id="BARMOUNT_TOP_BACK" node="leftArm04" translation="2.786 -0.113 0.176" rotation="0 0 0" bracketSize="0.76"/>
+                    <sensorNode id="BARMOUNT_TOP_BACK" node="leftArm04" translation="2.302 -0.113 0.176" rotation="0 0 0" bracketSize="0.76"/>
+                    <sensorNode id="BARMOUNT_TOP_BACK" node="leftArm04" translation="1.787 -0.113 0.176" rotation="0 0 0" bracketSize="0.76"/>
+                    <sensorNode id="BARMOUNT_TOP_BACK" node="leftArm04" translation="1.302 -0.113 0.176" rotation="0 0 0" bracketSize="0.76"/>
+                    <sensorNode id="BARMOUNT_TOP_BACK" node="leftArm04" translation="0.787 -0.113 0.176" rotation="0 0 0" bracketSize="0.76"/>
+                    <sensorNode id="BARMOUNT_TOP_BACK" node="leftArm04" translation="0.308 -0.113 0.176" rotation="0 0 0" bracketSize="0.76"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm03" translation="2.752 -0.155 -0.052" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm03" translation="2.202 -0.155 -0.052" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm03" translation="1.701 -0.155 -0.048" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm03" translation="1.210 -0.155 -0.043" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm03" translation="0.701 -0.155 -0.038" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm03" translation="0.203 -0.155 -0.037" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02" translation="2.157 -0.204 0.188" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02" translation="1.656 -0.204 0.191" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02" translation="1.155 -0.204 0.195" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02" translation="0.656 -0.204 0.199" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02" translation="0.156 -0.204 0.205" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm01" translation="-0.128 -0.032 2.173" rotation="0 -95 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm01" translation="-0.092 -0.032 1.707" rotation="0 -95 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm01" translation="-0.055 -0.032 1.207" rotation="0 -95 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm01" translation="-0.018 -0.032 0.710" rotation="0 -95 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm01" translation="0.019 -0.032 0.208" rotation="0 -95 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm01" translation="-0.018 -0.032 0.217" rotation="0 95 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm01" translation="0.019 -0.032 0.719" rotation="0 95 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm01" translation="0.056 -0.032 1.216" rotation="0 95 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm01" translation="0.094 -0.032 1.716" rotation="0 95 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm01" translation="0.130 -0.032 2.182" rotation="0 95 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02" translation="-0.155 -0.204 0.205" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02" translation="-0.656 -0.204 0.199" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02" translation="-1.154 -0.204 0.195" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02" translation="-1.655 -0.204 0.191" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02" translation="-2.156 -0.204 0.188" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm03" translation="-0.202 -0.155 -0.037" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm03" translation="-0.700 -0.155 -0.038" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm03" translation="-1.200 -0.155 -0.043" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm03" translation="-1.700 -0.155 -0.048" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm03" translation="-2.201 -0.155 -0.052" rotation="0 0 0"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm03" translation="-2.751 -0.155 -0.052" rotation="0 0 0"/>
+                    <sensorNode id="BARMOUNT_TOP_BACK" node="rightArm04" translation="-0.317 -0.113 0.176" rotation="0 0 0" bracketSize="0.76"/>
+                    <sensorNode id="BARMOUNT_TOP_BACK" node="rightArm04" translation="-0.796 -0.113 0.176" rotation="0 0 0" bracketSize="0.76"/>
+                    <sensorNode id="BARMOUNT_TOP_BACK" node="rightArm04" translation="-1.311 -0.113 0.176" rotation="0 0 0" bracketSize="0.76"/>
+                    <sensorNode id="BARMOUNT_TOP_BACK" node="rightArm04" translation="-1.796 -0.113 0.176" rotation="0 0 0" bracketSize="0.76"/>
+                    <sensorNode id="BARMOUNT_TOP_BACK" node="rightArm04" translation="-2.311 -0.113 0.176" rotation="0 0 0" bracketSize="0.76"/>
+                    <sensorNode id="BARMOUNT_TOP_BACK" node="rightArm04" translation="-2.795 -0.113 0.176" rotation="0 0 0" bracketSize="0.76"/>
+                </weedSpotSpraySensors>
             </foldingConfiguration>
         </foldingConfigurations>
     </foldable>
@@ -556,6 +664,10 @@
                 <function name="SPS_TOGGLE_ANIMATION_CONTROL"/>
                 <clickPoint node="chemBowlLidIC01" size="0.03" type="OUTDOOR"/>
             </interactiveControl>
+            <interactiveControl posText="Disconnect the tank" negText="Connect a tank / add an IBC">
+                <function name="SPS_SPRAYER_IBC"/>
+                <clickPoint node="addIBC_IC" size="0.03" type="OUTDOOR"/>
+            </interactiveControl>
         </interactiveControls>
     </interactiveControl>
 
@@ -828,6 +940,7 @@
         <i3dMapping id="icTank" node="0>0|6|14" />
         <i3dMapping id="icChemMixing" node="0>0|6|15" />
         <i3dMapping id="icMixCalc" node="0>0|6|16" />
+        <i3dMapping id="addIBC_IC" node="0>0|6|19" />
         <i3dMapping id="icLance" node="0>0|6|18" />
         <i3dMapping id="chemBowlLidNode" node="0>0|6|17" />
         <i3dMapping id="chemBowlLidIC01" node="0>0|6|17|0" />

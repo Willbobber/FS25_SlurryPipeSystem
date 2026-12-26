@@ -150,11 +150,13 @@
                   <Shape name="clampHandle02" translation="-0.0144154 0.0155911 -0.0473197" shapeId="4" kinematic="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" clipDistance="150" nodeId="41" castsShadows="false" receiveShadows="false" materialIds="12,6">
                     <Shape name="clampHandle03" translation="-0.00180537 -0.0360379 0.114318" shapeId="5" kinematic="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" clipDistance="150" nodeId="42" castsShadows="false" receiveShadows="false" materialIds="12"/>
                   </Shape>
+                  <TransformGroup name="IC_clampHandle" translation="-0.192281 0.284094 0.06896" rotation="15.452 0 0" nodeId="130"/>
                 </Shape>
               </TransformGroup>
               <TransformGroup name="valveHandle" nodeId="43">
                 <Shape name="valveHandle01" translation="0.00130626 0.883888 0.654811" shapeId="6" kinematic="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" clipDistance="150" nodeId="44" castsShadows="false" receiveShadows="false" materialIds="12,5">
                   <Shape name="valveHandle02" translation="-6.52357e-06 0.0128576 -0.130984" shapeId="7" kinematic="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" clipDistance="150" nodeId="45" castsShadows="false" receiveShadows="false" materialIds="12"/>
+                  <TransformGroup name="IC_valveHandle01" translation="0 0.368066 0.0437302" nodeId="131"/>
                 </Shape>
               </TransformGroup>
             </Shape>
@@ -170,7 +172,9 @@
             </TransformGroup>
             <Shape name="waterHoseConnector01" translation="2.38419e-07 0 -0.061" rotation="-90 -0 0" shapeId="9" clipDistance="300" nodeId="125" castsShadows="true" receiveShadows="true" materialIds="15,8">
               <Shape name="ballValve" translation="0 -0.146139 0" shapeId="10" visibility="false" clipDistance="300" nodeId="126" castsShadows="true" receiveShadows="true" materialIds="13,7,14">
-                <Shape name="handle" translation="0 0 0.078824" shapeId="11" clipDistance="300" nodeId="127" castsShadows="true" receiveShadows="true" materialIds="13,10"/>
+                <Shape name="handle" translation="0 0 0.078824" shapeId="11" clipDistance="300" nodeId="127" castsShadows="true" receiveShadows="true" materialIds="13,10">
+                  <TransformGroup name="IC_handle" translation="-0.19 0 0.042" rotation="90 0 180" nodeId="132"/>
+                </Shape>
               </Shape>
             </Shape>
             <TransformGroup name="inNode" translation="0 0 -0.061" rotation="0 1.4e-05 5e-06" nodeId="128"/>

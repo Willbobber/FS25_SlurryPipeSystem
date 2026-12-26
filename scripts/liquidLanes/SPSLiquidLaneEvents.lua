@@ -204,11 +204,14 @@ function SPSLaneFittingValveEvent.emptyNew()
     return Event.new(SPSLaneFittingValveEvent_mt)
 end
 
-function SPSLaneFittingValveEvent.new(object, couplingId, open)
+-- [SPS 1.0.2.3] laneId (UIntN 3): the lane of a BUILDING fitting (0 = vehicle fitting / any lane). A barn's milk and
+-- water fittings can both be id 1, so the id alone found the wrong one on the receiving side.
+function SPSLaneFittingValveEvent.new(object, couplingId, open, laneId)
     local self = SPSLaneFittingValveEvent.emptyNew()
     self.object     = object
     self.couplingId = couplingId or 0
     self.open       = open == true
+    self.laneId     = laneId or 0
     return self
 end
 
@@ -216,6 +219,7 @@ function SPSLaneFittingValveEvent:readStream(streamId, connection)
     self.object     = NetworkUtil.readNodeObject(streamId)
     self.couplingId = streamReadUIntN(streamId, 8)
     self.open       = streamReadBool(streamId)
+    self.laneId     = streamReadUIntN(streamId, 3)
     self:run(connection)
 end
 
@@ -223,23 +227,24 @@ function SPSLaneFittingValveEvent:writeStream(streamId, connection)
     NetworkUtil.writeNodeObject(streamId, self.object)
     streamWriteUIntN(streamId, self.couplingId, 8)
     streamWriteBool(streamId, self.open)
+    streamWriteUIntN(streamId, self.laneId or 0, 3)
 end
 
 function SPSLaneFittingValveEvent:run(connection)
     if g_slurryPipeManager ~= nil and g_slurryPipeManager.applyLaneFittingValveById ~= nil then
-        g_slurryPipeManager:applyLaneFittingValveById(self.object, self.couplingId, self.open)
+        g_slurryPipeManager:applyLaneFittingValveById(self.object, self.couplingId, self.open, self.laneId)
     end
     if not connection:getIsServer() then
         -- the sender did NOT apply locally: echo to everyone including it
-        g_server:broadcastEvent(SPSLaneFittingValveEvent.new(self.object, self.couplingId, self.open), nil, nil, self.object, nil, nil, true)
+        g_server:broadcastEvent(SPSLaneFittingValveEvent.new(self.object, self.couplingId, self.open, self.laneId), nil, nil, self.object, nil, nil, true)
     end
 end
 
-function SPSLaneFittingValveEvent.sendEvent(object, couplingId, open)
+function SPSLaneFittingValveEvent.sendEvent(object, couplingId, open, laneId)
     if g_server ~= nil then
-        g_server:broadcastEvent(SPSLaneFittingValveEvent.new(object, couplingId, open), nil, nil, object, nil, nil, true)
+        g_server:broadcastEvent(SPSLaneFittingValveEvent.new(object, couplingId, open, laneId), nil, nil, object, nil, nil, true)
     else
-        g_client:getServerConnection():sendEvent(SPSLaneFittingValveEvent.new(object, couplingId, open))
+        g_client:getServerConnection():sendEvent(SPSLaneFittingValveEvent.new(object, couplingId, open, laneId))
     end
 end
 

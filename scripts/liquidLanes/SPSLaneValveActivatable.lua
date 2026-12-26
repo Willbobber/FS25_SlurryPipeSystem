@@ -45,6 +45,12 @@ function SPSLaneValveActivatable:getIsActivatable()
     -- [SPS 1.0.2.1] ORIGINAL pipe mode: only a dosing bowser's fittings (SPSM_Dosing) - R connects / disconnects this one
     local orig = g_slurryPipeManager.physicalPipesEnabled ~= true
     if orig and c.doseRole == nil then return false end
+    if c.hasValve == false then return false end   -- [SPS 1.0.2.3] 2026-12-26 valve="false": nothing to turn (Rudolf Hormann barns)
+    -- [SPS 1.0.2.2 IC] pipe mode + an Interactive Control click point on this fitting's valve: no R prompt
+    -- [SPS 1.0.2.3] ...also on a placeable's fitting (water tanks)
+    local icOwner = c.isVehicleSide and c.object or c.placeable
+    if not orig and icOwner ~= nil and SPSInteractiveControl ~= nil and SPSInteractiveControl.owns ~= nil
+       and SPSInteractiveControl.owns(icOwner, "SPS_LIQUID_VALVE", c.id) then return false end
     -- [SPS 1.0.2.0] the fitting's valve is reachable at ANY time in pipe mode - pipe or no pipe, connected or not
     -- (William 2026-11-02: "the valves can be opened with or without a pipe connected or a complete connection"); with
     -- "Pipe leakage" on an open valve leaks the barn onto the ground (SPSM_Leaks)

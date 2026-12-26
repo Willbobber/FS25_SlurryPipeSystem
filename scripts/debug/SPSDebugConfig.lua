@@ -44,8 +44,9 @@ SPSDebugConfig.channels = {
     ["SlurryPipeManager.MP"]           = false, -- [SPS MP]/[SPS MP RX] multiplayer trace
     ["SPSSpill"]                       = false, -- [SPS SPILL] leak puddles (Pipe leakage setting)
     ["SPSM_Leaks"]                     = false, -- [SPS LEAK] store / 80 mm fitting leaks + leak stream visuals
+    ["SPSInteractiveControlPlaceable"] = false, -- [SPS IC-P] Interactive Control on placeables: player in / out of range
     ["SPSM_Gauges"]                    = false, -- [SPS GAUGE] pressure gauge parse / needle values (change-deduped)
-    ["SlurryPipeManager.SprayerTrace"] = false,  -- [SPS SPRAY] sprayer fill/turn-on path (manager side)
+    ["SlurryPipeManager.SprayerTrace"] = false,   -- [SPS SPRAY] sprayer fill/turn-on path (manager side)
 
     -- ------------------------------------------- manager domain modules
     ["SPSM_Chains"]                    = false, -- RESERVED (module logs via SlurryPipeManager channels for now)
@@ -116,8 +117,8 @@ SPSDebugConfig.channels = {
     ["SPSChainBondPersistence"]        = false, -- [SPS BOND SAVE] non-vehicle bond save trace
 
     -- ------------------------------------------- farm liquid lanes (water / milk)
-    ["SPSM_LiquidLanes"]               = false,  -- [SPS LL] register / connect / flow trace  (TEMP ON 2026-11-09 bowser test)
-    ["SPSLiquidLaneControl"]           = false,  -- [SPS LL CTRL] walk-up control trace       (TEMP ON 2026-11-09 bowser test)
+    ["SPSM_LiquidLanes"]               = false,   -- [SPS LL] register / connect / flow trace  (was on for the 2026-11-09 bowser test)
+    ["SPSLiquidLaneControl"]           = false,   -- [SPS LL CTRL] walk-up control trace       (was on for the 2026-11-09 bowser test)
     ["SPSLiquidLaneEvent"]             = false, -- [SPS LL EVT] MP event trace
     ["SPSM_Dosing"]                    = false, -- [SPS DOSE] dosing bowser: per-second dose line (IBC / water litres)
     ["SPSM_Preview"]                   = false, -- [SPS PREVIEW] build-menu preview dressing

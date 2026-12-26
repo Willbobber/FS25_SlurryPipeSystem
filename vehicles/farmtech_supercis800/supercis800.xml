@@ -505,13 +505,13 @@
 
         <!-- couplers 01 left / 02 right / 03 rear, each gated on the "Couplers" design option (see designConfigurations) -->
         <pipeCouplings>
-            <pipeCoupling id="1" mountNodeName="SPS_pipeCoupler01" connectorAnimationName="clampA" valveAnimationName="valveA" valveType="MANUAL" maxPipeLength="4.0"
+            <pipeCoupling id="1" mountNodeName="SPS_pipeCoupler01" socketNodeName="couplerLeftClamp03Bone" connectorAnimationName="clampA" valveAnimationName="valveA" valveType="MANUAL" maxPipeLength="4.0"
                           fillUnitIndex="1" valveFromRearControl="false" connector="male"
                           configType="design" cylinderedConfigIndex="0,1,2,5"/>
-            <pipeCoupling id="2" mountNodeName="SPS_pipeCoupler02" connectorAnimationName="clampB" valveAnimationName="valveB" valveType="MANUAL" maxPipeLength="4.0"
+            <pipeCoupling id="2" mountNodeName="SPS_pipeCoupler02" socketNodeName="couplerRightClamp03Bone" connectorAnimationName="clampB" valveAnimationName="valveB" valveType="MANUAL" maxPipeLength="4.0"
                           fillUnitIndex="1" valveFromRearControl="false" connector="male"
                           configType="design" cylinderedConfigIndex="0,1,3,6"/>
-            <pipeCoupling id="3" mountNodeName="SPS_pipeCoupler03" connectorAnimationName="clampC" valveAnimationName="valveC" valveType="MANUAL" maxPipeLength="4.0"
+            <pipeCoupling id="3" mountNodeName="SPS_pipeCoupler03" socketNodeName="couplerRearClamp03Bone" connectorAnimationName="clampC" valveAnimationName="valveC" valveType="MANUAL" maxPipeLength="4.0"
                           fillUnitIndex="1" valveFromRearControl="false" connector="male"
                           configType="design" cylinderedConfigIndex="1,4,5,6"/>
         </pipeCouplings>
@@ -562,7 +562,57 @@
         </liquidPipeSystem>
     </slurryPipeSystem>
 
+    <!-- [SPS 1.0.2.2] Interactive Control click points (William 2026-12-13, same set-up as the Kaweco Profi II SPS):
+         hand clamp + valve on each of the three slurry couplers (1 = left, 2 = right, 3 = rear), the water fitting's
+         ball valve and the pump direction lever. One outdoor trigger around the whole tanker. -->
+    <interactiveControl>
+        <interactiveControls>
+            <outdoorTrigger linkNode="spsICRoot" filename="SHARED_INTERACTIVE_TRIGGER" translation="0 1.2 0.8" width="6" height="4" length="10"/>
+            <interactiveControl posText="Open the clamp" negText="Close the clamp">
+                <function name="SPS_COUPLER_CLAMP" spsCoupling="1"/>
+                <clickPoint node="couplerLeftClamp01Bone_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Close the valve" negText="Open the valve">
+                <function name="SPS_COUPLER_VALVE" spsCoupling="1"/>
+                <clickPoint node="couplerLeftValve02Bone_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Open the clamp" negText="Close the clamp">
+                <function name="SPS_COUPLER_CLAMP" spsCoupling="2"/>
+                <clickPoint node="couplerRightClamp01Bone_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Close the valve" negText="Open the valve">
+                <function name="SPS_COUPLER_VALVE" spsCoupling="2"/>
+                <clickPoint node="couplerRightValve02Bone_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Open the clamp" negText="Close the clamp">
+                <function name="SPS_COUPLER_CLAMP" spsCoupling="3"/>
+                <clickPoint node="couplerRearClamp01Bone_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Close the valve" negText="Open the valve">
+                <function name="SPS_COUPLER_VALVE" spsCoupling="3"/>
+                <clickPoint node="couplerRearValve02Bone_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Close the water valve" negText="Open the water valve">
+                <function name="SPS_LIQUID_VALVE" spsCoupling="1"/>
+                <clickPoint node="handle_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Set the pump to fill" negText="Set the pump to empty">
+                <function name="SPS_TOGGLE_DIRECTION"/>
+                <clickPoint node="pumpFillLever_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+        </interactiveControls>
+    </interactiveControl>
+
     <i3dMappings>
+        <i3dMapping id="spsICRoot" node="0>0|3|0|6" />
+        <i3dMapping id="couplerLeftClamp01Bone_IC" node="0>0|3|0|0|0|0|0|0|0|1" />
+        <i3dMapping id="couplerLeftValve02Bone_IC" node="0>0|3|0|0|0|0|0|0|1|0|0|1" />
+        <i3dMapping id="couplerRightClamp01Bone_IC" node="0>0|3|0|0|0|1|0|0|0|1" />
+        <i3dMapping id="couplerRightValve02Bone_IC" node="0>0|3|0|0|0|1|0|0|1|0|0|1" />
+        <i3dMapping id="couplerRearClamp01Bone_IC" node="0>0|3|0|0|0|2|0|0|0|1" />
+        <i3dMapping id="couplerRearValve02Bone_IC" node="0>0|3|0|0|0|2|0|0|1|0|1" />
+        <i3dMapping id="pumpFillLever_IC" node="0>0|0|0|7|0" />
+        <i3dMapping id="handle_IC" node="0>0|3|0|6|7|1|0|0|0" />
         <i3dMapping id="supercis800_main_component1" node="0>" />
         <i3dMapping id="supercis800_vis" node="0>0" />
         <i3dMapping id="attacherJoint" node="0>0|0|0|0" />

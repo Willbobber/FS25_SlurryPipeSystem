@@ -73,8 +73,14 @@ function SlurryPipeManager:_physCouplingFree(c, gender, hoseKey)
     if c == nil or not nodeOk(c.mountNode) then return false, "no node" end
     if c.isConnected then return false, "connected" end
     if c.physPipe ~= nil then return false, "pipe already plugged in" end
+    -- [SPS 1.0.2.2 IC] a hand clamp (Interactive Control click point) that is shut takes no pipe until it is opened
+    if c.clampClosed and self:physClampManual(c) then return false, "clamp is closed" end
     local isMilkHose = hoseKey == "MILK"
     if c.isLiquidLane then
+        -- [SPS 1.0.2.3] 2026-12-26 a fitting behind a door (MKS8 rear door, loadAnimation) takes no pipe while the door
+        -- is shut. The check was only in the sprayer-coupler branch below, so the 80 mm fitting plugged through the door
+        -- (log 17:14:02 plugged, 17:14:08 door OPEN). Original mode already refuses (onLiquidLaneConnect).
+        if c.loadAnimationName ~= nil and not c.loadAnimPlayed then return false, "door closed - open it first" end
         -- [SPS 2026-11-09] a fitting with an ACCEPT LIST (550 bowser: acceptPipes / acceptEnd) takes only those hose
         -- keys, and only the end whose gender it names ("bowser" = the pipe's start end); nothing else plugs in there,
         -- and a "bowser" end plugs in nowhere else (every other fitting wants water / male / female)
@@ -106,7 +112,9 @@ function SlurryPipeManager:_physCouplingFree(c, gender, hoseKey)
         return true, nil
     end
     if c.deployable and not c.isDeployed then return false, "not deployed" end
-    if c.deployable and not self:getCouplingLidOpen(c) then return false, "lid still opening" end   -- [SPS 1.0.2.0] same wait as the chain prompt
+    -- [SPS 1.0.2.3] 2026-12-26 the lid wait holds for EVERY lid-linked coupler, deployable or not (a coupler under a
+    -- third-party shed's own lid is deployable="false"). No lid link = always open, so nothing else changes.
+    if not self:getCouplingLidOpen(c) then return false, "lid not open" end   -- [SPS 1.0.2.0] same wait as the chain prompt
     if c.isChainTerminus or c.isChainStart then return false, "chain coupling" end
     local want = c.connectorType or "male"
     if gender ~= nil and want ~= gender then
@@ -257,6 +265,9 @@ function SlurryPipeManager:physPipeCanDisconnect(pipe, endIdx)
     local e = pipe:spsGetEnd(endIdx)
     local c = e ~= nil and e.coupling or nil
     if c == nil then return true end
+    -- [SPS 1.0.2.2 IC] hand clamp (William 2026-12-13): the pipe only comes off by hand once the clamp is open. The
+    -- valve is a separate thing and is not asked about. Forced unplugs (drive-off) never come through here.
+    if c.clampClosed and self:physClampManual(c) then return false, "warning_spsOpenClampFirst" end
     if c.isLiquidLane then
         if c.hasValve ~= false and c.ballValveOpen then return false, "warning_spsCloseValveFirst" end   -- [SPS MKS8] no valve = nothing to close
         return true
@@ -294,7 +305,7 @@ function SlurryPipeManager:physPipeDisconnect(pipe, endIdx, force)
             if g_currentMission ~= nil and g_currentMission.showBlinkingWarning ~= nil then
                 g_currentMission:showBlinkingWarning(g_i18n:getText(warnKey), 2500)
             end
-            physLog("unplug of end %d refused: the coupler's valve is still open", endIdx)
+            physLog("unplug of end %d refused: %s", endIdx, tostring(warnKey))
             return false
         end
     end
@@ -344,6 +355,10 @@ function SlurryPipeManager:applyPhysPipeConnect(pipe, endIdx, object, isPlaceabl
     end
     if coupling.isConnected or (coupling.physPipe ~= nil and coupling.physPipe ~= pipe) then
         physLog("connect: coupling id=%s is busy", tostring(couplingId))
+        return false
+    end
+    if coupling.clampClosed and self:physClampManual(coupling) then
+        physLog("connect: the clamp of coupling id=%s is closed", tostring(couplingId))
         return false
     end
     pipe:spsAttachEnd(endIdx, coupling, object, isPlaceable == true)
@@ -608,20 +623,30 @@ end
 -- [SPS 1.0.2.0] 2026-11-05 `intoStore` = the STREAM's question (SPSM_Leaks): the same geometry for a pipe end / bare
 -- tanker coupler ABOVE a store's surface, landing on that surface (independent of "Pipe leakage"). Extra 10th return
 -- value then: the store's source entry. Without the flag nothing changes for the callers: over a store = no leak = nil.
-function SlurryPipeManager:physFreeEndSpillPos(coupling, intoStore, force)
+-- [SPS 1.0.2.3] 2026-12-26 `pour` = "does this mouth pour WATER into a fill point?" (physPourTargetAt: a water trough's
+-- own tip box). Independent of "Pipe leakage". Extra 11th return value then: the target. Without the flag a mouth
+-- over such a fill point is NOT a ground leak (nil), exactly like a mouth over a pit.
+function SlurryPipeManager:physFreeEndSpillPos(coupling, intoStore, force, pour)
     if self.physicalPipesEnabled ~= true then return nil end
     -- [SPS 2026-11-09] force: a pour on purpose (the bowser's wash hose) shows whatever "Pipe leakage" says
-    if intoStore ~= true and force ~= true and self.spillEnabled ~= true then return nil end
+    if intoStore ~= true and force ~= true and pour ~= true and self.spillEnabled ~= true then return nil end
     if coupling == nil or coupling.isConnected or coupling.isSprayerCoupling then return nil end
     local terrain = g_currentMission ~= nil and g_currentMission.terrainRootNode or nil
     if terrain == nil then return nil end
     local x, y, z, leakNode
     local axX, axY, axZ   -- outward flow axis of the leak point (pipe end only; a socket is resolved by leakStreamFrame)
-    if coupling.physPipe == nil then
+    -- [SPS 1.0.2.2 IC] a pipe seated in an OPEN hand clamp seals nothing: this coupler leaks at its own socket, and a
+    -- coupler at the other end of that pipe leaks at the loose joint
+    local socketOf = coupling
+    if coupling.physPipe ~= nil and not self:physClampLoose(coupling) then
+        local far = self:_physWalkChain(coupling.physPipe, (coupling.physPipeEnd == 1) and 2 or 1)
+        socketOf = (far ~= nil and self:physClampLoose(far)) and far or nil
+    end
+    if socketOf ~= nil then
         -- no pipe: the leak is at the pipe SOCKET - the inNode / outNode the pipe end plugs onto (SPSHoseItem
         -- spsPlaceEndAt uses c.inNode or c.mountNode), not the coupler's mount / arc node (William 2026-11-03: "underneath
         -- the point in which the pipe connects ie wherever the out in nodes are")
-        leakNode = (nodeOk(coupling.inNode) and coupling.inNode) or (nodeOk(coupling.outNode) and coupling.outNode) or coupling.mountNode
+        leakNode = (nodeOk(socketOf.inNode) and socketOf.inNode) or (nodeOk(socketOf.outNode) and socketOf.outNode) or socketOf.mountNode
         if not nodeOk(leakNode) then return nil end
         x, y, z = getWorldTranslation(leakNode)
     else
@@ -671,12 +696,22 @@ function SlurryPipeManager:physFreeEndSpillPos(coupling, intoStore, force)
         end
     end
     if intoStore == true and storeSe == nil then return nil end
+    -- [SPS 1.0.2.3] 2026-12-26 a water fill point under the mouth (only when this coupling's tank holds water)
+    local pourTarget = nil
+    if storeSe == nil and self.physPourTargetAt ~= nil and self:_pourCouplingHoldsWater(coupling) then
+        pourTarget = self:physPourTargetAt(coupling, x, y, z)
+        if pourTarget ~= nil then
+            if pour ~= true then return nil end
+            -- the stream runs on to the solid surface under the mouth (the trough's floor, through its water): the
+            -- box top is often ABOVE a mouth resting on the rim, which left a 2 cm stream nobody saw (William 2026-12-26)
+        end
+    end
     -- the SURFACE under the leak point: concrete aprons / floors of placed buildings count, not just the terrain
     local function surfaceAt(px, py, pz)
         if storeSurfY ~= nil then return storeSurfY end   -- pouring into a pit: the stream lands on its surface
         -- [SPS 1.0.2.2] 2026-12-09 a bare coupler's own body / handles are not the ground (see SPSSpill.surfaceY)
         if SPSSpill ~= nil and SPSSpill.surfaceY ~= nil then
-            return SPSSpill.surfaceY(px, py, pz, coupling.physPipe == nil and coupling.mountNode or nil)
+            return SPSSpill.surfaceY(px, py, pz, socketOf ~= nil and socketOf.mountNode or nil)
         end
         return getTerrainHeightAtWorldPos(terrain, px, py, pz)
     end
@@ -693,13 +728,95 @@ function SlurryPipeManager:physFreeEndSpillPos(coupling, intoStore, force)
         if fwd ~= 0 and hl > 0.001 then
             x, z = frame.sx + hx / hl * fwd, frame.sz + hz / hl * fwd
             ty = surfaceAt(x, frame.sy, z)
+            -- [SPS 1.0.2.3] a level spout throws the water forward: the fill point may be where the stream LANDS
+            if pourTarget == nil and storeSe == nil and self.physPourTargetAt ~= nil and self:_pourCouplingHoldsWater(coupling) then
+                pourTarget = self:physPourTargetAt(coupling, x, frame.sy, z)
+                if pourTarget ~= nil then
+                    if pour ~= true then return nil end
+                end
+            end
         end
     end
-    return x, ty, z, leakNode, y, axX, axY, axZ, frame, storeSe
+    if pour == true and pourTarget == nil then return nil end
+    return x, ty, z, leakNode, y, axX, axY, axZ, frame, storeSe, pourTarget
+end
+
+-- ---------------------------------------------------------------------------
+-- [SPS 1.0.2.3] 2026-12-26 POUR WATER INTO A FILL POINT (William: fill a water trough from a tanker - the free end of
+-- a pipe held over / laid in the trough, or the tanker's bare spout over it; tanker valve open; water only).
+-- No SPS config on the trough: it is found the way the game's own tipping finds it (Dischargeable
+-- raycastCallbackDischargeNode) - a ray down onto the FILLABLE collision of an unload trigger's exactFillRootNode,
+-- g_currentMission:getNodeObject(node) = the UnloadTrigger, which says whether it takes WATER and how much is free.
+-- Vehicles are left out for now (a tanker's own fill volume sits near its own couplers).
+-- ---------------------------------------------------------------------------
+SlurryPipeManager.POUR_RAY_UP        = 1.0    -- m above the mouth the ray starts (a mouth lying INSIDE the box is under its top)
+SlurryPipeManager.POUR_RAY_DOWN      = 2.0    -- m below the mouth a fill point still counts (spout over the trough)
+SlurryPipeManager.POUR_MAX_UNDER_TOP = 0.8    -- m the mouth may sit under the box's top (in it, not underneath it)
+
+-- the tank behind a coupling holds WATER right now (vehicle couplings only: slurry couplers and 80 mm fittings)
+function SlurryPipeManager:_pourCouplingHoldsWater(coupling)
+    local vehicle = self:_physCouplingOwner(coupling)
+    if vehicle == nil or vehicle.getFillUnitFillType == nil then return false end
+    local tank, fui = vehicle, coupling.fillUnitIndex or 1
+    if not coupling.isLiquidLane and self.getCouplerHost ~= nil then
+        local e = self:getVehicleEntry(vehicle)
+        if e ~= nil and e.attachedCouplers == true then
+            tank = self:getCouplerHost(vehicle)
+            fui = tank ~= nil and self:getCouplerHostFillUnit(tank) or nil
+        end
+    end
+    if tank == nil or fui == nil or tank.getFillUnitFillType == nil then return false end
+    return tank:getFillUnitFillType(fui) == FillType.WATER and (tank:getFillUnitFillLevel(fui) or 0) > 0
+end
+
+-- Fill point that takes WATER under the world point (x, y, z), or nil. { object, fillUnitIndex, node, y (its top) }
+function SlurryPipeManager:physPourTargetAt(coupling, x, y, z)
+    if CollisionFlag == nil or CollisionFlag.FILLABLE == nil or RaycastUtil == nil or g_currentMission == nil then return nil end
+    local up, down = SlurryPipeManager.POUR_RAY_UP, SlurryPipeManager.POUR_RAY_DOWN
+    local hitId, _, hitY = RaycastUtil.raycastClosest(x, y + up, z, 0, -1, 0, up + down, CollisionFlag.FILLABLE)
+    if hitId == nil or hitId == 0 or hitY == nil then return nil end
+    if y < hitY - SlurryPipeManager.POUR_MAX_UNDER_TOP then return nil end
+    local object = g_currentMission:getNodeObject(hitId)
+    if object == nil or object.getFillUnitIndexFromNode == nil or object.addFillUnitFillLevel == nil
+    or object.getFillUnitFreeCapacity == nil then return nil end
+    if object.isa ~= nil and Vehicle ~= nil and object:isa(Vehicle) then return nil end
+    local fui = object:getFillUnitIndexFromNode(hitId)
+    if fui == nil then return nil end
+    local ft = FillType.WATER
+    if object.getFillUnitSupportsFillType ~= nil and not object:getFillUnitSupportsFillType(fui, ft) then return nil end
+    if object.getFillUnitAllowsFillType ~= nil and not object:getFillUnitAllowsFillType(fui, ft) then return nil end
+    return { object = object, fillUnitIndex = fui, node = hitId, y = hitY }
+end
+
+-- litres of WATER the target still takes from this farm (0 = full / no access)
+function SlurryPipeManager:pourTargetFree(target, farmId)
+    if target == nil or target.object == nil then return 0 end
+    local o = target.object
+    if o.getIsFillAllowedFromFarm ~= nil and farmId ~= nil and not o:getIsFillAllowedFromFarm(farmId) then return 0 end
+    return o:getFillUnitFreeCapacity(target.fillUnitIndex, FillType.WATER, farmId) or 0
+end
+
+-- SERVER: put litres of WATER into the target; returns the litres it took
+function SlurryPipeManager:pourInto(target, litres, farmId)
+    if target == nil or target.object == nil or (litres or 0) <= 0 then return 0 end
+    local took = target.object:addFillUnitFillLevel(farmId, target.fillUnitIndex, litres, FillType.WATER, ToolType.TRIGGER, nil) or 0
+    if took > 0 and not target.object._spsPourLogged then
+        target.object._spsPourLogged = true
+        spsInfo(string.format("[SPS POUR] water into fill point '%s' (first %.1f l)", tostring(getName(target.node)), took))
+    end
+    return took
+end
+
+-- the pour question on its own: target (or nil) + where the stream lands
+function SlurryPipeManager:physPourTarget(coupling)
+    local x, ty, z, node, ny, ax, ay, az, fr, _, target = self:physFreeEndSpillPos(coupling, false, false, true)
+    if x == nil then return nil end
+    return target, x, ty, z, node, ny, ax, ay, az, fr
 end
 
 function SlurryPipeManager:physCouplingIsSpilling(coupling)
-    return self:physFreeEndSpillPos(coupling) ~= nil
+    -- [SPS 1.0.2.3] a mouth pouring water into a fill point is an open hole too ("Pipe leakage" on or off)
+    return self:physFreeEndSpillPos(coupling) ~= nil or self:physFreeEndSpillPos(coupling, false, false, true) ~= nil
 end
 
 -- [SPS 1.0.2.0] Does the chain this pipe belongs to hold a pipe of this hose key (MILK: the milk-only rule)?
@@ -733,6 +850,12 @@ function SlurryPipeManager:_physEvaluateChain(pipe)
     local cA, cB = self:_physChainTerminals(pipe)
     if cA == nil or cB == nil or cA == cB then return false end
     if cA.isConnected or cB.isConnected then return false end
+    -- [SPS 1.0.2.2 IC] a pipe end seated in a hand clamp that is still open is not a connection (applyCouplerClamp
+    -- evaluates the chain again when the clamp shuts)
+    if self:physClampLoose(cA) or self:physClampLoose(cB) then
+        physLog("chain ends on a coupler whose clamp is open - no connection until it is closed")
+        return false
+    end
     -- [SPS 1.0.2.1] dosing bowser fittings (role=...): an IBC line becomes a dose link, the water inlet / sprayer outlet
     -- only pair with what they are for (SPSM_Dosing); anything it does not decide carries on below
     if self._doseEvaluateChain ~= nil then
@@ -891,7 +1014,12 @@ function SlurryPipeManager:_physResyncConnectorAnim(c)
         if anim ~= nil then SPSCouplerAnimator.play(anim, c.ballValveOpen and 1 or -1) end
         return
     end
-    if c.connectorAnim ~= nil then SPSCouplerAnimator.play(c.connectorAnim, 1) end
+    if c.connectorAnim ~= nil then
+        -- [SPS 1.0.2.2 IC] a hand clamp shows its own state, not "a pipe is plugged in"
+        local closed = true
+        if self:physClampManual(c) then closed = c.clampClosed == true end
+        SPSCouplerAnimator.play(c.connectorAnim, closed and 1 or -1)
+    end
 end
 
 -- Frees ONE end. If that end's coupling is part of a flow connection the connection is broken
@@ -1017,7 +1145,7 @@ function SlurryPipeManager:physQueueRestore(pipe, data)
         if r ~= nil then
             table.insert(self._physRestores, { pipe = pipe, idx = idx, owner = r.owner, couplingId = r.couplingId,
                 isPlaceable = r.isPlaceable == true, isLane = r.isLane == true, isSprayer = r.isSprayer == true,
-                joinPipe = r.joinPipe, joinEnd = r.joinEnd, valveOpen = r.valveOpen == true, handValveOpen = r.handValveOpen == true, ticks = 0 })
+                joinPipe = r.joinPipe, joinEnd = r.joinEnd, valveOpen = r.valveOpen == true, handValveOpen = r.handValveOpen == true, clampClosed = r.clampClosed, ticks = 0 })
             physLog("restore queued: %s end %d -> %s%s", tostring(pipe:spsGetHoseKey()), idx,
                 r.owner ~= nil and string.format("coupling id=%s of %s%s", tostring(r.couplingId), tostring(r.owner), r.isLane and " (lane)" or "") or "",
                 r.joinPipe ~= nil and string.format(" joined to %s end %s", tostring(r.joinPipe), tostring(r.joinEnd)) or "")
@@ -1117,6 +1245,11 @@ function SlurryPipeManager:_physTryResolveRestores()
                         end
                         if c.physPipe == nil and not c.isConnected then
                             self:physPipeConnect(pipe, r.idx, owner, r.isPlaceable, r.couplingId, r.isLane, r.isSprayer)
+                            -- [SPS 1.0.2.2 IC] hand clamp: as saved. A save from before the clamp existed has no
+                            -- flag - that pipe was clamped by the plug, so it comes back clamped.
+                            if c.physPipe ~= nil and r.clampClosed ~= false and self:physClampManual(c) then
+                                self:applyCouplerClamp(owner, r.couplingId, true)
+                            end
                             -- [SPS 1.0.2.1] a hand valve (manualValve coupler) that was open at save time: open again
                             if r.handValveOpen and c.manualValve and c.physPipe ~= nil and self.applySiloValve ~= nil then
                                 self:applySiloValve(owner, r.couplingId, true)
@@ -1369,6 +1502,7 @@ end
 -- position (William 2026-10-19: "if a holder has a pipe then another cannot be added unless it's thinner pipes" -
 -- the water rail has two positions, the slurry rail one). A slot without a number is position 1.
 local function physSlotPosition(sl)
+    if sl.position ~= nil then return sl.position end   -- [SPS 1.0.2.3] <placement position="3"/>
     return tonumber(string.match(sl.name or "", "(%d+)$")) or 1
 end
 
@@ -1403,7 +1537,8 @@ function SlurryPipeManager._physHolderSlotFor(ph, hoseKey, restLength)
         if sl.family == family and sl.pipes[string.upper(tostring(hoseKey))]
            and (restLength == nil or sl.tube or sl.family == "cage" or sl.length == nil or sl.length >= restLength * SlurryPipeManager.PHYS_SLOT_FIT) then   -- [SPS MKS8] a tube takes any length; a cage has no length rule
             total = total + 1
-            if sl.pipe == nil and SlurryPipeManager._physSlotPositionTaken(ph, sl) == nil then
+            if sl.pipe == nil and SlurryPipeManager._physSlotPositionTaken(ph, sl) == nil
+               and SlurryPipeManager.physSlotHangerOut(ph, sl) then   -- [SPS 1.0.2.2 IC] folded hangers take no pipe
                 free = free + 1
                 if best == nil or (sl.length or 0) < (best.length or 0) then best = sl end
             end
@@ -1603,7 +1738,56 @@ function SlurryPipeManager:applyPhysPipeStow(pipe, vehicle, holderId, slotName, 
         physLog("stow: %s pipe refused slot '%s' (an end plugged / joined, or the slot has no points)", tostring(key), tostring(slot.name))
         return false
     end
+    -- [SPS 1.0.2.2 IC] a pipe that is ON the hangers (savegame, join, or a rack whose hangers have no button) shows them out
+    if slot.hangerAnim ~= nil and not SlurryPipeManager.physSlotHangerOut(ph, slot, true) and vehicle.setAnimationTime ~= nil then
+        vehicle:setAnimationTime(slot.hangerAnim, 1, true)
+    end
     return true
+end
+
+-- ---------------------------------------------------------------------------
+-- [SPS 1.0.2.2 IC] PIPE HANGER ROWS (Kotte FRC 65 SPS, William 2026-12-13). <placement hangerAnimation="hangers01"> ties
+-- a rack slot to the animation that swings its row of hangers out. With an Interactive Control click point for that row
+-- (SPS_PIPE_HANGERS spsAnimation="hangers01"): folded hangers take no pipe, and a row holding a pipe does not fold in.
+-- Without one (no Interactive Control) nothing is asked - stowing swings the row out by itself.
+-- ---------------------------------------------------------------------------
+function SlurryPipeManager.physSlotHangerOut(ph, sl, ignoreButton)
+    if sl == nil or sl.hangerAnim == nil or ph == nil then return true end
+    local v = ph.vehicle
+    if v == nil or v.getAnimationTime == nil or v.getAnimationExists == nil or not v:getAnimationExists(sl.hangerAnim) then return true end
+    if ignoreButton ~= true and not (SPSInteractiveControl ~= nil and SPSInteractiveControl.has ~= nil
+        and SPSInteractiveControl.has(v, "SPS_PIPE_HANGERS", sl.hangerAnim)) then return true end
+    return (v:getAnimationTime(sl.hangerAnim) or 0) >= 0.99
+end
+
+-- Saved rows (SlurryPipeManager load): the owner resolves by its uniqueId once it exists; then the row's animation is
+-- set to its end, instantly. Gives up after SPS_PHYS_RESTORE_TICKS.
+function SlurryPipeManager:_physTryRestoreHangers()
+    local list = self._physHangerRestores
+    if list == nil or #list == 0 or g_currentMission == nil then return end
+    for i = #list, 1, -1 do
+        local r = list[i]
+        local v = g_currentMission:getObjectByUniqueId(r.ownerId)
+        if v ~= nil and v.setAnimationTime ~= nil and v.getAnimationExists ~= nil and v:getAnimationExists(r.anim) then
+            v:setAnimationTime(r.anim, 1, true)
+            print(string.format("[SPS] pipe hanger row %s restored on %s", tostring(r.anim), tostring(v.configFileName)))
+            table.remove(list, i)
+        else
+            r.ticks = r.ticks + 1
+            if r.ticks > SPS_PHYS_RESTORE_TICKS then table.remove(list, i) end
+        end
+    end
+end
+
+function SlurryPipeManager:physHangerRowHasPipe(vehicle, animName)
+    for _, ph in ipairs(self.pipeHolderEntries or {}) do
+        if ph.vehicle == vehicle then
+            for _, sl in ipairs(ph.slots or {}) do
+                if sl.hangerAnim == animName and sl.pipe ~= nil and not sl.pipe.isDeleted then return true end
+            end
+        end
+    end
+    return false
 end
 
 function SlurryPipeManager:applyPhysPipeUnstow(pipe)
@@ -1958,4 +2142,73 @@ end
 
 if addConsoleCommand ~= nil then
     addConsoleCommand("spsSpawnPipe", "DEV: spawn a physical pipe 3 m in front of the player: spsSpawnPipe [slurry|water|milk] [4|6] [FM|FF|MM]", "spawn", SPSPhysPipeConsole)
+end
+
+-- ---------------------------------------------------------------------------
+-- [SPS 1.0.2.2 IC] HAND CLAMP (William 2026-12-13). A slurry coupler of a vehicle whose Interactive Control config
+-- carries an SPS_COUPLER_CLAMP click point for it keeps its clamp as a separate step in pipe mode:
+--   plug a pipe  -> the end sits on the in / out node, the clamp stays open, nothing is connected
+--   clamp click  -> the clamp shuts on the pipe: the chain is evaluated, flow connection as before
+--   clamp click  -> the clamp opens: the flow connection goes, the end stays seated and can be taken by hand
+--   clamp shut with no pipe on it -> no pipe can be plugged in until it is opened
+-- The valve is never asked (two different things, the player's job to do them in order): an open valve behind an
+-- open clamp leaks at the socket. A pipe ripped off by driving away opens the clamp (SPSHoseItem:spsDetachEnd).
+-- "Manual" must come out the same on every machine, so it only looks at pipe mode + the vehicle's IC config - never
+-- at a player's own IC setting (a player with IC switched off gets the clamp on R at the coupler instead).
+-- State: coupling.clampClosed, on every peer (SPSCouplerClampEvent), saved on the plugged pipe end (#clampClosed).
+-- ---------------------------------------------------------------------------
+function SlurryPipeManager:physClampManual(c)
+    if c == nil or c.connectorAnim == nil or c.isLiquidLane or c.isSprayerCoupling then return false end
+    if self.physicalPipesEnabled ~= true or SPSInteractiveControl == nil or SPSInteractiveControl.has == nil then return false end
+    local vehicle = c._clampOwner
+    if vehicle == nil then
+        -- [SPS 1.0.2.3] the owner is the vehicle, or the placeable (a barn / store with a clamp click point in its
+        -- own <interactiveControl>, William 2026-12-21). false = looked, nobody owns it
+        local v, p = self:_findCouplingOwner(c)
+        vehicle = v or p or false
+        c._clampOwner = vehicle
+    end
+    if vehicle == false then return false end
+    return SPSInteractiveControl.has(vehicle, "SPS_COUPLER_CLAMP", c.id)
+end
+
+-- a pipe end is seated in the coupler but its hand clamp is open
+function SlurryPipeManager:physClampLoose(c)
+    return c ~= nil and c.physPipe ~= nil and c.clampClosed ~= true and self:physClampManual(c)
+end
+
+-- Entry point (any side): the click point, or R at the coupler for a player without usable IC.
+function SlurryPipeManager:couplerClampRequest(vehicle, coupling, closed)
+    if vehicle == nil or coupling == nil or not self:physClampManual(coupling) then return end
+    closed = closed == true
+    if (coupling.clampClosed == true) == closed then return end
+    if g_server ~= nil then
+        self:applyCouplerClamp(vehicle, coupling.id, closed)
+    end
+    if SPSCouplerClampEvent ~= nil then SPSCouplerClampEvent.sendEvent(vehicle, coupling.id, closed) end
+end
+
+-- Apply (every peer). Returns true when the state was taken.
+function SlurryPipeManager:applyCouplerClamp(vehicle, couplingId, closed)
+    -- [SPS 1.0.2.3] vehicle = the coupler's owner: a vehicle, or a placeable (its store coupling)
+    local c = vehicle ~= nil and (self:_findCouplingById(vehicle, couplingId, false) or self:_findCouplingById(vehicle, couplingId, true)) or nil
+    if c == nil then return false end
+    closed = closed == true
+    if (c.clampClosed == true) == closed then return true end
+    c.clampClosed = closed
+    if SPSCouplerAnimator ~= nil and c.connectorAnim ~= nil then
+        SPSCouplerAnimator.play(c.connectorAnim, closed and 1 or -1)
+    end
+    physLog("clamp %s on coupling id=%s of %s (%s)", closed and "CLOSED" or "OPENED", tostring(c.id),
+        tostring(vehicle.configFileName), c.physPipe ~= nil and "pipe seated" or "no pipe")
+    local pipe = c.physPipe
+    if pipe ~= nil then
+        if closed then
+            self:_physEvaluateChain(pipe)
+        elseif c.isConnected then
+            -- the flow connection goes, both ends stay where they are (the middle-of-chain break does exactly that)
+            self:_physBreakChainFlow(pipe)
+        end
+    end
+    return true
 end

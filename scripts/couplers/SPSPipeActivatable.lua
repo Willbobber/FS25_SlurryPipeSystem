@@ -50,7 +50,8 @@ function SPSPipeActivatable:getIsActivatable(dirX, dirY, dirZ)
         local pipeConnectedLike = self.coupling.physPipe ~= nil
             and (self.coupling.isConnected or g_slurryPipeManager:physCouplingIsLiquidFed(self.coupling)   -- [SPS 1.0.2.0] water or slurry
                  or (g_slurryPipeManager.physCouplingIsSpilling ~= nil and g_slurryPipeManager:physCouplingIsSpilling(self.coupling)))
-        if not ownManualValve and not pipeConnectedLike then return false end
+        local handClamp = g_slurryPipeManager.physClampManual ~= nil and g_slurryPipeManager:physClampManual(self.coupling)
+        if not ownManualValve and not pipeConnectedLike and not handClamp then return false end
     end
     if self.coupling.mountNode == nil or not entityExists(self.coupling.mountNode) then return false end
     -- AI guard: hide activatable when the owning vehicle's root is AI-driven.
@@ -194,6 +195,10 @@ function SPSPipeActivatable:_onShortPress()
         if g_slurryPipeManager ~= nil then
             g_slurryPipeManager:onCouplerDisconnect(self.vehicle, self.coupling)
         end
+    elseif state == "closeClamp" or state == "openClamp" then
+        if g_slurryPipeManager ~= nil then
+            g_slurryPipeManager:couplerClampRequest(self.vehicle or self.coupling.placeable, self.coupling, state == "closeClamp")
+        end
     end
     -- In "closeValve" state, short press does nothing — only long press works
 end
@@ -230,9 +235,10 @@ function SPSPipeActivatable:_getState()
         if g_slurryPipeManager ~= nil and g_slurryPipeManager.physicalPipesEnabled == true then
             if coupling.valveType == SPS_VALVE_TYPE_MANUAL and not coupling.valveFromRearControl
                and not coupling.isChainTerminus and not coupling.isChainStart then
+                if self:_icOwnsValve() then return self:_clampState() end   -- [SPS 1.0.2.2 IC] the click point has the valve
                 return coupling.valveOpen and "closeValve" or "openValve"
             end
-            return nil
+            return self:_clampState()
         end
         if g_slurryPipeManager ~= nil then
             -- If this coupling is a chain anchor with segments, block connect to random couplers.
@@ -277,12 +283,35 @@ function SPSPipeActivatable:_getState()
         if coupling.valveType == SPS_VALVE_TYPE_NONE then
             return "disconnectOnly"
         end
+        -- [SPS 1.0.2.2 IC] pipe mode + a valve click point on this coupler: the hold-R valve prompt goes (the pipe itself
+        -- is taken off by hand in pipe mode, never by R)
+        if self:_icOwnsValve() then return self:_clampState() end
         if coupling.valveOpen then
             return "closeValve"
         else
             return "disconnectOrOpenValve"
         end
     end
+end
+
+-- [SPS 1.0.2.2 IC] Interactive Control has this coupler's valve for THIS player (pipe mode only - with original pipes
+-- the click points are blocked and the keys do everything).
+function SPSPipeActivatable:_icOwnsValve()
+    local mgr = g_slurryPipeManager
+    local owner = self.vehicle or self.coupling.placeable   -- [SPS 1.0.2.3] a placeable's coupler too
+    if mgr == nil or mgr.physicalPipesEnabled ~= true or owner == nil then return false end
+    return SPSInteractiveControl ~= nil and SPSInteractiveControl.owns ~= nil
+        and SPSInteractiveControl.owns(owner, "SPS_COUPLER_VALVE", self.coupling.id)
+end
+
+-- [SPS 1.0.2.2 IC] A hand clamp whose click point this player cannot use (their Interactive Control is switched off):
+-- R at the coupler works the clamp instead, so the tanker is never stuck. nil = nothing to offer.
+function SPSPipeActivatable:_clampState()
+    local mgr = g_slurryPipeManager
+    local owner = self.vehicle or self.coupling.placeable   -- [SPS 1.0.2.3] a placeable's coupler too
+    if mgr == nil or owner == nil or mgr.physClampManual == nil or not mgr:physClampManual(self.coupling) then return nil end
+    if SPSInteractiveControl ~= nil and SPSInteractiveControl.localUsable ~= nil and SPSInteractiveControl.localUsable() then return nil end
+    return self.coupling.clampClosed and "openClamp" or "closeClamp"
 end
 
 function SPSPipeActivatable:_buildActivateText()
@@ -293,6 +322,10 @@ function SPSPipeActivatable:_buildActivateText()
         return g_i18n:getText("action_spsDisconnectPipe")
     elseif state == "disconnectOrOpenValve" then
         return g_i18n:getText("action_spsDisconnectOrOpenValve")
+    elseif state == "closeClamp" then
+        return g_i18n:getText("action_spsCloseClamp")
+    elseif state == "openClamp" then
+        return g_i18n:getText("action_spsOpenClamp")
     elseif state == "openValve" then
         return g_i18n:getText("action_spsOpenValve")   -- [SPS 1.0.2.0] pipe mode, nothing connected
     elseif state == "closeValve" then

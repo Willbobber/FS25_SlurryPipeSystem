@@ -55,6 +55,85 @@ local function isAI(v)
         and SlurryPipeSystemOverride.isAIControlled(v)
 end
 
+-- ---------------------------------------------------------------------------
+-- [SPS 1.0.2.2] Which SPS functions does a vehicle's own Interactive Control config carry?
+--   has(vehicle, name, couplingId)   the same answer on every machine (the vehicle's XML only) - game rules use this
+--   owns(vehicle, name, couplingId)  has() + Interactive Control is usable by THIS player (their IC setting is not
+--                                    "off") - the SPS key / prompt for that control is hidden then (William
+--                                    2026-12-13: "any IC button that has a menu key, that key should be hidden")
+--   ownsAny(vehicle, name, ...)      owns() on any vehicle of the attached combination (a cab button on the tractor)
+-- couplingId = the #spsCoupling of the <function> (SPS_COUPLER_CLAMP / SPS_COUPLER_VALVE / SPS_LIQUID_VALVE); nil = any.
+-- Read from IC's loaded controllers (spec_interactiveControl.interactiveControllers[].interactiveActors[] with
+-- .data.name + .loadData - FS25_interactiveControl InteractiveController.lua / InteractiveActorFunction.lua).
+-- ---------------------------------------------------------------------------
+function SPSInteractiveControl.isLoaded()
+    return g_modIsLoaded ~= nil and g_modIsLoaded[SPSInteractiveControl.MOD_NAME] == true
+end
+
+local function functionMap(vehicle)
+    -- [SPS 1.0.2.3] a placeable's controllers are in .spsICPlaceable (SPSInteractiveControlPlaceable.lua)
+    local spec = vehicle ~= nil and (vehicle.spec_interactiveControl or vehicle.spsICPlaceable) or nil
+    if spec == nil or spec.interactiveControllers == nil then return nil end
+    local map = vehicle._spsICMap
+    if map ~= nil and vehicle._spsICMapCount == #spec.interactiveControllers then return map end
+    map = {}
+    for _, controller in ipairs(spec.interactiveControllers) do
+        if controller.enabled ~= false then
+            for _, actor in ipairs(controller.interactiveActors or {}) do
+                local name = actor.data ~= nil and actor.data.name or nil
+                if name ~= nil and string.sub(name, 1, 4) == "SPS_" then
+                    local m = map[name]
+                    if m == nil then m = {}; map[name] = m end
+                    local id = actor.loadData ~= nil and actor.loadData.spsCoupling or nil
+                    if id ~= nil then m[id] = true end
+                end
+            end
+        end
+    end
+    if spsInfo ~= nil then
+        local names = {}
+        for name, ids in pairs(map) do
+            local list = {}
+            for id in pairs(ids) do table.insert(list, tostring(id)) end
+            table.insert(names, name .. (#list > 0 and ("[" .. table.concat(list, ",") .. "]") or ""))
+        end
+        spsInfo(string.format("[SPS IC] %s: %d controller(s), SPS functions: %s", tostring(vehicle.configFileName),
+            #spec.interactiveControllers, #names > 0 and table.concat(names, " ") or "none"))
+    end
+    vehicle._spsICMap, vehicle._spsICMapCount = map, #spec.interactiveControllers
+    return map
+end
+
+function SPSInteractiveControl.has(vehicle, name, couplingId)
+    if not SPSInteractiveControl.isLoaded() then return false end
+    local map = functionMap(vehicle)
+    local m = map ~= nil and map[name] or nil
+    if m == nil then return false end
+    return couplingId == nil or m[couplingId] == true
+end
+
+-- this player's Interactive Control setting is not "off" (InteractiveControlManager.SETTING_STATE_OFF)
+function SPSInteractiveControl.localUsable()
+    if not SPSInteractiveControl.isLoaded() then return false end
+    local ic = g_currentMission ~= nil and g_currentMission.interactiveControl or nil
+    if ic == nil or ic.settings == nil or ic.settings.getSetting == nil then return true end
+    local env = _G[SPSInteractiveControl.MOD_NAME]
+    local off = env ~= nil and env.InteractiveControlManager ~= nil and env.InteractiveControlManager.SETTING_STATE_OFF or 3
+    return ic.settings:getSetting("IC_STATE") ~= off
+end
+
+function SPSInteractiveControl.owns(vehicle, name, couplingId)
+    return SPSInteractiveControl.has(vehicle, name, couplingId) and SPSInteractiveControl.localUsable()
+end
+
+function SPSInteractiveControl.ownsAny(vehicle, name, couplingId)
+    if vehicle == nil or not SPSInteractiveControl.isLoaded() or not SPSInteractiveControl.localUsable() then return false end
+    for _, v in ipairs(combination(vehicle)) do
+        if SPSInteractiveControl.has(v, name, couplingId) then return true end
+    end
+    return false
+end
+
 function SPSInteractiveControl.register()
     if g_modIsLoaded == nil or not g_modIsLoaded[SPSInteractiveControl.MOD_NAME] then return end
     local env = _G[SPSInteractiveControl.MOD_NAME]
@@ -109,10 +188,30 @@ function SPSInteractiveControl.register()
     -- pump: on = running. Same rule as the cab prompt text (init.lua spsRegisterSlurryControlsFor).
     addToggle("SPS_TOGGLE_PUMP", nil,
         function(v)
-            if M():vehicleHasSpreader(v) then return stateFlag("pumpRunning")(v) end
+            if M():vehicleHasSpreader(v) or M():isVehicleSelfPowered(v) then return stateFlag("pumpRunning")(v) end
             return v.getIsTurnedOn ~= nil and v:getIsTurnedOn() or false
         end,
-        function(v) M():togglePump(v) end)
+        function(v)
+            -- [SPS 1.0.2.2] 2026-12-13 self-powered tanker (Kotte TSA SPS rear panel): the panel's own pump handler
+            -- (also when it has a spreader: togglePump's spreader branch calls setIsTurnedOn, which the TSA does not
+            -- have - log 23:26:42 "attempt to call missing method 'setIsTurnedOn'")
+            if M():isVehicleSelfPowered(v) and M().onSelfPumpToggle ~= nil then
+                M():onSelfPumpToggle(v)
+            else
+                M():togglePump(v)
+            end
+        end)
+
+    -- [SPS 1.0.2.2] SPS_REAR_VALVE (Kotte TSA SPS hydraulic lever, William 2026-12-13): the valve of a tanker's rear
+    -- panel (<pumpControls>), on = open. The panel's own handler (state + event + its rear-controlled couplers).
+    local function rearPanel(v)
+        local e = M():getVehicleEntry(v)
+        return e ~= nil and e.pumpControlActivatables ~= nil and e.pumpControlActivatables[1] or nil
+    end
+    addToggle("SPS_REAR_VALVE",
+        function(v) return rearPanel(v) ~= nil end,
+        stateFlag("valveOpen"),
+        function(v) rearPanel(v):_onValve() end)
 
     -- direction: on = discharge, off = fill. Valve must be closed / hydraulics connected (the handler warns).
     -- Not blocked for tankers with an outside <directionControl>: an IC click point is usually an OUTDOOR control
@@ -220,6 +319,11 @@ function SPSInteractiveControl.register()
             for _, aca in ipairs(entry ~= nil and entry.animationControlActivatables or {}) do
                 if aca:_hasAnimation() then return aca end
             end
+            -- [SPS 1.0.2.2] 2026-12-13 slurry tankers too (Kotte TSA SPS spout): the same activatables on the vehicle entry
+            local vEntry = M().getVehicleEntry ~= nil and M():getVehicleEntry(v) or nil
+            for _, aca in ipairs(vEntry ~= nil and vEntry.animationControlActivatables or {}) do
+                if aca:_hasAnimation() then return aca end
+            end
         end
         return nil
     end
@@ -240,6 +344,138 @@ function SPSInteractiveControl.register()
             return stationControl(target) ~= nil
         end,
     })
+
+    -- [SPS 1.0.2.2] Coupler click points on the machine itself (Kaweco Profi II SPS, William 2026-12-13). Pipe mode
+    -- only - with original pipes the keys do it all and these are blocked. Which coupler: #spsCoupling on the
+    -- <function> = the id of the <pipeCoupling> / <liquidPipeCoupling> (default 1).
+    --   SPS_COUPLER_CLAMP   on = clamp shut   (SPSM_PhysPipes hand clamp; several click points may share it)
+    --   SPS_COUPLER_VALVE   on = valve open   (the coupler's own manual valve, same as hold R at the coupler)
+    --   SPS_LIQUID_VALVE    on = valve open   (80 mm water / milk fitting's ball valve, same as R at the fitting)
+    local function loadCoupling(xmlFile, key, data)
+        data.spsCoupling = tonumber(xmlFile:getString(key .. "#spsCoupling")) or 1
+        -- [SPS 1.0.2.3] SPS_LIQUID_VALVE on a barn: its milk and water fittings are both id 1 - spsLane="MILK" / "WATER"
+        local lane = xmlFile:getString(key .. "#spsLane")
+        data.spsLane = lane ~= nil and string.upper(lane) or nil
+        return true
+    end
+    local function pipeMode()
+        return M() ~= nil and M().physicalPipesEnabled == true
+    end
+
+    -- [SPS 1.0.2.2] SPS_PIPE_HANGERS spsAnimation="hangers01": one row of pipe hangers on a rack (Kotte FRC 65 SPS,
+    -- William 2026-12-13). on = swung out. A row with a pipe on it does not fold in; a folded row takes no pipe
+    -- (SPSM_PhysPipes physSlotHangerOut). The animation is the vehicle's own - AnimatedVehicle syncs it.
+    local function hangerOut(v, anim)
+        if v.getAnimationTime == nil then return false end
+        if v.getIsAnimationPlaying ~= nil and v:getIsAnimationPlaying(anim) and v.getAnimationSpeed ~= nil then
+            return (v:getAnimationSpeed(anim) or 0) > 0
+        end
+        return (v:getAnimationTime(anim) or 0) >= 0.5
+    end
+    local function setHangers(target, data, want, noEventSend)
+        if noEventSend or M() == nil then return end
+        local anim = data ~= nil and data.spsCoupling or nil
+        if anim == nil or target.playAnimation == nil or target.getAnimationExists == nil or not target:getAnimationExists(anim) then return end
+        if hangerOut(target, anim) == want then return end
+        if not want and M().physHangerRowHasPipe ~= nil and M():physHangerRowHasPipe(target, anim) then
+            if g_currentMission ~= nil then g_currentMission:showBlinkingWarning(g_i18n:getText("warning_spsHangersHoldPipe"), 2500) end
+            return
+        end
+        target:playAnimation(anim, want and 1 or -1, nil, false)
+    end
+    add("SPS_PIPE_HANGERS", {
+        posFunc = function(target, data, noEventSend) setHangers(target, data, true,  noEventSend) end,
+        negFunc = function(target, data, noEventSend) setHangers(target, data, false, noEventSend) end,
+        updateFunc = function(target, data)
+            local anim = data ~= nil and data.spsCoupling or nil
+            if anim == nil or target.getAnimationExists == nil or not target:getAnimationExists(anim) then return nil end
+            return hangerOut(target, anim)
+        end,
+        isBlockedFunc = function(target, data)
+            local anim = data ~= nil and data.spsCoupling or nil
+            return pipeMode() and anim ~= nil and target.getAnimationExists ~= nil and target:getAnimationExists(anim)
+        end,
+        -- kept under spsCoupling so SPSInteractiveControl.has(vehicle, "SPS_PIPE_HANGERS", "hangers01") answers per row
+        loadFunc = function(xmlFile, key, data)
+            data.spsCoupling = xmlFile:getString(key .. "#spsAnimation")
+            return data.spsCoupling ~= nil
+        end,
+    })
+    -- finder(v, id) -> coupling;  isOn(c);  set(v, c, want);  usable(v, c)
+    local function addCoupler(name, finder, isOn, set, usable)
+        local function find(target, data)
+            if M() == nil then return nil, nil end
+            local id = data ~= nil and data.spsCoupling or 1
+            for _, v in ipairs(combination(target)) do
+                local c = finder(v, id, data)
+                if c ~= nil then return v, c end
+            end
+            return nil, nil
+        end
+        local function apply(target, data, want, noEventSend)
+            if noEventSend or not pipeMode() then return end
+            local v, c = find(target, data)
+            if v == nil or isAI(v) or (usable ~= nil and not usable(v, c)) then return end
+            if isOn(c) ~= want then set(v, c, want) end
+        end
+        add(name, {
+            posFunc = function(target, data, noEventSend) apply(target, data, true,  noEventSend) end,
+            negFunc = function(target, data, noEventSend) apply(target, data, false, noEventSend) end,
+            updateFunc = function(target, data)
+                local v, c = find(target, data)
+                if v == nil then return nil end
+                return isOn(c)
+            end,
+            isBlockedFunc = function(target, data)
+                if not pipeMode() then return false end
+                local v, c = find(target, data)
+                return v ~= nil and not isAI(v) and (usable == nil or usable(v, c))
+            end,
+            loadFunc = loadCoupling,
+        })
+    end
+    local function slurryCoupling(v, id)
+        -- [SPS 1.0.2.3] ...or a placeable's own coupler (store coupling), for a click point on a barn / store
+        return M():_findCouplingById(v, id, false) or M():_findCouplingById(v, id, true)
+    end
+    addCoupler("SPS_COUPLER_CLAMP", slurryCoupling,
+        function(c) return c.clampClosed == true end,
+        function(v, c, want) M():couplerClampRequest(v, c, want) end,
+        function(v, c) return M():physClampManual(c) end)
+    addCoupler("SPS_COUPLER_VALVE", slurryCoupling,
+        function(c) return c.valveOpen == true end,
+        function(v, c, want)
+            -- a placeable's coupler: no vehicle, as its own R prompt does (SPSPipeActivatable.new(nil, sc))
+            local owner = c.placeable == nil and v or nil
+            if want then M():onValveOpen(owner, c) else M():onValveClose(owner, c) end
+        end,
+        function(v, c) return M():couplingHasOwnValve(c) and not c.valveFromRearControl end)
+    addCoupler("SPS_LIQUID_VALVE",
+        function(v, id, data)
+            local lane = data ~= nil and data.spsLane or nil
+            local pEntry = lane ~= nil and M().getLiquidLanePlaceableEntry ~= nil and M():getLiquidLanePlaceableEntry(v) or nil
+            if pEntry ~= nil then
+                for _, c in ipairs(pEntry.couplings) do
+                    if c.id == id and c.lane ~= nil and c.lane.key == lane then return c end
+                end
+                return nil
+            end
+            return M()._findLiquidLaneCouplingById ~= nil and M():_findLiquidLaneCouplingById(v, id) or nil
+        end,
+        function(c) return c.ballValveOpen == true end,
+        function(v, c, want) M():onLaneFittingValveToggle(c) end,
+        function(v, c) return c.hasValve ~= false end)
+    -- [SPS 1.0.2.3] SPS_SILO_VALVE  on = valve open  (fert / herb silo coupler's hand valve, same as R at the coupler:
+    -- only with a pipe on it - SPSM_SiloFill siloValveShown). William 2026-12-21.
+    addCoupler("SPS_SILO_VALVE",
+        function(v, id)
+            if M().handValveFindCoupling == nil then return nil end
+            local _, sc = M():handValveFindCoupling(v, id)   -- a store's coupler, or a sprayer vehicle's own fitting
+            return sc
+        end,
+        function(c) return c.ballValveOpen == true end,
+        function(v, c, want) if SPSSiloValveEvent ~= nil then SPSSiloValveEvent.sendRequest(v, c.id, want) end end,
+        function(v, c) return M():siloValveShown(c) end)
 
     -- [SPS 2026-12-12] Sprayer valve panel click points (Hardi Mega 1200L, William: one click point per setting, the
     -- levers follow by themselves - SPSValvePanel). Each does what the key at the sprayer's control spot does.
@@ -304,6 +540,35 @@ function SPSInteractiveControl.register()
             SPSSprayerDirectionEvent.sendEvent(v, newDir)
         end,
         function(v, entry) return pipeOn(entry) and not entry.state.valveOpen end)
+
+    -- [SPS 1.0.2.2] SPS_SPRAYER_IBC (William 2026-12-13, a button next to the coupler): what R at the sprayer's control
+    -- spot does. on = something is connected. Click with nothing connected: connect the tank in reach, or - none in
+    -- reach - drop an empty IBC in front of the coupler and connect it ("Hold: add IBC"). Click while connected:
+    -- disconnect. The key's own handlers, with all their checks (door open, sprayer not empty for an IBC).
+    local function sprayerCtl(entry)
+        local pc = entry.pumpControls ~= nil and entry.pumpControls[1] or nil
+        return pc ~= nil and pc.activatable or nil
+    end
+    addSprayer("SPS_SPRAYER_IBC",
+        function(v, entry) return pipeOn(entry) end,
+        function(v, entry, want)
+            local ctl = sprayerCtl(entry)
+            if ctl == nil then return end
+            local c = ctl:_getCoupling()
+            if c == nil then return end
+            if pipeMode() then
+                -- bought pipes: the button only drops an IBC (SPSM_IBC leaves it unconnected); pipes go on by hand
+                if not c.isConnected then ctl:_onLongHold() end
+            elseif c.isConnected or M():findOverlappingSprayerCoupler(c) ~= nil then
+                ctl:_onActivate()
+            else
+                ctl:_onLongHold()
+            end
+        end,
+        function(v, entry)
+            if sprayerCtl(entry) == nil then return false end
+            return not (pipeMode() and pipeOn(entry))   -- pipe mode + connected: nothing for the button to do
+        end)
 
     -- tank to fill: on = wash (rinse) tank, off = main tank. Sprayers with a rinse tank, flow valve shut.
     addSprayer("SPS_SPRAYER_FILL_TANK",

@@ -1,0 +1,560 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+		<!-- Inputs -->
+		<text name="input_SPS_TOGGLE_PUMP"      		text="SPS Pumpe til/fra" />
+		<text name="input_SPS_STOW_NEXT"			text="SPS: Næste slange holder" />
+		<text name="input_SPS_STOW_PREV"			text="SPS: Forrige slange holder" />
+		<text name="input_SPS_TOGGLE_AGITATOR"		text="Tilkobl/Frakobl Mixer" />
+		<text name="input_SPS_ENGAGE_AGITATOR"		text="Mixer PTO til/fra" />
+		<text name="input_SPS_TOGGLE_FLOW"      		text="SPS Gennemløb Åben/Lukket" />
+		<text name="input_SPS_PUMPMIXER_VALVE"		text="SPS pumpe mixer ventil åben/lukket" />
+		<text name="input_SPS_TOGGLE_DIRECTION" 		text="SPS Gennemløbs Retning" />
+        <text name="input_SPS_TOGGLE_SPREADER"          text="SPS Spreder ventil" />
+        
+		<!-- Settings menu -->
+		<text name="sps_settingsHeader"            		text="GYLLE SLANGE SYSTEM" />
+		<text name="sps_settingsSectionGeneral"  text="Gylle Slange System - Generelt" />
+		<text name="sps_settingsSectionSlurry"   text="Gylle Slange System - Gylle" />
+		<text name="sps_settingsSectionSprayers" text="Gylle Slange System - Sprøjter" />
+		<text name="sps_settingsSlurryPipe"        		text="Gylle Slange" />
+		<text name="sps_settingsSlurryPipeTooltip" 		text="Vælg Slangens Farve" />
+		
+		<!-- Pump on/off (TurnOnVehicle override) -->
+        <text name="action_slurryPumpOn"  				text="PTO: Pumpe er slukket" />
+        <text name="action_slurryPumpOff" 				text="PTO: Pumpe er tændt" />
+		<text name="action_spsHVPOn"  					text="PTO: HVP er slukket" />
+		<text name="action_spsHVPOff" 					text="PTO: HVP er tændt" />
+
+        <!-- Valve open/close -->
+        <text name="action_slurryFlowOpen"  			text="Sugearm: Ventil er LUKKET" />
+        <text name="action_slurryFlowClose" 			text="Sugearm: Ventil er ÅBEN" />
+		<text name="action_spsConduitFlowOpen"   		text="Gylle Pumpe: Ventil er LUKKET" />
+		<text name="action_spsConduitFlowClose"  		text="Gylle Pumpe: Ventil er ÅBEN" />
+
+        <!-- Pump direction (shows current, press to switch) -->
+        <text name="action_slurryDirectionFill"      	text="Pumpe: Tryk" />
+        <text name="action_slurryDirectionDischarge"  	text="Pumpe: Vakuum" />
+		<text name="action_spsHVPDirFill"      			text="Pumpe set: Tøm" />
+		<text name="action_spsHVPDirDischarge" 			text="Pumpe set: Fyld" />
+
+		<!-- Spreader valve -->
+        <text name="action_spsSpreaderOpen"             text="Spreder: Ventil er LUKKET" />
+        <text name="action_spsSpreaderClose"            text="Spreder: Ventil er ÅBEN"  />
+
+        <!-- Pipe actions -->
+        <text name="action_spsConnectPipe" 				text="Tilkobl slange"/>
+		<text name="action_spsDisconnectOrOpenValve" 	text="Frakobl [R] | Åben Ventil [hold R]"/>
+		<text name="action_spsCloseValve" 				text="Luk Ventil [hold R]"/>
+		<text name="action_spsOpenValve" 				text="Åben Ventil [hold R]"/>
+		<text name="warning_slurryCloseValveFirst" 		text="Luk Ventilen inden frakobling"/>
+		<text name="action_spsLayFirstPipe"         	text="Læg første slange" />
+		<text name="action_spsLayPipe"              	text="Læg slange | Placer docking station [hold R]" />
+		<text name="action_spsRemovePipe"           	text="Fjern slange" />
+		<text name="action_spsRemoveDockingStation" 	text="Fjern docking station" />
+		<text name="action_spsDisconnectPipe" 			text="Frakobl slange" />
+		<text name="action_spsPhysConnect" 			text="Tilkobl slange"/>
+		<text name="action_spsPhysDisconnect" 		text="Frakobl slange og bær den"/>
+		<text name="action_spsPhysDrop" 				text="Frakobl slange"/>
+		<text name="action_spsPhysStow" 				text="Opbevar Slange: holder %d (%s %d/%d fri)"/>
+		<text name="action_spsPhysStowCycle" 			text="hjul  eller;  anden holder"/>
+		<text name="action_spsDsStow" 				text="Placer docking station på holderen %d"/>
+		<text name="action_spsFinalisePipe"  			text="Afslut slange [R] | Afbryd [hold R]" />
+		<text name="action_spsDeployCoupling" 			text="Anvend slangekobling [hold R]"/>
+		<text name="action_spsRemoveCoupling" 			text="Fjern slange kobling [hold R]"/>
+		<text name="action_spsRearValveOpen"			text="Åben Ventil" />
+		<text name="action_spsRearValveClose"			text="Luk Ventil" />
+		
+        <!-- Warnings -->
+        <text name="warning_slurryCloseFlowFirst"  		text="Luk ventilen, før pumpens retning ændres" />
+		<text name="warning_slurryEngineOff" 			text="Start motoren først"/>
+		<text name="warning_spsConnectHydraulics"		text="Tilkobl Hydralicslangerne først" />
+		<text name="warning_spsSetToPressure"			text="Indstil først pumpen til Tryk" />
+		<text name="warning_spsSetToVacuum"			    text="Indstil først pumpen til vakuum" />
+		<text name="warning_spsSlurryNeedsMix"   		text="Gyllen er bundfældet – omrøring anbefales" />
+		
+        <!-- PTO Slurry Pump vehicle -->
+         <text name="function_slurryPump"                text="Gylle Pumpe" />
+        <text name="typeDesc_manurePump"                text="PTO Gylle Pumpe" />
+
+        <!-- Conduit pump HUD and direction -->
+        <text name="hud_spsPumpMixerTitle" text="Pumpe mixer" />
+        <text name="hud_spsPumpStatus" text="Status: %s" />
+        <text name="hud_spsPumpPumping" text="PUMPER" />
+        <text name="hud_spsPumpStopped" text="stoppet - %s" />
+        <text name="hud_spsPumpRate" text="Rate: %d L/s   Pumpet: %d L" />
+        <text name="hud_spsPumpThickness" text="Tykkelse: %d%%   Gennemløbshastighed: %d%%" />
+        <text name="hud_spsPumpValveClosed" text="Ventil er LUKKET" />
+        <text name="hud_spsPumpOff" text="pumpe fra" />
+        <text name="hud_spsPumpBladesOff" text="blade fra" />
+        <text name="hud_spsPumpNotInSlurry" text="mixer er ikke i gyllen" />
+        <text name="hud_spsPumpNoPipe" text="Ingen Slanger tilkoblet" />
+        <text name="hud_spsPumpRecvValve" text="modtageventil lukket" />
+        <text name="hud_spsPumpNoTank" text="intet at pumpe ind i" />
+        <text name="hud_spsPumpSameStore" text="røret fører tilbage til den samme beholder" />
+        <text name="hud_spsPumpDrawOnly" text="Modtagersiden kan ikke modtage gylle." />
+        <text name="hud_spsPumpSourceEmpty" text="Kilde Tom" />
+        <text name="hud_spsPumpDestFull" text="Destination fuld" />
+        <text name="hud_spsPumpTooThick" text="For tyk" />
+        <text name="hud_spsPumpBlades" text="Blade: %s" />
+        <text name="hud_spsPumpBladesSpinning" text="KØRER!" />
+        <text name="hud_spsPumpBladesStopped" text="fra" />
+        <text name="action_spsConduitDirAtoB"           text="Gennemløb: Port 1 → Port 2" />
+        <text name="action_spsConduitDirBtoA"           text="Gennemløb: Port 2 → Port 1" />
+		
+        <!-- Slurry thickness / agitation -->
+         <text name="warning_spsSlurryThickening"  		text="Fortykkelse af gyllen: %d%% — Oprøring anbefales" />
+        <text name="warning_spsSlurryThickeningWater"  	text="Fortykkelse af gyllen: %d%% — Tilsæt vand" />
+        <text name="warning_spsSlurryTooThick"          text="Gyllen er for tyk tilsæt vand" />
+        <text name="warning_spsStoreNoAccess"           text="Ingen adgang til denne Tank (en anden gård ejer den)" />
+        <text name="sps_settingsRealism"                text="Gylle-realisme" />
+        <text name="sps_settingsRealismTooltip"         text="Hovedindstilling for gylletæthed, skorpedannelse, tilstopninger og tryktab som følge af rørledningslængde" />
+        <text name="sps_settingsThicknessFlow"          text="Tykkelse påvirker flowet" />
+        <text name="sps_settingsThicknessFlowTooltip"   text="Tykt gylle sinker påfyldning, tømning og spredning" />
+        <text name="sps_settingsBlockages"              text="Spreder blokeret" />
+        <text name="sps_settingsBlockagesTooltip" 		text="Tyk gylle kan blokere sprederen; gå op til det for at rydde" />
+        <text name="sps_settingsLengthFalloff"          text="Slangelængde" />
+        <text name="sps_settingsLengthFalloffTooltip"   text="Gennemstrømningshastigheden falder desto længere en tilsluttet gylleslange er" />
+        <text name="warning_spsBlockage"                text="Spreder tilstoppet – fjern blokeringen for at fortsætte" />
+        <text name="sps_infoThicknessTitle"             text="Gylle tæthed" />
+		<text name="sps_infoLiquidTitle"                text="flydende" />
+        <text name="sps_infoDryMatterTitle"             text="Tørt Stof" />
+        <text name="sps_infoCrustTitle"                 text="Skorpe" />
+        <text name="sps_infoTankEmpty"               text="Tom" />
+        <text name="shopItem_spsSprayerSilo"        text="Sprøjte Silo (4 tanke, SPS)" />
+        <text name="function_spsSprayerSilo"        text="Fire separate væsketanke bag én SPS-rørtilslutning. Gå ind i styreboksen for at vælge tanken; enhver flydende gødning eller gift, hver tank låses til det, den indeholder, indtil den er tom. Kun slange: ingen kørsel under læsning." />
+        <text name="shopItem_spsWashoutStation"     text="Skylleplads til Sprøjten (SPS)" />
+        <text name="function_spsWashoutStation"     text="En skylleplads med rist og en 80 mm slangetilslutning. Tilslut en vandslange fra sprøjten, og indstil den til tømning: Skyllevandet løber ned gennem risten og bortskaffes/behandles over tid. Sprøjten kan også suge skyllevand op herfra igen.." />
+		
+		<!-- Water -->
+		<text name="warning_spsPipeTooShort"			text="Slangen er for kort (minimum 2m)" />
+		
+		<!-- Sprayer -->
+		<text name="input_SPS_TOGGLE_ANIMATION_SPRAYER"	text="Åben Låg | Luk Låg" />
+		<text name="input_SPS_TOGGLE_ANIMATION"	text="SPS: walk-up animation (tud osv.)" />
+		<text name="input_SPS_BOWSER_HOSE"	text="SPS: Vandslange til vandvogn – tag frem / læg på plads" />
+		<text name="warning_spsChemBowlFirst"	text="Luk først kemitanken" />
+		<text name="warning_spsOpenDoorFirst"	text="Åbn døren til kemistationen først" />
+		<text name="warning_spsChemDoor"	text="Åbn døren til kemistationen først" />
+		<text name="warning_spsChemBowl"	text="Åbn kemikalietank for at tilføje kemikalier" />
+		<text name="warning_spsChemUseBowl"	text="Fyld kemikaler i tanken" />
+		<text name="warning_spsChemWashout"	text="Skyl tanken først" />
+		<text name="action_spsSpoutOut"			text="Fold tuden ud" />
+		<text name="action_spsSpoutBack"			text="Fold tuden ind" />
+		<text name="input_SPS_TOGGLE_PUMP_SPRAYER"		text="Start Flow | Stop Flow" />
+		<text name="input_SPS_TOGGLE_DIRECTION_SPRAYER"	text="Load | Unload" />
+		<text name="input_SPS_SELECT_TANK"				text="Næste tank" />
+		<text name="input_SPS_REMOVE_EMPTY"				text="Fjern tom emballage" />
+		<text name="input_SPS_FILL_TARGET"	text="Fyld til: set mængde" />
+		<text name="input_SPS_FILL_TARGET_TYPE"	text="Fyld til:  tast mængde" />
+		<text name="input_SPS_MIX_CALC"	text="Sprøjte mix beregner" />
+		<text name="action_spsFillTarget"	text="Fyld til: %s" />
+		<text name="action_spsFillTargetType"	text="Tast hvor meget" />
+		<text name="sps_fillTargetFull"	text="Fuld" />
+		<text name="sps_fillTargetAsk"	text="Fyld Hvor mange liter? (tank indeholder %d l - lad stå tom for fylde)" />
+		<text name="sps_fillTargetAlready"	text="Er allerede på det niveau (%d l i Tanken)" />
+		<text name="action_sprayerCoverClosed"			text="Låg: LUKKET" />
+		<text name="action_sprayerCoverOpen"			text="Låg: ÅBEN" />
+		<text name="action_sprayerFlowOff"				text="Flow: STOPPET" />
+		<text name="action_sprayerFlowOn"				text="Flow: KØRER" />
+		<text name="action_sprayerDirLoad"				text="Direction: FYLDER" />
+		<text name="action_sprayerDirUnload"			text="Direction: AFLÆSSER" />
+		
+		<!-- SPS spreader HUD -->
+		<text name="sps_hudSlurry"           			text="Gylle" />
+		<text name="sps_hudCrust"            			text="Skorpe" />
+		<text name="sps_hudThickness"        			text="Tæthed" />
+		<text name="sps_hudRisk"             			text="Risko for at tilstoppe" />
+		<text name="sps_hudRiskLow"          			text="Lav" />
+		<text name="sps_hudRiskMed"          			text="Medium" />
+		<text name="sps_hudRiskHigh"         			text="Høj" />
+		<text name="sps_hudBlocked"          			text="Tilstoppet" />
+		<text name="sps_hudBlockedHint"      			text="Renset ved udløbet (pumpen slukket, ventilen lukket)" />
+		<text name="sps_hudVacuum"           			text="Vakuum" />
+		<text name="sps_hudHVP"              			text="HVP" />
+		<text name="sps_hudPump"             			text="Pumpe" />
+		<text name="sps_hudEditHint"         			text="Træk for at flytte scroll for at skalere tryk på midterknappen på musen for at låse"/>
+		<text name="action_spsHudEdit"       			text="Flyt Spreder Hud"/>
+		
+		<!-- SPS spreader HUD settings -->
+		<text name="sps_hudSettingsHeader"   			text="Gylle Slange System – Spreder-HUD" />
+		<text name="sps_hudSetEnabled"       			text="Spreder HUD" />
+		<text name="sps_hudSetEnabledTooltip"			text="Vis sprederens HUD (DB-billed, gylleoplysninger og sektionsfelter) øverst på skærmen." />
+		<text name="sps_hudSetImage"         			text="DB Billed" />
+		<text name="sps_hudSetImageTooltip"  			text="Vis billedet af slæbeslangebommen på sprederens HUD." />
+		<text name="sps_hudSetFill"          			text="Vis Gylle niveau" />
+		<text name="sps_hudSetCrust"         			text="Vis Skorpe" />
+		<text name="sps_hudSetThick"         			text="Vis Tæthed" />
+		<text name="sps_hudSetRisk"          			text="Vis Risiko for tilstoppelse" />
+		<text name="sps_hudSetPump"          			text="Vis pumpe / tryk" />
+		<text name="sps_hudSetFieldTooltip"  			text="Vis eller skjul denne række på sprederens HUD." />
+		<text name="warning_spsFoldIsSpsControlled" 	text="Pumpeskiftet styres af gylleslangesystemet." />
+		<text name="sps_hudSetHideHelp"      			text="Skjul med hjælpemenu (F1)" />
+		<text name="sps_hudSetHideHelpTooltip" 		    text="Ja: SPS HUD'en skjules sammen med hjælpemenuen, når der trykkes på F1. Nej: den bliver på skærmen.." />
+		<text name="sps_hudSetScale"         			text="HUD scalering" />
+		<text name="sps_hudSetScaleTooltip"  			text="Størrelse på sprederens HUD. Kan også ændres med scrollhjulet, mens HUD'en flyttes.." />
+		<text name="sps_hudPressure" 					text="Tryk"/>
+		<text name="input_SPS_HUD_EDIT"          		text="Rediger spreader HUD" />
+		
+		<!-- SPS blockage clearing -->
+		<text name="sps_blockageMacerator"   			text="Kværn" />
+		<text name="action_spsClearBlockage" 			text="Hold for at rense: %s" />
+		<text name="action_spsClearBlockageWait" 		text="Sluk bommen for at rense: %s" />
+		<text name="warning_spsClearBlocked" 			text="Stop spredningen, og lad trykket falde, før der renses." />
+		<text name="warning_spsBlockageMacerator" 		text="Kværn tilstoppet - spreder stoppet. rens for at forsætte." />
+		<text name="warning_spsBlockageSection"   		text="Sektion tilstoppet: %s. rengør for at genoprette den sektion." />
+		
+		<!-- Shear bolt -->
+		<text name="input_SPS_REPAIR_SHEARBOLT" 		text="Udskift Sikringsbolt [hold R]"/>
+		<text name="action_spsRepairShearBolt" 			text="Udskift Sikringsbolt [hold R]"/>
+		<text name="action_spsRepairShearBoltWait" 		text="Udskift Sikringsbolt (Sluk PTO &amp; engine!!)"/>
+		<text name="warning_spsShearBoltSnapped" 		text="Sikringsbolt ved kraftudtag knækket – pumpe frakoblet, udskiftning påkrævet"/>
+		<text name="warning_spsShearRepairBlocked" 		text="Slå kraftudtaget fra, og stop motoren for at udskifte sikringsbolten."/>
+		<text name="sps_settingsShearBolt" 				text="PTO sikringsbolt"/>
+		<text name="sps_settingsShearBoltTooltip" 		text="Aktivér PTO-sikringsbolten."/>
+	
+		<!-- Agitator -->
+		<text name="action_spsAgitatorConnect" 			text="Tilkobl PTO"/>
+		<text name="action_spsAgitatorDisconnect" 		text="Frakobl PTO"/>
+		<text name="action_spsAgitatorPtoOn"  			text="Start PTO"/>
+		<text name="action_spsAgitatorPtoOff" 			text="Stop PTO"/>
+		
+		<!-- IBCs -->
+        <text name="sps_settingsIbcPersist" 			text="Forlang IBC tank når der tømmes"/>
+		<text name="sps_settingsIbcPersistTooltip" 		text="Ja: Tømte IBC-beholdere bliver liggende på kortet (lever dem tilbage til butikken, eller fyld dem op igen). Nej: De forsvinder, når de tømmes (standardindstilling).."/>
+		<text name="sps_settingsTubPersist" 			text="Tuber forsvinder når de er tomme"/>
+		<text name="sps_settingsTubPersistTooltip" 		text="Ja: Tømte beholdere, dunke og brændstofdunke (kemikalier, diesel, DEF), som man bærer i hånden, bliver liggende på kortet; fjern en ved at stille dig ved den. Nej: De forsvinder, når de tømmes (standardindstilling).."/>
+		<text name="sps_settingsPhysicalPipes" 			text="Fysiske slanger"/>
+		<text name="sps_settingsPhysicalPipesTooltip" 	text="Nej: oprindeligt system – læg og tilslut rør ved koblinger, kæder, sprøjteanordninger samt vand- og mælkeledninger; de indkøbte rør er skjult i butikken. Ja: kun fysiske rør – køb rør i butikken, og bær dem med hænderne; alle de oprindelige anvisninger vedrørende rør er slået fra. De to systemer kan ikke være aktive samtidig.."/>
+		<text name="sps_settingsChemMixing"			text="Kemikalie mixing (sprøjter)"/>
+		<text name="sps_settingsChemMixingTooltip"	text="Ja: Kemikalier, der købes i butikken, er koncentrater – hæld dem i en blandeskål (eller direkte i tanken på en sprøjte), og tilsæt vand i det angivne blandingsforhold. Håndter ét kemikalie ad gangen, og skyl efter med vand, før der skiftes til et andet. Nej: Som standard fyldes der direkte fra silo eller IBC-beholder."/>
+		<text name="fillType_liquidFertilizerConc" text="Flydende gødningskoncentrat"/>
+		<text name="fillType_herbicideConc" text="Gift koncentrat" />
+		<text name="sps_chemConcTitle" text="%s Koncentrat"/>
+		<text name="sps_chemStoreConcName" text="%s (koncentrat)"/>
+		<text name="sps_settingsChemRatio" text="    Kemikalie mix ratio"/>
+		<text name="sps_settingsChemRatioTooltip" text="Vand i forhold til koncentrat. Kemikalier, der købes i emballage (IBC-beholdere, dunke, tønder), er koncentrat og prissat derefter; tankstationer sælger færdigblandede produkter."/>
+		<text name="warning_spsDoorPipe" text="Frakobl slangen før du lukker døren"/>
+		<text name="sps_chemHudReadyMix" text="Mix klar"/>
+		<text name="sps_chemHudTitle" text="Kemikalie mix"/>
+		<text name="sps_chemHudEmpty" text="tom"/>
+		<text name="sps_chemHudDirty" text="Tank har rester af %s - rens den først"/>
+		<text name="sps_chemHudWashout" text="Vand / Skyl"/>
+		<text name="sps_chemHudWater" text="Vand"/>
+		<text name="sps_chemHudWashing" text="Skyller %s"/>
+		<text name="sps_chemHudTarget" text="Mål"/>
+		<text name="sps_chemHudConc" text="Koncentrat"/>
+		<text name="sps_chemHudMix" text="Mix"/>
+		<text name="sps_chemHudAddWater" text="Tilføj vand"/>
+		<text name="sps_chemHudAddConc" text="Tilføj koncentrat"/>
+		<text name="input_SPS_CHEM_WASHOUT" text="Sprøjte skylning"/>
+		<text name="action_spsChemWashout" text="skyller sprøjte (rindende %d af %d)"/>
+		<text name="action_spsChemWashoutStop" text="Stop Skylning"/>
+		<text name="action_sprayerDirLoadRinse" text="Retning: Fyld skylle tank"/>
+		<text name="sps_settingsChemRinses" text="    renser skyller"/>
+		<text name="sps_settingsChemRinsesTooltip" text="Hvor mange skylninger en sprøjte kræver, før tanken anses for at være ren (hver skylning skal tømmes ud, før den næste påbegyndes)1"/>
+		<text name="sps_settingsWashoutValve" text="    Skylle Stations Ventil"/>
+		<text name="sps_settingsWashoutValveTooltip" text="Automatisk: Stationens ventil følger skyllecyklussen samt sprøjtens indstillinger for påfyldning/tømning. Manuelt: Spilleren betjener ventilen ved stationen (rent vand ind / beskidt vand ud), og skylleprocessen afventer denne handling.."/>
+		<text name="sps_settingsWashoutValveAuto" text="Automatisk"/>
+		<text name="sps_settingsWashoutValveManual" text="Manuel"/>
+		<text name="warning_spsWashClean" text="Tanken er ren - ingen skylning påkrævet"/>
+		<text name="warning_spsWashChemIn" text="Tøm tanken først (den indeholder %s)"/>
+		<text name="warning_spsWashDrain" text="Tøm først skyllevandet: sprøjt det ud, eller pump det væk."/>
+		<text name="warning_spsWashField" text="Udskylning på en mark eller ved et udskylningssted"/>
+		<text name="warning_spsWashFold" text="Fold bommen ud først"/>
+		<text name="warning_spsWashWaterTank" text="Skylletanken behøver %d l af vand"/>
+		<text name="warning_spsWashWaterPipe" text="Tilslut en skyllestation, eller tilsæt først %d l rent vand til tanken via et rør."/>
+		<text name="warning_spsWashContam" text="Ikke ren: Der er rester af %s i den nye blanding – det kan skade afgrøde"/>
+		<text name="sps_washDlgTitle" text="Skyller sprøjte"/>
+		<text name="sps_washDlgNext" text="Skylling %d af %d færdig. Start den næste skylning?"/>
+		<text name="sps_washDlgNextYes" text="Næste skyling"/>
+		<text name="sps_washDlgFold" text="FOld Bommen"/>
+		<text name="sps_washDlgClean" text="Skylling er færdig - Tanken er ren. Fold bommen?"/>
+		<text name="sps_washDlgLeave" text="Lade den være"/>
+		<text name="sps_chemHudRinse" text="Skyller %d of %d"/>
+		<text name="sps_chemHudPhasePrep" text="udfolder Bommen"/>
+		<text name="sps_chemHudPhaseTank" text="Skyller tanken"/>
+		<text name="sps_chemHudPhaseBoom" text="skyller bommen"/>
+		<text name="sps_chemHudPhaseFinal" text="Side skyl af tanken"/>
+		<text name="sps_chemHudPhaseDrain" text="skyller vandet ud af dyserne"/>
+		<text name="sps_chemHudPhaseReturn" text="Beskidt vand tilbage til skyllestation"/>
+		<text name="sps_chemHudStation" text="Skyllestation"/>
+		<text name="sps_chemHudValveClean" text="Ventil: Rent vand ind"/>
+		<text name="sps_chemHudValveDirty" text="Ventil: beskidt vand ud"/>
+		<text name="sps_chemHudValveManual" text="(Sættes manuelt)"/>
+		<text name="action_spsWashValveClean" text="Station ventil: rent vand ind"/>
+		<text name="action_spsWashValveDirty" text="Station ventil: beskidt vand ud"/>
+		<text name="warning_spsWashValveClean" text="Sæt Skyllestationens ventil til rent vand ind"/>
+		<text name="warning_spsWashValveDirty" text="Sæt Skyllestationens ventil til beskidt vand ud"/>
+		<text name="sps_chemHudDrainPaused" text="Pause - Tryk Skyl"/>
+		<text name="sps_chemHudRinsesDone" text="Skylling færdig"/>
+		<text name="sps_chemHudPoorRinse" text="Dårlig skylning – skyl grundigt, og gør det igen"/>
+		<text name="sps_chemHudResidue" text="stadig lidt rester tilbage"/>
+		<text name="sps_chemHudRinseTank" text="Skyl Tank"/>
+		<text name="sps_chemHudEmptyClean" text="Tom - Ren"/>
+		<text name="sps_chemHudPipeFills" text="Rørfyldninger"/>
+		<text name="sps_chemHudMainTank" text="Hoved tank"/>
+		<text name="sps_chemHudContam" text="%s rester i mixet"/>
+		<text name="sps_chemBandWeak" text="For svag"/>
+		<text name="sps_chemBandGood" text="God"/>
+		<text name="sps_chemBandStrong" text="Stærk"/>
+		<text name="sps_chemBandDouble" text="Dobbelt dosis"/>
+		<text name="sps_chemBandScorch" text="Svie"/>
+		<text name="sps_chemBandFlatten" text="Afgrøde dræber"/>
+		<text name="sps_chemInfoMix" text="Mix styrke"/>
+		<text name="sps_chemInfoConc" text="Koncentrat"/>
+		<text name="warning_spsChemWeak" text="Blandingen er for svag – intet er påført; tilsæt koncentrat, eller kør en tur mere."/>
+		<text name="warning_spsChemScorch" text="Blandingen er alt for stærk – afgrøden er svedet"/>
+		<text name="warning_spsChemKill" text="Blandingen er alt for stærk – afgrøden bliver ødelagt"/>
+		<text name="warning_spsChemContamDamage" text="Rester af %s i blandingen skader afgrøden – skyl ud"/>
+		<text name="sps_settingsHoseDirt"			text="Slange er beskidt"/>
+		<text name="sps_settingsHoseDirtTooltip"	text="Ja: De fysiske rør samler snavs, mens de er i brug eller ligger og flyder (vask dem med regnvand eller en højtryksrenser). Nej: Rørene bliver aldrig beskidte; hvis du skifter til Nej, bliver alle rør renset én gang.."/>
+		<text name="sps_settingsHoseDirtSpeed"		text="    SLange beskidt rate"/>
+		<text name="sps_settingsHoseDirtSpeedTooltip"	text="Hvor hurtigt de fysiske rør bliver beskidte: 1x = rørets egen hastighed, 0,25x = fire gange langsommere, 3x = tre gange hurtigere."/>
+		<text name="sps_settingsSpill"				text="Slange er utæt"/>
+		<text name="sps_settingsSpillTooltip"		text="Ja: Et fysisk rør, hvis frie ende ligger på jorden, tæller som værende tilsluttet – åbn tankvognens ventil, og gylle løber ud på jorden og danner en pyt (for at ventilerne kan fungere, skal røret ligge inden for 1,5 m fra jorden). Nej: Ventilen forbliver lukket, indtil røret er tilsluttet.."/>
+		<text name="sps_pipeModeTitle" 	text="GylleSlangesystem – vælg dit Slangesystem"/>
+		<text name="sps_pipeModeQuestion" 	text="Hvilket rørsystem vil du bruge i dette spil?&#xA;&#xA;ORIGINAL: Læg og tilslut rør ved koblinger, kæder, dyser og vand-/mælkeledninger, præcis som før.&#xA;FYSISK (nyt): Køb rør i butikken, og bær dem med hænderne; det oprindelige system til udlægning og tilslutning er slået fra.&#xA;&#xA;De to systemer kan ikke bruges samtidig. Du kan ændre dette senere under Indstillinger > Fysiske rør.."/>
+		<text name="sps_pipeModeExisting" 	text="Dette save har allerede %s."/>
+		<text name="sps_pipeModeCounts" 	text="%d udlagt(e) rørstreng(e), %d monteret/monterede kobling(er), %d sprøjterør, %d vand-/mælkerør"/>
+		<text name="sps_pipeModeBtnPhysical" 	text="Fysiske Slanger"/>
+		<text name="sps_pipeModeBtnOriginal" 	text="Original system"/>
+		<text name="sps_pipeModeWarnTitle" 	text="ADVARSEL - Skifter til fysiske Slanger"/>
+		<text name="sps_pipeModeWarnText" 	text="Skift til de nye fysiske rør FJERNER alle rør, der er lagt eller forbundet med det oprindelige system i dette spil (%s), og slår det oprindelige forbindelsessystem FRA – selv midt i et spil. De fjernede rør kan ikke gendannes.&#xA;&#xA;Vil du skifte til fysiske rør nu?"/>
+		<text name="sps_pipeModeBtnSwitch" 	text="Skift og fjern slanger"/>
+		<text name="sps_pipeModeBtnKeep" 	text="Behold originale"/>
+		<text name="sps_pipeModeWarnOrigTitle" 	text="ADVARSEL - Skifter til Original System"/>
+		<text name="sps_pipeModeWarnOrigText" 	text="Hvis du skifter tilbage til det oprindelige system, fjernes alle fysiske rør og flytbare dockingstationer i dette spil (%s), og de fysiske rør slås fra – selv midt i et spil. De fjernede rør og stationer kan ikke gendannes.&#xA;&#xA;Vil du skifte til det oprindelige system nu?"/>
+		<text name="sps_pipeModePhysCounts" 	text="%d fysisk(e) rør, %d tilproppet(e) ende(r), %d placeret på stativer, %d dockingstation(er)"/>
+		<text name="sps_pipeModeBtnKeepPhysical" 	text="Behold fysiske slanger"/>
+		<text name="action_spsAddIbc" 					text="Hold: Tilføj IBC" />
+
+		<!-- Separator -->
+		<text name="input_SPS_TOGGLE_SEPARATOR"		text="Mixer Start/Stop" />
+		<text name="input_SPS_SEPARATOR_TIGHTNESS"	text="Mixer Skrue Stramhed" />
+		<text name="action_spsSeparatorOn"			text="Mixer: START" />
+		<text name="action_spsSeparatorOff"			text="Mixer: STOP" />
+		<text name="action_spsSeparatorTightness"	text="Skrue Stramhed: %d%%" />
+		<text name="warning_spsSepNoPipes"			text="Mixer: tilslut indløbs- og udløbsrør" />
+		<text name="warning_spsSepNoInPipe"			text="Mixer: tilslut indløbsslange (Gylle Kilde)" />
+		<text name="warning_spsSepNoOutPipe"		text="Mixer: tilslut udløbsslange (Gylle Retur)" />
+		<text name="warning_spsSepSourceEmpty"		text="Mixer: Gylle kilde er tom" />
+		<text name="warning_spsSepSourceThick"		text="Mixer: Gyllen er for tyk – tilsæt vand" />
+		<text name="warning_spsSepOutputFull"		text="Mixer: Møj Dynge er fuld" />
+		<text name="warning_spsSepReturnFull"		text="Mixer: Destinationen for returgylle er fuld" />
+		<text name="info_spsSeparatorRunning"		text="Gylle mixer omkostninger" />
+		<text name="sps_infoSepBunker"            text="Bunker" />
+		<text name="sps_infoSepManure"           text="Møj" />
+		<text name="sps_infoSepSource"            text="Kilde" />
+		<text name="sps_infoSepReturn"            text="Retur" />
+		<text name="sps_infoSepStatus"            text="Status" />
+		<text name="sps_infoSepRunning"           text="Kører" />
+		<text name="sps_infoSepStopped"           text="Stoppet" />
+		<text name="sps_infoSepIntake"            text="Indløb" />
+		<text name="sps_infoSepSolids"            text="Fast" />
+		<text name="sps_infoSepNoPipe"            text="Ingen slange" />
+		<text name="sps_infoSepUnknown"           text="-" />
+		<text name="warning_spsSepNoDm"				text="Mixer: er ikke mere tørt stof - stoppet indtil der ankommer frisk gylle" />
+
+		<!-- Buying station -->
+		<!-- Buying station -->
+		<text name="action_spsBuyStationSwitch"		text="Køber: %s - skift til %s" />
+		<text name="action_spsTankSwitch"		text="Tank %s (%s) - Skift til tank %s (%s)" />
+		<!-- Farm liquid lanes: animal water in / milk out (1.0.1.8) -->
+		<text name="sps_laneWater"						text="Vand" />
+		<text name="sps_laneMilk"						text="Mælk" />
+		<text name="action_spsWaterFlowOn"				text="Vand: KØRER" />
+		<text name="action_spsWaterFlowOff"				text="Vand: STOPPET" />
+		<text name="action_spsMilkFlowOn"				text="Mælk: KØRER" />
+		<text name="action_spsMilkFlowOff"				text="Mælk: STOPPET" />
+		<text name="warning_spsAnimalWaterOnly"			text="Kun vand kan pumpes frem til dyrene." />
+		<text name="warning_spsAnimalWaterEmpty"		text="Tanken er tom" />
+		<text name="warning_spsMilkOnly"				text="Kun mælk passerer gennem denne forbindelse" />
+		<text name="warning_spsMilkBarnEmpty"			text="Der er ikke noget mælk i tanken" />
+		<text name="warning_spsPipeInWay"				text="Slange i vejen" />
+		<text name="warning_spsLiquidTankFull"			text="Tanken er fuld" />
+		<text name="warning_spsLiquidBarnFull"			text="Drikkevand er fuld" />
+		<text name="warning_spsLiquidDirectionFixed"	text="Retningen er fastlåst ved denne forbindelse" />
+		<!-- [SPS 1.0.1.8] physical pipes: fitting valves + tanker-to-tanker transfer -->
+		<text name="action_spsFittingValveOpen"		text="Åben Ventil" />
+		<text name="action_spsFittingValveClose"		text="Luk Ventil" />
+		<text name="warning_spsFittingValveClosed"		text="Åbn først ventilerne ved begge tilslutninger." />
+		<text name="warning_spsCloseValveFirst"		text="Luk ventilen, før røret kobles fra." />
+		<!-- [SPS 1.0.2.1] dosing bowser (SPSM_Dosing) -->
+		<text name="sps_doseIbcLine"	text="IBC %d: %s, %d l, ventil %s" />
+		<text name="sps_doseValveOpen"	text="Åben" />
+		<text name="sps_doseValveClosed"	text="Lukket" />
+		<text name="sps_doseEmpty"	text="Tom" />
+		<text name="sps_doseFittingIbc"	text="IBC %d" />
+		<text name="sps_doseFittingWater"	text="Vand ind" />
+		<text name="sps_doseFittingOut"	text="Til Sprøjte" />
+		<text name="warning_spsDoseOneChemical"	text="Andet kemikalie: Luk først ventilen på den anden IBC-beholder." />
+		<text name="warning_spsDoseNoWater"	text="Intet vand i tankvognen til at blande med" />
+		<text name="warning_spsDoseWaterInOnly"	text="Dette indløb er kun til vand" />
+		<text name="warning_spsDoseDoorClosed"	text="Åbn bagdørerne først" />
+		<text name="action_spsDoseSource"	text="Kilde: %s" />
+		<text name="sps_doseSrcWater"	text="Vand" />
+		<text name="sps_doseSrcIbc"	text="IBC %d: %s" />
+		<text name="sps_doseSrcAuto"	text="Auto mix: %s + Vand" />
+		<text name="sps_doseSrcAutoNone"	text="Auto mix (Ingen IBC tank tilkoblet)" />
+		<text name="sps_doseNotConnected"	text="Ikke tilkoblet" />
+		<text name="warning_spsDoseIbcValve"	text="Åbn IBC-ledningsventilen førstt" />
+		<text name="warning_spsDoseIbcMissing"	text="Den valgte IBC er ikke tilsluttet eller er tom" />
+		<text name="action_spsRemoveEmpty"	text="Fjern tomme %s" />
+		<text name="action_spsFillTub"	text="Fyld %s fra %s" />
+		<text name="action_spsSiloFillStart"	text="Fyld %s (%s)" />
+		<text name="action_spsSiloFillStop"	text="Stop fyldning %s" />
+		<text name="sps_siloFillIbcFull"	text="IBC er fuld" />
+		<text name="sps_siloFillSiloEmpty"	text="Silo tank er fuld" />
+		<text name="sps_siloFillWrongProduct"	text="IBC'en kan ikke modtage dette produkt" />
+		<text name="sps_siloFillNoAccess"	text="Adgang forbudt til denne silo" />
+		<text name="sps_siloFillBuyStation"	text="En IBC kan ikke fyldes fra en indkøbsstation." />
+		<text name="warning_spsSiloValveClosed"	text="Åbn ventil på silo først" />
+		<text name="sps_tubFillSourceEmpty"	text="%s er tom" />
+		<text name="sps_tubFillTubFull"	text="%s er fuld" />
+		<text name="sps_tubFillWrongProduct"	text="%s kan ikke modtage %s" />
+		<text name="sps_removeEmptyTitle"	text="Fjern tom beholder" />
+		<text name="sps_removeEmptyAsk"	text="Vil du fjerne dette tomme %s permanent? Det refunderes ikke.." />
+		<text name="sps_laneTransfer"					text="Tanker til tanker" />
+		<text name="sps_laneBowserToTanker"				text="Bowser til tanker" />
+		<text name="sps_laneTankerToBowser"				text="Tanker til bowser" />
+		<text name="warning_spsTransferOtherEmpty"		text="Den anden tank er tom" />
+		<text name="warning_spsTransferOtherFull"		text="Den anden tank er fuld" />
+		<text name="warning_spsTransferType"			text="Der er en anden væske i denne tank" />
+		<text name="warning_spsTransferPumping"		text="Den anden tank pumpes fra allerede" />
+		<text name="sps_laneSprayer"					text="Sprøjte kilde" />
+		<text name="shopItem_spsCowBarnMedium"		text="Ko stald medium (SPS)" />
+		<text name="function_spsCowBarnMedium"		text="Rudolf Hörmann-kostalden i mellemstørrelse er udstyret med tre rørforbindelser: til gylle, mælk og drikkevand. Vandforsyningen her er på hele 35.000 liter, så køerne skal vandes via rørledninger eller en vogn.." />
+		<!-- [SPS 1.0.1.8] bought pipe shop item -->
+		<text name="shopItem_spsHose"			text="SPS Slange" />
+		<text name="typeDesc_spsHose"			text="Slange" />
+		<text name="function_spsHose"			text="Et fysisk rør. Vælg det i butikken: gylle (140 mm), vand eller mælk (80 mm), 4 m eller 6 m – og til gylle kan du vælge endestykkerne (hun/han, hun/hun eller han/han). Tag fat i det (venstre musetast), før en ende hen til en kobling, og tryk på højre musetast for at koble det til. Højreklik på en tilkoblet ende for at tage den løs og få den i hånden; venstreklik på et tilkoblet rør for at slippe det. Gyllerør kan tildeles en farve. Farven fastlåses efter køb – sælg røret for at ændre den.." />
+		<text name="spsHose_slurry"			text="SPS Gylle slange 140 mm" />
+		<text name="spsDockingStation_name"		text="SPS Docking Station" />
+		<text name="function_spsDockingStation"	text="En flytbar tilkoblingsstander. Bær den (brug venstre musetast), og placer den, hvor du har brug for den. Tilslut et rør til dens kobling, og før derefter en tankbåds påfyldningsarm ind i gummimanchetten for at foretage påfyldning gennem røret.." />
+		<text name="typeDesc_spsDockingStation"	text="Docking station" />
+		<text name="configuration_spsRamp" text="Rampe" />
+		<text name="spsHose_FM"				text="Hun / han ender" />
+		<text name="spsHose_FF"				text="Hun / hun ender" />
+		<text name="spsHose_MM"				text="Han / han ender" />
+		<text name="spsHose_WATER"			text="SPS Vand slange 80 mm" />
+		<text name="spsHose_MILK"			text="SPS Mælke slange 80 mm" />
+		<text name="spsHose_slurry_long"		text="SPS Gylle slange 140 mm (6 m)" />
+		<text name="spsHose_WATER_long"		text="SPS Vandslange 80 mm (6 m)" />
+		<text name="spsHose_MILK_long"		text="SPS Mælkeslange 80 mm (6 m)" />
+		<text name="configuration_spsPipeType"	text="slange" />
+		<text name="configuration_spsPipeLength"	text="Længde" />
+		<text name="configuration_spsPipeEnds"	text="Ender (Gylle slange)" />
+		<text name="spsPipe_typeSlurry"		text="Gylle slange 140 mm" />
+		<text name="spsPipe_typeWater"		text="Vanddslange 80 mm" />
+		<text name="shopItem_spsBowserPipe"		text="550 Bowser slange" />
+		<text name="function_spsBowserPipe"		text="550 Vand/Kemi Bowser's egne slanger (Fysisk slange mode). Sugeslange: Tilslut den ene ende til vandindløbet på vandvognen, placer den anden ende i en flod eller en dam, og start pumpen for at fylde tanken. Lille vandslange: Forbinder vandvognens indløb med vandtilslutningen på en sprøjte eller tankvogn. Skylleslange: Tilsluttes vandvognens udløb; pumpen tømmer tanken ud gennem slangen. Slangerne passer kun til denne vandvogn.." />
+		<text name="spsBowserPipe_suction"		text="Sugeslange (vandførende)" />
+		<text name="spsBowserPipe_wash"		text="Vaskeslange" />
+		<text name="spsBowserPipe_small"		text="lille vandslange (sprøjter / tankvogne)" />
+		<text name="warning_spsBowserEndNotInWater"		text="Læg først enden af ​​sugeslangen ned i vandet." />
+		<text name="shopItem_spsSpillPipe"		text="Vandudløbsrør" />
+		<text name="function_spsSpillPipe"		text="Kort tud til en tankvogns gyllekobling eller den frie ende af et gyllerør. Flytter udløbet væk fra tankvognen, så vandet lettere løber ned i et drikketrug." />
+		<text name="shopItem_spsCage"		text="Vand si" />
+		<text name="function_spsCage"		text="Si-kurv til en rørende, der ligger i en sø, en å eller en dam. Et rør kan kun suge vand, hvis der er monteret en kurv på den frie ende, og denne befinder sig under vandoverfladen; ved udpumpning af vand er en kurv ikke nødvendig. Lille kurv: til 80 mm vand- og mælkerør (passer til begge ender). Stor kurv: til han-enden af ​​et gyllerør. Bring den hen til rørenden, og kobl den på, ligesom man ville koble et andet rør på." />
+		<text name="spsCage_small"		text="Lille si (Vand / mælk slange)" />
+		<text name="spsCage_large"		text="Stor si (gylle slange,  han)" />
+		<text name="warning_spsAddCage"		text="Monter en vand si på slangen først" />
+		<text name="action_spsCageStow"		text="Hæng vandsi på holderen %d" />
+		<text name="action_spsEngineOn"		text="Start motor" />
+		<text name="action_spsEngineOff"		text="Stop motor" />
+		<text name="action_spsPhysStowBowser"		text="opbevar %s holder" />
+		<text name="warning_spsBowserInletValve"		text="Åbn indløsventilen først(R på pumpen)" />
+		<text name="warning_spsWashHoldEnd"		text="Saml vaskeslangen op for at skylle" />
+		<text name="action_spsLaySuction"		text="Læg sugeslange her" />
+		<text name="action_spsPickupSuction"		text="fjern sugeslange" />
+		<text name="action_spsReleaseSuction"		text="frigør sugeslange" />
+		<text name="action_spsReturnSuction"		text="Læg sugeslange tilbage" />
+		<text name="action_spsTakeSuction"		text="Tag sugeslange" />
+		<text name="action_spsTakeWash"		text="Tag vaskeslange" />
+		<text name="action_spsReturnWash"		text="Læg vaskeslange fra dig" />
+		<text name="warning_spsSuctionReach"		text="For langt fra tankanlægget til sugeslangen" />
+		<text name="action_spsLancePourOn"		text="Begynd at hælde fra slangen" />
+		<text name="action_spsLancePourOff"		text="Stop med at hælde" />
+		<text name="warning_spsLancePour"		text="Højreklik, mens du holder slangeenden i hånden, for at starte hældningen." />
+		<text name="warning_spsWashEngineFirst"		text="Start motoren (B) før du tager vaskeslangen" />
+		<text name="spsPipe_typeMilk"		text="Mælkeslange 80 mm" />
+		<text name="spsPipe_length4"			text="4 m" />
+		<text name="spsPipe_length6"			text="6 m" />
+		<text name="spsColor_green"			text="Grøn" />
+		<text name="spsColor_blue"			text="Blå" />
+		<text name="spsColor_brown"			text="Brun" />
+		<text name="spsColor_black"			text="Sort" />
+
+        <!-- [SPS 1.0.1.8] player-drawn water courses (building screen, Landscaping > SPS Water) -->
+        <text name="construction_tab_spsWater" text="SPS Vand" />
+        <text name="shopItem_spsWaterCourseDraw" text="Tegn vand rute" />
+        <text name="function_spsWaterCourseDraw" text="Tegn en ring omkring en sø eller flod, så SPS-tankvogne kan hente vand fra den. Klik først på vandet (for at fastlægge niveauet), klik derefter på markører langs bredden, og klik på den første markør for at lukke ringen.." />
+        <text name="shopItem_spsWaterCourseRemove" text="Fjern vand rute" />
+        <text name="function_spsWaterCourseRemove" text="Fjern en vand rute du oprettede tidligere." />
+        <text name="sps_waterCourse_defaultName" text="Vand rute %d" />
+        <text name="sps_waterCourse_namePrompt" text="Navn på denne vand rute" />
+        <text name="sps_waterCourse_hintClickWater" text="Klik først på vandet – det fastlægger vandstanden." />
+        <text name="sps_waterCourse_clickWaterFirst" text="Intet vand her – klik på vandet først" />
+        <text name="sps_waterCourse_levelSet" text="Vandstanden er indstillet – klik nu på markører langs bredden" />
+        <text name="sps_waterCourse_complete" text="Vand rute komplet" />
+        <text name="sps_waterCourse_cancelled" text="Vand Rute afbrudt" />
+        <text name="sps_waterCourse_removed" text="Vand rute fjernet" />
+        <text name="sps_waterCourse_removeConfirm" text="Fjern vand rute '%s'?" />
+        <text name="sps_waterCourse_noneOnMap" text="Der er ingen vand ruter i dette kort" />
+        <text name="sps_waterCourse_tooFewPoints" text="Mindst 3 markører er nødvendigt" />
+        <text name="sps_waterCourse_tooManyPoints" text="alt for mange markører (256 max)" />
+        <text name="sps_waterCourse_edgeTooShort" text="for tæt på den sidste markør" />
+        <text name="sps_waterCourse_tooSmall" text="Ringen er for lille" />
+        <text name="sps_waterCourse_crossing" text="Linien vil krydse ringen" />
+        <text name="sps_waterCourse_actionClickWater" text="Klik på vandet (sæt level)" />
+        <text name="sps_waterCourse_actionPlace" text="Placer markør" />
+        <text name="sps_waterCourse_actionClose" text="Luk Ringen" />
+        <text name="sps_waterCourse_actionRemoveLast" text="Fjern sidste markør" />
+        <text name="sps_waterCourse_actionRemoveLevel" text="fjern vand punkt" />
+        <text name="sps_waterCourse_actionRemove" text="fjern denne vand rute" />
+        <text name="shopItem_spsPtoPump"		text="SPS PTO Gylle Pumpe" />
+        <text name="shopItem_spsTowerMixer"		text="SPS omrører" />
+        <text name="function_spsTowerMixer"		text="En traktordrevet gylleomrører monteret på et sammenklappeligt tårn. Sænk støttebenene, fold armen ind i gyllebeholderen, og omrør gyllen ved hjælp af kraftudtaget; et rør fra pumpen fører den omrørte gylle over i en gyllevogn.." />
+        <text name="sps_hudPipeFlow"		text="slange gennemløb" />
+        <text name="input_SPS_FREE_PIPE"		text="frigør slange" />
+	   
+	   <!-- [SPS MKS8 2026-11-10] lane door, tank choice, tube stow -->
+        <text name="action_spsLaneDoorOpen"		text="Åbn dør" />
+        <text name="action_spsLaneDoorClose"	text="Luk dør" />
+        <text name="warning_spsLaneDoorFirst"	text="åbn døren først" />
+        <text name="action_spsLaneTank"			text="Tank: %s" />
+        <text name="sps_tankN"					text="tank %d" />
+        <text name="sps_tankEmpty"				text="tom" />
+        <text name="sps_chemHudTanks"				text="Tanke" />
+        <text name="action_spsPhysTakeTube"		text="fjern slangen fra tuden" />
+        <text name="sps_mks8DoorOpen"			text="åbn bagdør" />
+        <text name="sps_mks8DoorClose"			text="luk bag dør" />
+        <text name="sps_mks8TankFront"			text="front tank" />
+        <text name="sps_mks8TankRear"			text="bagerst tank" />
+        <text name="sps_mks8DualTankName"		text="MKS 8 Dual Tank SPS" />
+        <text name="sps_mks8DualTankFunction"	text="2 4,000 l tanke (vand, mælk, kemikaler - hver for sig), én SPS-fitting bag bagdøren, to korte rør i siderørene (tag fat i enden, gå baglæns)." />
+        <!-- 1.0.2.3 -->
+        <text name="shopItem_spsWaterTank01Storage" text="Vandtank (Lille, Lager, SPS)" />
+        <text name="shopItem_spsWaterTank01Supply" text="Vandtank (Lille, Betalt Forsyning, SPS)" />
+        <text name="shopItem_spsWaterTank02Supply" text="Vandtank (Stor, Betalt Forsyning, SPS)" />
+        <text name="shopItem_spsWaterTank02Storage" text="Vandtank (Stor, Lager, SPS)" />
+        <text name="shopItem_spsWindPumpWater" text="Vindpumpe (Gratis Vand, SPS)" />
+        <text name="sps_laneWaterTank" text="Vandtank" />
+        <text name="action_spsICWaterValveOpen" text="Åbn vandventilen" />
+        <text name="action_spsICWaterValveClose" text="Luk vandventilen" />
+        <text name="action_spsICValveOpen" text="Åbn ventilen" />
+        <text name="action_spsICValveClose" text="Luk ventilen" />
+        <text name="action_spsICMilkValveOpen" text="Åbn mælkeventilen" />
+        <text name="action_spsICMilkValveClose" text="Luk mælkeventilen" />
+        <text name="warning_spsWaterTankEmpty" text="Vandtanken er tom" />
+        <text name="warning_spsWaterTankFull" text="Vandtanken er fuld" />
+        <text name="warning_spsWaterTankWaterOnly" text="Der kan kun pumpes vand i vandtanken" />
+        <text name="action_spsCloseClamp" text="Luk klemmen" />
+        <text name="action_spsOpenClamp" text="Åbn klemmen" />
+        <text name="warning_spsOpenClampFirst" text="Åbn klemmen, før slangen tages af" />
+        <text name="warning_spsHangersHoldPipe" text="Tag slangerne af disse holdere først" />
+        <text name="warning_spsSprayerValveClosed" text="Åbn ventilen ved sprøjten først" />
+        <text name="warning_spsSprayerNoWater" text="Kemikalie mixing (sprøjter) er slået fra: denne slange flytter kun vand" />
+</texts>
+</l10n>

@@ -311,8 +311,17 @@ function SPSCouplerAnimator.play(inst, direction)
     if inst.isVanilla then
         -- Engine-managed: AnimatedVehicle progresses it, update() stays a no-op.
         inst.playing = false
-        if inst.vehicle.playAnimation ~= nil then
-            inst.vehicle:playAnimation(inst.animName, direction, nil, true)
+        local v = inst.vehicle
+        if v.playAnimation ~= nil then
+            -- [SPS 1.0.2.2] 2026-12-13 already resting at the end this play runs to: nothing to do. AnimatedVehicle
+            -- starts a STOPPED animation from the far end (playAnimation: animTime = speed > 0 and 0 or 1), so asking a
+            -- closed valve to "close" (every connect / disconnect does) flicked it open and swung it shut again
+            -- (William, Profi II: clicking the clamp "is also part working the valve").
+            if v.getIsAnimationPlaying ~= nil and v.getAnimationTime ~= nil and not v:getIsAnimationPlaying(inst.animName) then
+                local at = v:getAnimationTime(inst.animName) or 0
+                if (direction > 0 and at >= 0.999) or (direction < 0 and at <= 0.001) then return end
+            end
+            v:playAnimation(inst.animName, direction, nil, true)
         end
         return
     end

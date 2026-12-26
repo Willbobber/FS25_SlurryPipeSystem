@@ -125,6 +125,21 @@
         <text name="function_spsSprayerSilo"        text="Four separate liquid tanks behind one SPS pipe connection. Walk into the switch box to choose the tank; any liquid fertiliser or herbicide, each tank locks to what it holds until empty. Pipe-only: no drive-under loading." />
         <text name="shopItem_spsWashoutStation"     text="Sprayer Washout Station (SPS)" />
         <text name="function_spsWashoutStation"     text="A grated washout bay with an 80 mm hose fitting. Connect a sprayer's water hose and set it to unload: the rinse water from a washout goes down the grate and is treated away over time. A sprayer can also draw rinse water back out of it." />
+        <text name="shopItem_spsWaterTank01Storage" text="Water Tank (Small, Storage, SPS)" />
+        <text name="shopItem_spsWaterTank01Supply" text="Water Tank (Small, Paid Supply, SPS)" />
+        <text name="shopItem_spsWaterTank02Supply" text="Water Tank (Large, Paid Supply, SPS)" />
+        <text name="shopItem_spsWaterTank02Storage" text="Water Tank (Large, Storage, SPS)" />
+        <text name="shopItem_spsWindPumpWater" text="Wind Pump (Free Water, SPS)" />
+        <text name="sps_laneWaterTank" text="Water tank" />
+		<text name="action_spsICWaterValveOpen"		text="Open the water valve" />
+		<text name="action_spsICWaterValveClose"		text="Close the water valve" />
+		<text name="action_spsICValveOpen"		text="Open the valve" />
+		<text name="action_spsICValveClose"		text="Close the valve" />
+		<text name="action_spsICMilkValveOpen"		text="Open the milk valve" />
+		<text name="action_spsICMilkValveClose"		text="Close the milk valve" />
+        <text name="warning_spsWaterTankEmpty" text="The water tank is empty" />
+        <text name="warning_spsWaterTankFull" text="The water tank is full" />
+        <text name="warning_spsWaterTankWaterOnly" text="Only water can be pumped into the water tank" />
 		
 		<!-- Water -->
 		<text name="warning_spsPipeTooShort"			text="Pipe too short (minimum 2m)" />
@@ -368,6 +383,7 @@
 		<text name="warning_spsAnimalWaterEmpty"		text="Tank is empty" />
 		<text name="warning_spsMilkOnly"				text="Only milk passes through this connection" />
 		<text name="warning_spsMilkBarnEmpty"			text="The barn has no milk to collect" />
+		<text name="warning_spsPipeInWay"				text="Pipe in the way" />
 		<text name="warning_spsLiquidTankFull"			text="Tank is full" />
 		<text name="warning_spsLiquidBarnFull"			text="Drinking water is full" />
 		<text name="warning_spsLiquidDirectionFixed"	text="Direction is fixed at this connection" />
@@ -376,6 +392,10 @@
 		<text name="action_spsFittingValveClose"		text="Close valve" />
 		<text name="warning_spsFittingValveClosed"		text="Open the valves at both fittings first" />
 		<text name="warning_spsCloseValveFirst"		text="Close the valve before unplugging the pipe" />
+		<text name="action_spsCloseClamp" text="Close the clamp" />
+		<text name="action_spsOpenClamp" text="Open the clamp" />
+		<text name="warning_spsOpenClampFirst" text="Open the clamp before taking the pipe off" />
+		<text name="warning_spsHangersHoldPipe" text="Take the pipes off these hangers first"/>
 		<!-- [SPS 1.0.2.1] dosing bowser (SPSM_Dosing) -->
 		<text name="sps_doseIbcLine"	text="IBC %d: %s, %d l, valve %s" />
 		<text name="sps_doseValveOpen"	text="open" />
@@ -406,6 +426,8 @@
 		<text name="sps_siloFillNoAccess"	text="No access to this silo" />
 		<text name="sps_siloFillBuyStation"	text="An IBC cannot be filled from a buying station" />
 		<text name="warning_spsSiloValveClosed"	text="Open the valve at the silo first" />
+		<text name="warning_spsSprayerValveClosed"	text="Open the valve at the sprayer first" />
+		<text name="warning_spsSprayerNoWater" text="Chem Mixing (sprayers) is off: this hose moves water only" />
 		<text name="sps_tubFillSourceEmpty"	text="%s is empty" />
 		<text name="sps_tubFillTubFull"	text="%s is full" />
 		<text name="sps_tubFillWrongProduct"	text="%s cannot take %s" />
@@ -449,6 +471,8 @@
 		<text name="spsBowserPipe_wash"		text="Wash hose" />
 		<text name="spsBowserPipe_small"		text="Small water hose (sprayer / tanker)" />
 		<text name="warning_spsBowserEndNotInWater"		text="Lay the suction pipe's end in the water first" />
+		<text name="shopItem_spsSpillPipe"		text="Water Spill Pipe" />
+		<text name="function_spsSpillPipe"		text="Short spout for a tanker's slurry coupler or the free end of a slurry pipe. Moves the outlet away from the tanker so water pours into a trough more easily." />
 		<text name="shopItem_spsCage"		text="Water Cage" />
 		<text name="function_spsCage"		text="Strainer cage for a pipe end lying in a lake, river or pond. A pipe only draws water with a cage fitted on its free end and the cage under the surface; pushing water out needs none. Small cage: 80 mm water and milk pipes, either end. Large cage: the male end of a slurry pipe. Carry it to the pipe end and join it like another pipe." />
 		<text name="spsCage_small"		text="Small cage (water / milk pipe)" />

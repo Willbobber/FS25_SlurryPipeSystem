@@ -81,11 +81,13 @@
                   <Shape name="clampHandle02" translation="-0.0144154 0.0155911 -0.0473197" shapeId="4" kinematic="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" clipDistance="150" nodeId="127" castsShadows="false" receiveShadows="false" materialIds="73,69">
                     <Shape name="clampHandle03" translation="-0.00180537 -0.0360379 0.114318" shapeId="5" kinematic="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" clipDistance="150" nodeId="128" castsShadows="false" receiveShadows="false" materialIds="73"/>
                   </Shape>
+                  <TransformGroup name="IC_clampHandle" translation="-0.192281 0.284094 0.06896" rotation="15.452 0 0" nodeId="135"/>
                 </Shape>
               </TransformGroup>
               <TransformGroup name="valveHandle" nodeId="129">
                 <Shape name="valveHandle01" translation="0.00130626 0.883888 0.654811" shapeId="6" kinematic="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" clipDistance="150" nodeId="130" castsShadows="false" receiveShadows="false" materialIds="73,68">
                   <Shape name="valveHandle02" translation="-6.52357e-06 0.0128576 -0.130984" shapeId="7" kinematic="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" clipDistance="150" nodeId="131" castsShadows="false" receiveShadows="false" materialIds="73"/>
+                  <TransformGroup name="IC_valveHandle01" translation="0 0.368066 0.0437302" nodeId="136"/>
                 </Shape>
               </TransformGroup>
             </Shape>

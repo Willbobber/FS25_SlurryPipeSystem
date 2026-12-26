@@ -416,6 +416,11 @@ point count and chain length. Several holders in reach: the mouse wheel or `'` `
 stowed pipe to take it off. Stowed pipes save, restore and sync in multiplayer. An explicit
 `<placement node="water01" pipes="WATER MILK"/>` child of `<pipeHolder>` overrides the discovery when needed.
 
+One pipe per place on a rail: slots share a place when the number at the end of their names is the same
+(`slurry01` and `slurryLong01`). When a slot lies on another slot's place and the numbers do not say so, give it
+`position="N"` (1.0.2.3): `<placement node="slurryLong01" pipes="FM FF MM" position="3"/>` uses the place of
+`slurry03`.
+
 ### 7A.1 Docking station holder — `<dockingStationHolders>` (1.0.1.8)
 
 A vehicle can carry the **SPS Docking Station** (the portable docking post from the shop) on a frame, the way a
@@ -927,6 +932,39 @@ warnings); a button on the tractor works the SPS vehicle attached to it.
 | `SPS_PUMPMIXER_VALVE`          | tower mixer valve |
 | `SPS_ENGAGE_AGITATOR`          | fixed lagoon agitator PTO (tractor connected) |
 | `SPS_TOGGLE_ANIMATION_SPRAYER` | sprayer cover (pipe not connected) |
+| `SPS_COUPLER_CLAMP`            | slurry coupler clamp, pipe mode only (see below) |
+| `SPS_COUPLER_VALVE`            | slurry coupler's own manual valve, pipe mode only |
+| `SPS_LIQUID_VALVE`             | 80 mm water / milk fitting's ball valve, pipe mode only |
+
+**Coupler click points (1.0.2.2).** The three coupler functions take `spsCoupling="N"`, the `id` of the
+`<pipeCoupling>` / `<liquidPipeCoupling>` they work (default 1). They only work with bought pipes; with original
+pipes they are blocked and the keys do everything.
+
+```xml
+<interactiveControl posText="Open the clamp" negText="Close the clamp">
+    <function name="SPS_COUPLER_CLAMP" spsCoupling="1"/>
+    <clickPoint node="clamp01Bone_IC01" size="0.04" type="OUTDOOR"/>
+</interactiveControl>
+```
+
+A coupler with an `SPS_COUPLER_CLAMP` click point gets a **hand clamp**:
+
+- a pipe put on the coupler only sits on its in / out node; nothing is connected until the clamp is clicked shut;
+- the pipe can only be taken off by hand once the clamp is clicked open again;
+- a clamp shut with no pipe on it takes no pipe until it is opened;
+- the valve is separate: it can be opened and closed at any time, and an open valve behind an open clamp leaks;
+- driving off with a pipe on pulls it out and opens the clamp.
+
+The in / out nodes may sit on a moving part of the coupler (the Kaweco Profi II SPS has them on the clamp's hook
+bone), so a seated pipe follows the clamp.
+
+**Hidden keys.** Where a click point does a job, and the player's Interactive Control is not switched off, the SPS
+key prompt for that job is hidden: the coupler valve (hold R), the fitting valve (R), a walk-up animation (X), the
+sprayer keys and the cab keys. A player with Interactive Control switched off keeps the prompts, and gets the hand
+clamp on R at the coupler.
+
+**On buildings (1.0.2.3).** The coupler functions also work on a placeable, and SPS adds the click points by
+itself where a building uses the standard SPS coupler or ball valve: see README 03 §10B.
 
 ## 13. Config gating (multi-config vehicles)
 

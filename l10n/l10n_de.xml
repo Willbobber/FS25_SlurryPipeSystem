@@ -125,6 +125,21 @@
         <text name="function_spsSprayerSilo"        text="Vier getrennte Flüssigtanks hinter einem SPS-Rohranschluss. In den Schaltkasten treten, um den Tank zu wählen; jeder Tank hält Flüssigdünger oder Herbizid und bleibt bis zur Entleerung darauf festgelegt. Nur per Rohr: kein Befüllen durch Unterfahren." />
         <text name="shopItem_spsWashoutStation"     text="Spritzen-Waschplatz (SPS)" />
         <text name="function_spsWashoutStation"     text="Ein Waschplatz mit Gitterrost und 80-mm-Schlauchanschluss. Wasserschlauch der Spritze anschließen und auf Entladen stellen: das Spülwasser läuft durch den Rost ab und wird mit der Zeit geklärt. Die Spritze kann daraus auch Spülwasser zurückholen." />
+        <text name="shopItem_spsWaterTank01Storage" text="Wassertank (klein, Lager, SPS)" />
+        <text name="shopItem_spsWaterTank01Supply" text="Wassertank (klein, kostenpflichtige Versorgung, SPS)" />
+        <text name="shopItem_spsWaterTank02Supply" text="Wassertank (groß, kostenpflichtige Versorgung, SPS)" />
+        <text name="shopItem_spsWaterTank02Storage" text="Wassertank (groß, Lager, SPS)" />
+        <text name="shopItem_spsWindPumpWater" text="Windpumpe (kostenloses Wasser, SPS)" />
+        <text name="sps_laneWaterTank" text="Wassertank" />
+		<text name="action_spsICWaterValveOpen"		text="Wasserventil öffnen" />
+		<text name="action_spsICWaterValveClose"		text="Wasserventil schließen" />
+		<text name="action_spsICValveOpen"		text="Ventil öffnen" />
+		<text name="action_spsICValveClose"		text="Ventil schließen" />
+		<text name="action_spsICMilkValveOpen"		text="Milchventil öffnen" />
+		<text name="action_spsICMilkValveClose"		text="Milchventil schließen" />
+        <text name="warning_spsWaterTankEmpty" text="Der Wassertank ist leer" />
+        <text name="warning_spsWaterTankFull" text="Der Wassertank ist voll" />
+        <text name="warning_spsWaterTankWaterOnly" text="In den Wassertank kann nur Wasser gepumpt werden" />
 		
 		<!-- Water -->
 		<text name="warning_spsPipeTooShort"			text="Rohr zu kurz (mindestens 2 m)" />
@@ -368,6 +383,7 @@
 		<text name="warning_spsAnimalWaterEmpty"		text="Tank ist leer" />
 		<text name="warning_spsMilkOnly"				text="Durch diesen Anschluss fließt nur Milch" />
 		<text name="warning_spsMilkBarnEmpty"			text="Im Stall ist keine Milch zum Abholen" />
+		<text name="warning_spsPipeInWay"				text="Schlauch im Weg" />
 		<text name="warning_spsLiquidTankFull"			text="Tank ist voll" />
 		<text name="warning_spsLiquidBarnFull"			text="Tränkwasser ist voll" />
 		<text name="warning_spsLiquidDirectionFixed"	text="Die Richtung ist an diesem Anschluss festgelegt" />
@@ -376,6 +392,10 @@
 		<text name="action_spsFittingValveClose"		text="Ventil schließen" />
 		<text name="warning_spsFittingValveClosed"		text="Zuerst die Ventile an beiden Anschlüssen öffnen" />
 		<text name="warning_spsCloseValveFirst"		text="Ventil schließen, bevor das Rohr abgezogen wird" />
+		<text name="action_spsCloseClamp" text="Klemme schließen" />
+		<text name="action_spsOpenClamp" text="Klemme öffnen" />
+		<text name="warning_spsOpenClampFirst" text="Klemme öffnen, bevor das Rohr abgenommen wird" />
+		<text name="warning_spsHangersHoldPipe" text="Zuerst die Rohre von diesen Haltern nehmen"/>
 		<!-- [SPS 1.0.2.1] dosing bowser (SPSM_Dosing) -->
 		<text name="sps_doseIbcLine"	text="IBC %d: %s, %d l, Ventil %s" />
 		<text name="sps_doseValveOpen"	text="offen" />
@@ -406,6 +426,8 @@
 		<text name="sps_siloFillNoAccess"	text="Kein Zugriff auf dieses Silo" />
 		<text name="sps_siloFillBuyStation"	text="Ein IBC kann nicht an einer Kaufstation gefüllt werden" />
 		<text name="warning_spsSiloValveClosed"	text="Zuerst das Ventil am Silo öffnen" />
+		<text name="warning_spsSprayerValveClosed"	text="Zuerst das Ventil an der Spritze öffnen" />
+		<text name="warning_spsSprayerNoWater" text="Chemie mischen (Spritzen) ist aus: Dieser Schlauch fördert nur Wasser" />
 		<text name="sps_tubFillSourceEmpty"	text="%s ist leer" />
 		<text name="sps_tubFillTubFull"	text="%s ist voll" />
 		<text name="sps_tubFillWrongProduct"	text="%s kann %s nicht aufnehmen" />
@@ -449,6 +471,8 @@
 		<text name="spsBowserPipe_wash"		text="Wash hose" />
 		<text name="spsBowserPipe_small"		text="Small water hose (sprayer / tanker)" />
 		<text name="warning_spsBowserEndNotInWater"		text="Lay the suction pipe's end in the water first" />
+		<text name="shopItem_spsSpillPipe"		text="Wasser-Auslaufrohr" />
+		<text name="function_spsSpillPipe"		text="Kurzer Auslauf für die Güllekupplung eines Fasses oder das freie Ende eines Güllerohrs. Verlegt den Auslass vom Fass weg, damit Wasser leichter in einen Trog läuft." />
 		<text name="shopItem_spsCage"		text="Water Cage" />
 		<text name="function_spsCage"		text="Strainer cage for a pipe end lying in a lake, river or pond. A pipe only draws water with a cage fitted on its free end and the cage under the surface; pushing water out needs none. Small cage: 80 mm water and milk pipes, either end. Large cage: the male end of a slurry pipe. Carry it to the pipe end and join it like another pipe." />
 		<text name="spsCage_small"		text="Small cage (water / milk pipe)" />

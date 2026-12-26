@@ -90,6 +90,9 @@ function SPSAnimationControlActivatable:getIsActivatable()
     end
     if SlurryPipeSystemOverride ~= nil and SlurryPipeSystemOverride.isAIControlled(self.vehicle) then return false end
     if not self:_hasAnimation() then return false end
+    -- [SPS 1.0.2.2 IC] a click point of this vehicle works its walk-up animation: no X prompt
+    if SPSInteractiveControl ~= nil and SPSInteractiveControl.owns ~= nil
+       and SPSInteractiveControl.owns(self.vehicle, "SPS_TOGGLE_ANIMATION_CONTROL") then return false end
     local px, py, pz = getWorldTranslation(g_localPlayer.rootNode)
     local cx, cy, cz = getWorldTranslation(self.node)
     return MathUtil.vector3Length(px - cx, py - cy, pz - cz) <= self.radius

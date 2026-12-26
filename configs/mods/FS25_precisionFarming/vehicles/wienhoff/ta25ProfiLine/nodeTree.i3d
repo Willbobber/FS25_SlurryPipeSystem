@@ -145,7 +145,9 @@
             </TransformGroup>
             <Shape name="waterHoseConnector01" translation="2.38419e-07 0 -0.061" rotation="-90 -0 0" shapeId="5" clipDistance="300" nodeId="799" castsShadows="true" receiveShadows="true" materialIds="647,637">
               <Shape name="ballValve" translation="0 -0.146139 0" shapeId="6" clipDistance="300" nodeId="800" castsShadows="true" receiveShadows="true" materialIds="647,637,647">
-                <Shape name="handle" translation="0 0 0.078824" shapeId="7" clipDistance="300" nodeId="801" castsShadows="true" receiveShadows="true" materialIds="647,644"/>
+                <Shape name="handle" translation="0 0 0.078824" shapeId="7" clipDistance="300" nodeId="801" castsShadows="true" receiveShadows="true" materialIds="647,644">
+                  <TransformGroup name="IC_handle" translation="-0.19 0 0.042" rotation="90 0 180" nodeId="818"/>
+                </Shape>
               </Shape>
               <Shape name="waterHoseConnector03" translation="0 -0.189248 0" rotation="1.09706e-18 90 -1.8476e-11" shapeId="8" clipDistance="300" nodeId="817" castsShadows="true" receiveShadows="true" materialIds="647,637"/>
             </Shape>

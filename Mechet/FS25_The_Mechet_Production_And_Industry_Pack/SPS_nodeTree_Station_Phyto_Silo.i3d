@@ -53,7 +53,9 @@
               <TransformGroup name="SPS_sprayerPipeCoupler01Arc02" translation="1.5 0 2.5" nodeId="107"/>
             </TransformGroup>
             <Shape name="sprayerConnector" shapeId="1" clipDistance="150" nodeId="108" castsShadows="true" receiveShadows="true" materialIds="96">
-              <Shape name="sprayerConnectorHandle" translation="-1.70742e-09 0.06 0.082729" shapeId="2" clipDistance="150" nodeId="109" castsShadows="true" receiveShadows="true" materialIds="97"/>
+              <Shape name="sprayerConnectorHandle" translation="-1.70742e-09 0.06 0.082729" shapeId="2" clipDistance="150" nodeId="109" castsShadows="true" receiveShadows="true" materialIds="97">
+                <TransformGroup name="IC_handle" translation="0.139806 0.0428907 -0.00401874" nodeId="208"/>
+              </Shape>
             </Shape>
             <TransformGroup name="inNode" translation="0 0 0.2055" rotation="0 180 0" nodeId="110"/>
             <TransformGroup name="outNode" translation="0 0 0.2055" nodeId="111"/>

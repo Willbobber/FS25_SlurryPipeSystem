@@ -90,7 +90,9 @@
               <TransformGroup name="SPS_milkPipeCoupler01Arc02" translation="-1.5 0 2.5" nodeId="950"/>
             </TransformGroup>
             <Shape name="sprayerConnector" shapeId="3" clipDistance="150" nodeId="951" castsShadows="true" receiveShadows="true" materialIds="909">
-              <Shape name="sprayerConnectorHandle" translation="-1.70742e-09 0.06 0.082729" shapeId="4" clipDistance="150" nodeId="952" castsShadows="true" receiveShadows="true" materialIds="912"/>
+              <Shape name="sprayerConnectorHandle" translation="-1.70742e-09 0.06 0.082729" shapeId="4" clipDistance="150" nodeId="952" castsShadows="true" receiveShadows="true" materialIds="912">
+                <TransformGroup name="IC_handle" translation="0.139806 0.0428907 -0.00401874" nodeId="955"/>
+              </Shape>
               <TransformGroup name="inNode" translation="2.49905e-08 1.64534e-08 0.205501" rotation="0 180 0" nodeId="953"/>
               <TransformGroup name="outNode" translation="2.49905e-08 1.64534e-08 0.205501" nodeId="954"/>
             </Shape>

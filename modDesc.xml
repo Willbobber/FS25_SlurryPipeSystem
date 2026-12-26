@@ -2,7 +2,7 @@
 <modDesc descVersion="117">
 
     <author>Oscar Mods</author>
-    <version>1.0.2.2</version>
+    <version>1.0.2.3</version>
     <title>
         <en>Slurry Pipe System</en>
         <de>Gülle-Rohrsystem</de>
@@ -10,6 +10,7 @@
         <it>Sistema Tubi Liquame</it>
         <nl>Mestleidingsysteem</nl>
         <cz>Systém potrubí na kejdu</cz>
+        <da>Gyllerørsystem</da>
     </title>
     <description>
         <en><![CDATA[Slurry Pipe System
@@ -168,6 +169,32 @@ Funkce:
 - Funguje s KEJDOU a DIGESTÁTEM
 - Kompatibilní s Manual Attach
 - Podpora hry více hráčů]]></cz>
+        <da><![CDATA[Gyllerørsystem
+ 
+Erstatter spillets kør-ind-påfyldning af gylle med et realistisk system af rør og pumper. Tilslut sugearme eller rør til en gyllekilde, start en PTO-drevet pumpe, byg tryk op, og styr flowet, før noget bevæger sig.
+ 
+Betjening:
+- Pumpe til/fra: starter pumpen. Kræves før al pumpet gennemstrømning.
+- Rørventil: åbner rørkredsen til fyldning eller tømning.
+- Sprederventil: åbner for udbringning.
+- Retning: skifter mellem fyldning og tømning.
+ 
+Funktioner:
+- Sugearme til åbne beholdere med registrering af gylleoverfladen
+- Tilkobling til gummimanchet-studser
+- Rørkæder i flere sektioner og direkte rørkoblinger
+- Overførsel fra tankvogn til tankvogn og brug af buffertank
+- Pumpevogn (PTO) til overførsel fra kæde til kæde
+- Trykmodel: vakuum, højvolumenpumpe og åbne beholdere
+- Gyllefysik: gyllen tykner, danner flydelag og kan stoppe sprederen; omrør eller tilsæt vand for at holde den flydende
+- Slæbeslanger og båndspredere med tilstopning pr. udløb og et spreder-HUD
+- Understøtter gødnings- og plantebeskyttelsessprøjter
+- Vandindtag fra kortets søer og damme
+- Valgfri PTO-brydebolt
+- Farvede rør, gemt pr. spil
+- Virker med LIQUIDMANURE og DIGESTATE
+- Kompatibel med Manual Attach
+- Kompatibel med multiplayer]]></da>
     </description>
     <iconFilename>icon_SPS.dds</iconFilename>
 	<multiplayer supported="true"/> 
@@ -181,6 +208,7 @@ Funkce:
 		<!-- [SPS] Central debug registry — MUST load before every other SPS script -->
 		<sourceFile filename="scripts/debug/SPSDebugConfig.lua"/>
 		<sourceFile filename="scripts/util/SPSAccess.lua"/>
+		<sourceFile filename="scripts/util/SPSConfigPath.lua"/>
 		<sourceFile filename="scripts/debug/SlurryDebug.lua"/>
 		<sourceFile filename="scripts/debug/SPSMPStateDump.lua"/>
 
@@ -295,6 +323,7 @@ Funkce:
 		<sourceFile filename="scripts/overrides/PlaceableOverride.lua"/>
 
 		<sourceFile filename="scripts/util/SPSInteractiveControl.lua"/>
+		<sourceFile filename="scripts/util/SPSInteractiveControlPlaceable.lua"/>
 		<sourceFile filename="scripts/init.lua"/>
 	</extraSourceFiles>
 	
@@ -443,6 +472,7 @@ Funkce:
         <storeItem xmlFilename="vehicles/hoses/spsPipe.xml"/>
         <storeItem xmlFilename="vehicles/hoses/spsBowserPipe.xml"/>   <!-- [SPS 2026-11-09] the 550 Water/Chem Bowser's three pipes (physical mode) -->
         <storeItem xmlFilename="vehicles/hoses/spsCage.xml"/>   <!-- [SPS 2026-11-11] water cages (small = water / milk pipes, large = slurry pipe male end): a pipe draws water only through one -->
+        <storeItem xmlFilename="vehicles/hoses/waterSpillPipe.xml"/>   <!-- [SPS 1.0.2.3] 2026-12-26 water spill pipe: a spout for a slurry coupler / pipe end -->
         <storeItem xmlFilename="vehicles/dockingStation/dockingStation.xml"/>
         <storeItem xmlFilename="vehicles/towerMixer/towerMixer.xml"/>
         <storeItem xmlFilename="vehicles/kotte_TSA_SPS/tsa.xml"/>
@@ -456,6 +486,11 @@ Funkce:
 		<storeItem xmlFilename="placeables/separators/borger125FixedBunker/borger125FixedBunker.xml"/>
 		<storeItem xmlFilename="placeables/silos/fertHerbSilo/sprayerSilo.xml"/>
 		<storeItem xmlFilename="placeables/washoutStation/washoutStation.xml"/>   <!-- [SPS 1.0.2.0] sprayer washout station (William's grate + 80 mm fitting, 2026-11-07) -->
+		<storeItem xmlFilename="placeables/waterTanks/waterTankLevel01/waterTankLevel01.xml"/>   <!-- [SPS 1.0.2.3] water tank with a water / milk hose fitting -->
+		<storeItem xmlFilename="placeables/waterTanks/waterTankLevel01/waterTankLevel01Supply.xml"/>   <!-- [SPS 1.0.2.3] water tank with a water / milk hose fitting -->
+		<storeItem xmlFilename="placeables/waterTanks/waterTankLevel02/waterTankLevel02.xml"/>   <!-- [SPS 1.0.2.3] water tank with a water / milk hose fitting -->
+		<storeItem xmlFilename="placeables/waterTanks/waterTankLevel02/waterTankLevel02Storage.xml"/>   <!-- [SPS 1.0.2.3] water tank with a water / milk hose fitting -->
+		<storeItem xmlFilename="placeables/waterTanks/windWheelMediumWater/windWheelMediumWater.xml"/>   <!-- [SPS 1.0.2.3] water tank with a water / milk hose fitting -->
 		<storeItem xmlFilename="placeables/husbandry/cowBarnMediumSPS/cowBarnMedium.xml"/>
 		<storeItem xmlFilename="vehicles/mks8_dualTank/mks8DualTank.xml"/>   <!-- [SPS MKS8 2026-11-10] William's two-tank MKS 8 (door, tube-stowed pipes, tank choice at the node) -->
     </storeItems>

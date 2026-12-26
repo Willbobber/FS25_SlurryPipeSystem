@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+
+<i3D name="windWheelMedium.i3d" version="1.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://i3d.giants.ch/schema/i3d-1.6.xsd">
+  <Asset>
+    <Export program="GIANTS Editor 64bit" version="10.0.14"/>
+  </Asset>
+
+  <Files>
+    <File fileId="1" filename="$data/placeables/mapUS/decoration/windWheelMedium/windWheelMedium_diffuse.png"/>
+    <File fileId="2" filename="$data/placeables/mapUS/decoration/windWheelMedium/windWheelMedium_normal.png"/>
+    <File fileId="3" filename="$data/placeables/mapUS/decoration/windWheelMedium/windWheelMedium_specular.png"/>
+    <File fileId="4" filename="$data/shaders/placeableShader.xml"/>
+    <File fileId="11" filename="$data/shaders/vehicleShader.xml"/>
+    <File fileId="9" filename="$data/shared/default_normal.dds"/>
+    <File fileId="19" filename="$data/shared/detailLibrary/flat_normal.png"/>
+    <File fileId="20" filename="$data/shared/detailLibrary/metallic/scratched_diffuse.png"/>
+    <File fileId="18" filename="$data/shared/detailLibrary/metallic/scratched_specular.png"/>
+    <File fileId="22" filename="$data/shared/detailLibrary/metallic/silverScratched_diffuse.png"/>
+    <File fileId="21" filename="$data/shared/detailLibrary/metallic/silverScratched_specular.png"/>
+    <File fileId="14" filename="$data/shared/detailLibrary/metallic/zincGalvanized_diffuse.png"/>
+    <File fileId="13" filename="$data/shared/detailLibrary/metallic/zincGalvanized_normal.png"/>
+    <File fileId="12" filename="$data/shared/detailLibrary/metallic/zincGalvanized_specular.png"/>
+    <File fileId="25" filename="$data/shared/detailLibrary/nonMetallic/rubber/rubber_diffuse.png"/>
+    <File fileId="24" filename="$data/shared/detailLibrary/nonMetallic/rubber/rubber_normal.png"/>
+    <File fileId="23" filename="$data/shared/detailLibrary/nonMetallic/rubber/rubber_specular.png"/>
+    <File fileId="8" filename="$data/shared/white_diffuse.dds"/>
+    <File fileId="10" filename="../../../i3d/connectors/connectorsValve_vmask.dds"/>
+  </Files>
+
+
+  <Materials>
+    <Material name="brassScratched_mat" materialId="76" customShaderId="11" customShaderVariation="vmaskUV2">
+      <Texture fileId="8"/>
+      <Normalmap fileId="9"/>
+      <Glossmap fileId="10"/>
+      <Custommap name="detailSpecular" fileId="18"/>
+      <Custommap name="detailNormal" fileId="19"/>
+      <Custommap name="detailDiffuse" fileId="20"/>
+      <CustomParameter name="colorScale" value="0.9647 0.7913 0.3095"/>
+    </Material>
+    <Material name="lambert1" materialId="5" diffuseColor="0.501961 0.501961 0.501961 1">
+    </Material>
+    <Material name="rubber_mat" materialId="84" customShaderId="11" customShaderVariation="vmaskUV2">
+      <Texture fileId="8"/>
+      <Normalmap fileId="9"/>
+      <Glossmap fileId="10"/>
+      <Custommap name="detailSpecular" fileId="23"/>
+      <Custommap name="detailNormal" fileId="24"/>
+      <Custommap name="detailDiffuse" fileId="25"/>
+      <CustomParameter name="colorScale" value="0.02 0.02 0.8"/>
+    </Material>
+    <Material name="silverScratched_mat" materialId="87" customShaderId="11" customShaderVariation="vmaskUV2">
+      <Texture fileId="8"/>
+      <Normalmap fileId="9"/>
+      <Glossmap fileId="10"/>
+      <Custommap name="detailSpecular" fileId="21"/>
+      <Custommap name="detailNormal" fileId="19"/>
+      <Custommap name="detailDiffuse" fileId="22"/>
+    </Material>
+    <Material name="windWheelMedium_mat" materialId="6" customShaderId="4">
+      <Texture fileId="1"/>
+      <Normalmap fileId="2"/>
+      <Glossmap fileId="3"/>
+    </Material>
+    <Material name="zincGalvanized_mat" materialId="89" customShaderId="11" customShaderVariation="vmaskUV2">
+      <Texture fileId="8"/>
+      <Normalmap fileId="9"/>
+      <Glossmap fileId="10"/>
+      <Custommap name="detailSpecular" fileId="12"/>
+      <Custommap name="detailNormal" fileId="13"/>
+      <Custommap name="detailDiffuse" fileId="14"/>
+    </Material>
+  </Materials>
+
+
+  <Shapes externalShapesFile="windWheelMedium.i3d.shapes">
+  </Shapes>
+
+  <Scene>
+    <TransformGroup name="windWheelMedium" lockedgroup="true" clipDistance="400" nodeId="13">
+      <TransformGroup name="clearAreas" nodeId="14">
+        <TransformGroup name="clearAreaStart01" translation="2 0 2" nodeId="15">
+          <TransformGroup name="clearAreaWidth01" translation="0 0 -4" nodeId="16"/>
+          <TransformGroup name="clearAreaHeight01" translation="-4 0 0" nodeId="17"/>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="levelAreas" nodeId="18">
+        <TransformGroup name="levelAreaStart01" translation="2 0 2" nodeId="19">
+          <TransformGroup name="levelAreaWidth01" translation="0 0 -4" nodeId="20"/>
+          <TransformGroup name="levelAreaHeight01" translation="-4 0 0" nodeId="21"/>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="paintAreas" nodeId="22">
+        <TransformGroup name="paintAreaStart01" translation="2 0 2" nodeId="23">
+          <TransformGroup name="paintAreaWidth01" translation="0 0 -4" nodeId="24"/>
+          <TransformGroup name="paintAreaHeight01" translation="-4 0 0" nodeId="25"/>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="indoorAreas" nodeId="26">
+        <TransformGroup name="indoorAreaStart01" translation="2 0 2" nodeId="27">
+          <TransformGroup name="indoorAreaWidth01" translation="0 0 -4" nodeId="28"/>
+          <TransformGroup name="indoorAreaHeight01" translation="-4 0 0" nodeId="29"/>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="testAreas" nodeId="30">
+        <TransformGroup name="testAreaStart01" translation="2 0 2" nodeId="31">
+          <TransformGroup name="testAreaEnd01" translation="-4 19 -4" nodeId="32"/>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="tipOcclusionUpdateAreas" nodeId="33">
+        <TransformGroup name="tipOcclusionUpdateAreaStart01" translation="2 0 2" nodeId="34">
+          <TransformGroup name="tipOcclusionUpdateAreaEnd01" translation="-4 0 -4" nodeId="35"/>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="visuals" nodeId="36">
+        <TransformGroup name="visuals_lod" lockedgroup="true" lodDistance="0 65" clipDistance="400" nodeId="37">
+          <Shape name="windWheelMedium_lod0" shapeId="1" nodeId="38" castsShadows="true" receiveShadows="true" skinBindNodeIds="38 41 44" materialIds="6"/>
+          <Shape name="windWheelMedium_lod1" shapeId="2" nodeId="39" castsShadows="true" receiveShadows="true" skinBindNodeIds="39 42 45" materialIds="6"/>
+        </TransformGroup>
+        <TransformGroup name="headNode" translation="0 16.7313 0" nodeId="40">
+          <TransformGroup name="headNode_lod0" translation="-0.239784 0.30989 -2.53859" nodeId="41"/>
+          <TransformGroup name="headNode_lod1" translation="-0.239784 0.309891 -2.53859" nodeId="42"/>
+          <TransformGroup name="windBlades" translation="1e-06 0.117515 0.278155" clipDistance="400" nodeId="43">
+            <TransformGroup name="windBlades_lod0" nodeId="44"/>
+            <TransformGroup name="windBlades_lod1" nodeId="45"/>
+          </TransformGroup>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="waterPumpTowerOld" nodeId="46">
+        <TransformGroup name="waterPumpTowerOldRef" translation="0 0 -2.91" rotation="0 90 0" nodeId="47"/>
+        <TransformGroup name="clearAreas" nodeId="48">
+          <TransformGroup name="clearAreaStart02" translation="-1.5 0 -4.5" nodeId="49">
+            <TransformGroup name="clearAreaWidth02" translation="0 0 3" nodeId="50"/>
+            <TransformGroup name="clearAreaHeight02" translation="3 0 0" nodeId="51"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="levelAreas" nodeId="52">
+          <TransformGroup name="levelAreaStart02" translation="-1.5 0 -4.5" nodeId="53">
+            <TransformGroup name="levelAreaWidth02" translation="0 0 3" nodeId="54"/>
+            <TransformGroup name="levelAreaHeight02" translation="3 0 0" nodeId="55"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="paintAreas" nodeId="56">
+          <TransformGroup name="paintAreaStart02" translation="-1.5 0 -4.5" nodeId="57">
+            <TransformGroup name="paintAreaWidth02" translation="0 0 3" nodeId="58"/>
+            <TransformGroup name="paintAreaHeight02" translation="3 0 0" nodeId="59"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="indoorAreas" nodeId="60">
+          <TransformGroup name="indoorAreaStart02" translation="-1.5 0 -4.5" nodeId="61">
+            <TransformGroup name="indoorAreaWidth02" translation="0 0 3" nodeId="62"/>
+            <TransformGroup name="indoorAreaHeight02" translation="3 0 0" nodeId="63"/>
+          </TransformGroup>
+        </TransformGroup>
+        <TransformGroup name="testAreas" nodeId="64">
+          <TransformGroup name="testAreaStart02" translation="-1.5 0 -4.5" nodeId="65">
+            <TransformGroup name="testAreaEnd02" translation="5 5 5" nodeId="66"/>
+          </TransformGroup>
+        </TransformGroup>
+        <Shape name="fillTrigger" translation="0 0 -3" shapeId="3" kinematic="true" compound="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x40000000" nodeId="67" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+      </TransformGroup>
+      <TransformGroup name="collisions" nodeId="68">
+        <Shape name="tipCollision" shapeId="4" static="true" collisionFilterGroup="0x8" collisionFilterMask="0x1" nodeId="69" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+        <Shape name="collision" shapeId="5" kinematic="true" collisionFilterGroup="0x3e" collisionFilterMask="0xfffffbff" density="0.0001" nodeId="70" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+      </TransformGroup>
+      <TransformGroup name="SPS_liquidPipeCoupler01" translation="-0.000760664 0.382301 0.949054" rotation="180 -1.86693e-05 180" nodeId="201">
+        <TransformGroup name="SPS_liquidPipeCoupler01Arcs" translation="0 0 -0.061" rotation="180 0 -180" nodeId="202">
+          <TransformGroup name="SPS_liquidPipeCoupler01Arc01" translation="-1.5 0 2.5" nodeId="203"/>
+          <TransformGroup name="SPS_liquidPipeCoupler01Arc02" translation="1.5 0 2.5" nodeId="204"/>
+        </TransformGroup>
+        <Shape name="waterHoseConnector01" translation="2.38419e-07 0 -0.061" rotation="-90 -0 0" shapeId="6" clipDistance="300" nodeId="205" castsShadows="true" receiveShadows="true" materialIds="89,76">
+          <Shape name="ballValve" translation="0 -0.146139 0" shapeId="7" clipDistance="300" nodeId="206" castsShadows="true" receiveShadows="true" materialIds="87,76,89">
+            <Shape name="handle" translation="0 0 0.078824" shapeId="8" clipDistance="300" nodeId="207" castsShadows="true" receiveShadows="true" materialIds="87,84">
+              <TransformGroup name="IC_handle" translation="-0.215709 0.013508 0.043489" nodeId="288"/>
+            </Shape>
+          </Shape>
+        </Shape>
+        <TransformGroup name="inNode" translation="0 0 -0.061" rotation="0 1.4e-05 5e-06" nodeId="208"/>
+        <TransformGroup name="outNode" translation="0 0 -0.061" rotation="180 0 -180" nodeId="209"/>
+      </TransformGroup>
+    </TransformGroup>
+  </Scene>
+
+</i3D>

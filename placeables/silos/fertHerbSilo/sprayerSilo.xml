@@ -21,7 +21,7 @@
     </storeData>
 
     <base>
-        <filename>placeables\silos\fertHerbSilo\sprayerSilo.i3d</filename>
+        <filename>placeables/silos/fertHerbSilo/sprayerSilo.i3d</filename>
         <canBeRenamed>true</canBeRenamed>
     </base>
 

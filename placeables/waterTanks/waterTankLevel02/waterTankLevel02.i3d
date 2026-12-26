@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+
+<i3D name="waterTankLevel02.i3d" version="1.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://i3d.giants.ch/schema/i3d-1.6.xsd">
+  <Asset>
+    <Export program="GIANTS Editor 64bit" version="10.0.14"/>
+  </Asset>
+
+  <Files>
+    <File fileId="2" filename="$data/placeables/brandless/waterTanks/level02/waterTankLevel02_diffuse.png"/>
+    <File fileId="3" filename="$data/placeables/brandless/waterTanks/level02/waterTankLevel02_normal.png"/>
+    <File fileId="4" filename="$data/placeables/brandless/waterTanks/level02/waterTankLevel02_specular.png"/>
+    <File fileId="5" filename="$data/shaders/placeableShader.xml"/>
+    <File fileId="11" filename="$data/shaders/vehicleShader.xml"/>
+    <File fileId="9" filename="$data/shared/default_normal.dds"/>
+    <File fileId="13" filename="$data/shared/detailLibrary/flat_normal.png"/>
+    <File fileId="19" filename="$data/shared/detailLibrary/metallic/scratched_diffuse.png"/>
+    <File fileId="18" filename="$data/shared/detailLibrary/metallic/scratched_specular.png"/>
+    <File fileId="14" filename="$data/shared/detailLibrary/metallic/silverScratched_diffuse.png"/>
+    <File fileId="12" filename="$data/shared/detailLibrary/metallic/silverScratched_specular.png"/>
+    <File fileId="22" filename="$data/shared/detailLibrary/nonMetallic/rubber/rubber_diffuse.png"/>
+    <File fileId="21" filename="$data/shared/detailLibrary/nonMetallic/rubber/rubber_normal.png"/>
+    <File fileId="20" filename="$data/shared/detailLibrary/nonMetallic/rubber/rubber_specular.png"/>
+    <File fileId="8" filename="$data/shared/white_diffuse.dds"/>
+    <File fileId="10" filename="../../../i3d/connectors/connectorsValve_vmask.dds"/>
+  </Files>
+
+
+  <Materials>
+    <Material name="brassScratched_mat" materialId="46" customShaderId="11" customShaderVariation="vmaskUV2">
+      <Texture fileId="8"/>
+      <Normalmap fileId="9"/>
+      <Glossmap fileId="10"/>
+      <Custommap name="detailSpecular" fileId="18"/>
+      <Custommap name="detailNormal" fileId="13"/>
+      <Custommap name="detailDiffuse" fileId="19"/>
+      <CustomParameter name="colorScale" value="0.9647 0.7913 0.3095"/>
+    </Material>
+    <Material name="lambert1" materialId="5" diffuseColor="0.501961 0.501961 0.501961 1">
+    </Material>
+    <Material name="rubber_mat" materialId="54" customShaderId="11" customShaderVariation="vmaskUV2">
+      <Texture fileId="8"/>
+      <Normalmap fileId="9"/>
+      <Glossmap fileId="10"/>
+      <Custommap name="detailSpecular" fileId="20"/>
+      <Custommap name="detailNormal" fileId="21"/>
+      <Custommap name="detailDiffuse" fileId="22"/>
+      <CustomParameter name="colorScale" value="0.02 0.02 0.8"/>
+    </Material>
+    <Material name="silverScratched_mat" materialId="57" customShaderId="11" customShaderVariation="vmaskUV2">
+      <Texture fileId="8"/>
+      <Normalmap fileId="9"/>
+      <Glossmap fileId="10"/>
+      <Custommap name="detailSpecular" fileId="12"/>
+      <Custommap name="detailNormal" fileId="13"/>
+      <Custommap name="detailDiffuse" fileId="14"/>
+    </Material>
+    <Material name="waterTankLevel02_mat" materialId="6" customShaderId="5">
+      <Texture fileId="2"/>
+      <Normalmap fileId="3"/>
+      <Glossmap fileId="4"/>
+    </Material>
+  </Materials>
+
+
+  <Shapes externalShapesFile="waterTankLevel02.i3d.shapes">
+  </Shapes>
+
+  <Scene>
+    <TransformGroup name="waterTank2" nodeId="12">
+      <TransformGroup name="clearAreas" nodeId="13">
+        <TransformGroup name="clearAreaStart01" translation="-1.5 0 -1.5" nodeId="14">
+          <TransformGroup name="clearAreaWidth01" translation="0 0 3" nodeId="15"/>
+          <TransformGroup name="clearAreaHeight01" translation="3 0 0" nodeId="16"/>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="levelAreas" nodeId="17">
+        <TransformGroup name="levelAreaStart01" translation="-1.5 0 -1.5" nodeId="18">
+          <TransformGroup name="levelAreaWidth01" translation="0 0 3" nodeId="19"/>
+          <TransformGroup name="levelAreaHeight01" translation="3 0 0" nodeId="20"/>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="indoorAreas" nodeId="21">
+        <TransformGroup name="indoorAreaStart01" translation="-1.5 0 -1.5" nodeId="22">
+          <TransformGroup name="indoorAreaWidth01" translation="0 0 3" nodeId="23"/>
+          <TransformGroup name="indoorAreaHeight01" translation="3 0 0" nodeId="24"/>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="testAreas" nodeId="25">
+        <TransformGroup name="testAreaStart01" translation="-1.3 0 -1.3" nodeId="26">
+          <TransformGroup name="testAreaEnd01" translation="2.6 1.75 2.6" nodeId="27"/>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="tipOcclusionUpdateAreas" nodeId="28">
+        <TransformGroup name="tipOcclusionUpdateAreaStart01" translation="-1.5 0 -1.5" nodeId="29">
+          <TransformGroup name="tipOcclusionUpdateAreaEnd01" translation="3 0 3" nodeId="30"/>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="loadingStation" nodeId="31">
+        <Shape name="fillTrigger" translation="0 1 0" shapeId="1" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x40000000" clipDistance="300" nodeId="32" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+        <TransformGroup name="aiNode" translation="0 0 3.72481" rotation="0 90 0" nodeId="33"/>
+        <TransformGroup name="loadingMarker" translation="0 0 1.91506" nodeId="34"/>
+        <TransformGroup name="teleportNode" translation="-1.3283 0 1.78262" rotation="0 90.9202 0" nodeId="35"/>
+      </TransformGroup>
+      <TransformGroup name="visuals" nodeId="36">
+        <Shape name="waterTankLevel02" shapeId="2" clipDistance="180" nodeId="37" castsShadows="true" receiveShadows="true" materialIds="6"/>
+      </TransformGroup>
+      <TransformGroup name="collisions" nodeId="38">
+        <Shape name="collision" shapeId="3" static="true" collisionFilterGroup="0x1034" collisionFilterMask="0xfffffbff" clipDistance="300" nodeId="39" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+        <Shape name="tipCollision" shapeId="4" static="true" collisionFilterGroup="0x8" collisionFilterMask="0x1" nodeId="40" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+      </TransformGroup>
+      <TransformGroup name="siloExtension" nodeId="41">
+        <TransformGroup name="storage" nodeId="42"/>
+      </TransformGroup>
+      <TransformGroup name="SPS_liquidPipeCoupler01" translation="7.53742e-08 0.135943 1.41796" rotation="0 180 0" nodeId="206">
+        <TransformGroup name="SPS_liquidPipeCoupler01Arcs" translation="0 0 -0.061" rotation="180 0 -180" nodeId="207">
+          <TransformGroup name="SPS_liquidPipeCoupler01Arc01" translation="-1.5 0 2.5" nodeId="208"/>
+          <TransformGroup name="SPS_liquidPipeCoupler01Arc02" translation="1.5 0 2.5" nodeId="209"/>
+        </TransformGroup>
+        <Shape name="waterHoseConnector01" translation="2.38419e-07 0 -0.061" rotation="-90 -0 0" shapeId="5" clipDistance="300" nodeId="210" castsShadows="true" receiveShadows="true" materialIds="57,46">
+          <Shape name="ballValve" translation="0 -0.146139 0" shapeId="6" clipDistance="300" nodeId="211" castsShadows="true" receiveShadows="true" materialIds="57,46,57">
+            <Shape name="handle" translation="0 0 0.078824" shapeId="7" clipDistance="300" nodeId="212" castsShadows="true" receiveShadows="true" materialIds="57,54">
+              <TransformGroup name="IC_handle" translation="-0.186769 0.00106108 0.0415078" rotation="90 -5.00896e-06 180" nodeId="260"/>
+            </Shape>
+          </Shape>
+        </Shape>
+        <TransformGroup name="inNode" translation="0 0 -0.061" rotation="0 1.4e-05 5e-06" nodeId="213"/>
+        <TransformGroup name="outNode" translation="0 0 -0.061" rotation="180 0 -180" nodeId="214"/>
+      </TransformGroup>
+      <TransformGroup name="waterTankBottom" translation="0 0.1 0" nodeId="261"/>
+      <TransformGroup name="waterTankTop" translation="0 3.3 0" nodeId="262"/>
+    </TransformGroup>
+  </Scene>
+
+</i3D>

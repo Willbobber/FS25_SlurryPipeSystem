@@ -752,6 +752,10 @@ function SlurryPipeManager:readPipeHolders(xmlFile, listKey, vehicle, entry, fin
                     -- mouth body only and the pipe slides out body by body as the player walks back (SPSHoseItem). stowedShow /
                     -- stowedHide = node names shown / hidden while a pipe is in the slot (the tube's fitted / loose caps).
                     slot.tube = xmlFile:getBool(pKey .. "#tube", false)
+                    -- [SPS 1.0.2.2 IC] hangerAnimation = the vehicle animation that swings this slot's hangers out
+                    -- (Kotte FRC 65 SPS, SPSM_PhysPipes "PIPE HANGER ROWS")
+                    slot.hangerAnim = xmlFile:getString(pKey .. "#hangerAnimation")
+                    slot.position = xmlFile:getInt(pKey .. "#position")   -- [SPS 1.0.2.3] 2026-12-26 which place on the rail this slot uses, when the name's number does not say (FRC 65)
                     for attr, field in pairs({ stowedShow = "showNodes", stowedHide = "hideNodes" }) do
                         local names = xmlFile:getString(pKey .. "#" .. attr)
                         if names ~= nil and names ~= "" then
@@ -1124,7 +1128,7 @@ function SlurryPipeManager:findVehicleConfigForVehicle(vehicle)
     -- path="data/vehicles/kaweco/profi2/profi2.xml" matches when the vehicle's
     -- configFileName ENDS with that exact path (case-insensitive). Forward-
     -- slash-only — Giants always reports forward slashes in paths.
-    local cfn = vehicle.configFileName:lower():gsub("\\", "/")
+    local cfn = SPSConfigPath.matchPath(vehicle.configFileName)   -- [1.0.2.3] a replaced XML (MoreRealistic) matches on its original
     for matchPathLower, config in pairs(self.vehicleConfigMap) do
         if cfn:sub(-#matchPathLower) == matchPathLower then
             SlurryDebug.log("findVehicleConfigForVehicle: matched '" .. config.matchPath .. "'")
@@ -2328,6 +2332,31 @@ function SlurryPipeManager:registerVehicle(vehicle)
                 elseif childName == "outNode" then
                     outNode = child
                 end
+            end
+            -- [SPS 1.0.2.2 IC] not direct children: the in / out nodes may sit on a moving part of the coupler (Kaweco
+            -- Profi II SPS: on the clamp's hook bone, so a seated pipe follows the clamp) - look through the subtree
+            if inNode == nil or outNode == nil then
+                local function deep(node, name, depth)
+                    for i = 0, getNumOfChildren(node) - 1 do
+                        local child = getChildAt(node, i)
+                        if getName(child) == name then return child end
+                        if depth < 8 then
+                            local found = deep(child, name, depth + 1)
+                            if found ~= nil then return found end
+                        end
+                    end
+                    return nil
+                end
+                -- [SPS 1.0.2.2 IC] <pipeCoupling socketNodeName="..."> : the coupler's moving parts are not under the mount
+                -- node (Farmtech Supercis 800: the clamp rig sits beside it) - the in / out nodes are looked for under
+                -- that node first (the clamp's hook bone), so a seated pipe follows the hook
+                local socketRoot = findLinkedNode(xmlFile:getString(cKey .. "#socketNodeName"))
+                if socketRoot ~= nil then
+                    inNode  = inNode  or deep(socketRoot, "inNode", 0)
+                    outNode = outNode or deep(socketRoot, "outNode", 0)
+                end
+                inNode  = inNode  or deep(mountNode, "inNode", 0)
+                outNode = outNode or deep(mountNode, "outNode", 0)
             end
             local couplingEntry = {
                 id                  = couplingId,
@@ -3765,9 +3794,35 @@ function SlurryPipeManager:registerPlaceable(placeable)
                 local matches = {}
                 findAllInTree(compRoot, nodeName, matches)
                 if #matches > 0 then
+                    -- [SPS 1.0.2.3] 2026-12-26 animated="true": the building's OWN animation keeps switching this node
+                    -- on (seen on another mod's sheds: the lid animation shows the suction hose), so hiding it once does
+                    -- not last. The node goes into a hidden holder put at its own place under its parent (the index
+                    -- paths of its siblings stay as they were), and the SPS nodes linked onto that same parent are
+                    -- shown / hidden with the node's own visibility flag (tickLidHoseMirrors) - the SPS connector
+                    -- appears with the lid exactly as the building's hose would. No change to the building's model.
+                    local animated = xmlFile:getBool(hKey .. "#animated", false)
                     for _, found in ipairs(matches) do
-                        setVisibility(found, false)
-                        table.insert(hiddenNodes, found)
+                        local parent = animated and getParent(found) or nil
+                        if parent ~= nil and parent ~= 0 then
+                            local index = getChildIndex(found)
+                            local holder = createTransformGroup("spsHidden_" .. tostring(nodeName))
+                            link(parent, holder)
+                            link(holder, found)
+                            link(parent, holder, index)
+                            setVisibility(holder, false)
+                            local targets = {}
+                            for _, ln in ipairs(linkedNodes) do
+                                if ln ~= nil and ln ~= 0 and entityExists(ln) and getParent(ln) == parent then targets[#targets + 1] = ln end
+                            end
+                            self._lidHoseMirrors = self._lidHoseMirrors or {}
+                            table.insert(self._lidHoseMirrors, { placeable = placeable, source = found, holder = holder,
+                                                                 parent = parent, index = index, targets = targets })
+                            spsInfo(string.format("[SPS] hideNodes: '%s' held hidden on %s, %d SPS node(s) follow its animation",
+                                tostring(nodeName), tostring(placeable.configFileName), #targets))
+                        else
+                            setVisibility(found, false)
+                            table.insert(hiddenNodes, found)
+                        end
                     end
                 else
                 end
@@ -4708,6 +4763,17 @@ function SlurryPipeManager:unregisterPlaceable(placeable)
                     if sc.chainActivatable ~= nil then sc.chainActivatable:delete() end
                 end
             end
+            -- [SPS 1.0.2.3] animated hide nodes go back where they were
+            if self._lidHoseMirrors ~= nil then
+                for i = #self._lidHoseMirrors, 1, -1 do
+                    local m = self._lidHoseMirrors[i]
+                    if m.placeable == entry.placeable then
+                        if entityExists(m.source) and entityExists(m.parent) then link(m.parent, m.source, m.index) end
+                        if entityExists(m.holder) then delete(m.holder) end
+                        table.remove(self._lidHoseMirrors, i)
+                    end
+                end
+            end
             if entry.hiddenNodes ~= nil then
                 for _, nodeId in ipairs(entry.hiddenNodes) do
                     if nodeId ~= nil and nodeId ~= 0 then
@@ -4989,6 +5055,31 @@ function SlurryPipeManager:saveCouplingConnections(savePath)
         end
     end
 
+    -- [SPS 1.0.2.2 IC] pipe hanger rows (William 2026-12-13: "closed, saved, reloaded - back open"). AnimatedVehicle
+    -- saves nothing and resets every animation to time 0 at load, so each row that is NOT at time 0 is written here
+    -- (owner uniqueId + animation name) and put back by _physTryRestoreHangers.
+    do
+        local hIdx, seen = 0, {}
+        for _, ph in ipairs(self.pipeHolderEntries or {}) do
+            local v = ph.vehicle
+            if v ~= nil and v.getUniqueId ~= nil and v.getAnimationTime ~= nil and v.getAnimationExists ~= nil then
+                local uid = v:getUniqueId()
+                for _, sl in ipairs(ph.slots or {}) do
+                    local a = sl.hangerAnim
+                    if uid ~= nil and a ~= nil and not seen[uid .. "|" .. a] and v:getAnimationExists(a) then
+                        seen[uid .. "|" .. a] = true
+                        if (v:getAnimationTime(a) or 0) >= 0.5 then
+                            local base = string.format("slurryPipeSystem.hangerRows.row(%d)", hIdx)
+                            xmlFile:setString(base .. "#owner", uid)
+                            xmlFile:setString(base .. "#animation", a)
+                            hIdx = hIdx + 1
+                        end
+                    end
+                end
+            end
+        end
+    end
+
     -- Save per-placeable slurry thickness and day counter
     -- [SPS 1.0.0.9.31] One entry PER STORE, not per placeable. Entries are keyed by
     -- placeable world position plus #storeId, because a multi-lagoon placeable has
@@ -5191,6 +5282,21 @@ function SlurryPipeManager:loadCouplingConnections(savePath)
             vIdx = vIdx + 1
         end
         if n > 0 then print(string.format("[SPS] %d open valve(s) with no pipe queued for restore", n)) end
+    end
+    -- [SPS 1.0.2.2 IC] pipe hanger rows saved away from animation time 0 (see saveCouplingConnections)
+    do
+        local hIdx = 0
+        while true do
+            local base = string.format("slurryPipeSystem.hangerRows.row(%d)", hIdx)
+            if not xmlFile:hasProperty(base) then break end
+            local uid, a = xmlFile:getString(base .. "#owner", nil), xmlFile:getString(base .. "#animation", nil)
+            if uid ~= nil and a ~= nil then
+                self._physHangerRestores = self._physHangerRestores or {}
+                table.insert(self._physHangerRestores, { ownerId = uid, anim = a, ticks = 0 })
+            end
+            hIdx = hIdx + 1
+        end
+        if hIdx > 0 then print(string.format("[SPS] %d pipe hanger row(s) queued for restore", hIdx)) end
     end
 
     -- Load chain data
@@ -5949,6 +6055,24 @@ function SlurryPipeManager:sendFullStateToConnection(connection)
                 end
             end
         end
+        -- [SPS 1.0.2.2 IC] hand clamps that are shut (after the plugged ends: a shut clamp completes the chain)
+        if SPSCouplerClampEvent ~= nil then
+            for _, vEntry in ipairs(self.registeredVehicles) do
+                for _, c in ipairs(vEntry.couplingEntries or {}) do
+                    if c.clampClosed == true then
+                        connection:sendEvent(SPSCouplerClampEvent.new(vEntry.vehicle, c.id, true))
+                    end
+                end
+            end
+            -- [SPS 1.0.2.3] ...and those on a placeable's own couplers
+            for _, pEntry in ipairs(self.registeredPlaceables or {}) do
+                for _, c in ipairs(pEntry.storeCouplings or {}) do
+                    if c.clampClosed == true and pEntry.placeable ~= nil and not pEntry.placeable.isDeleted then
+                        connection:sendEvent(SPSCouplerClampEvent.new(pEntry.placeable, c.id, true))
+                    end
+                end
+            end
+        end
     end
     if SPSDsStowEvent ~= nil then
         for _, dh in ipairs(self.dsHolderEntries or {}) do
@@ -6620,6 +6744,26 @@ function SlurryPipeManager:isVehicleConduit(vehicle)
     return false
 end
 
+-- [SPS 1.0.2.3] 2026-12-26 <hideNodes><node animated="true"/>: the SPS nodes beside a held-hidden node take that
+-- node's own visibility flag (the building's animation still writes it). Change-gated, runs on every peer.
+function SlurryPipeManager:tickLidHoseMirrors()
+    local list = self._lidHoseMirrors
+    for i = #list, 1, -1 do
+        local m = list[i]
+        if not entityExists(m.source) then
+            table.remove(list, i)
+        else
+            local v = getVisibility(m.source)
+            if m.last ~= v then
+                m.last = v
+                for _, t in ipairs(m.targets) do
+                    if entityExists(t) then setVisibility(t, v) end
+                end
+            end
+        end
+    end
+end
+
 function SlurryPipeManager:update(dt)
 	self._updateCount = (self._updateCount or 0) + 1
 	-- [SPS 1.0.2.0] leak puddles: server-side drying / cap, client-side async visual creation
@@ -6627,6 +6771,9 @@ function SlurryPipeManager:update(dt)
 	-- [SPS 1.0.2.0] leaks from stores / 80 mm fittings with the valve left open (server) + the leak streams (client)
 	if self.tickLeaks ~= nil then self:tickLeaks(dt) end
 	if self.updateLeakStreams ~= nil then self:updateLeakStreams(dt) end
+	if self._doorRulePending ~= nil and self.tickDoorPipeRules ~= nil then self:tickDoorPipeRules(dt) end   -- [SPS 1.0.2.3] door rule
+	if g_client ~= nil and self.scanDoorPipeRules ~= nil then self:scanDoorPipeRules(dt) end   -- [SPS 1.0.2.3] ...on every door
+	if self._lidHoseMirrors ~= nil then self:tickLidHoseMirrors() end   -- [SPS 1.0.2.3] SPS connector follows the building's lid animation
 
 	-- [SPS MP] Send the initial state dump to any client whose connection has
 	-- become ready for events (Connection:sendEvent drops events before then).
@@ -6993,6 +7140,9 @@ function SlurryPipeManager:update(dt)
     -- [SPS 1.0.1.8] re-open saved valves on restored physical pipe ends (waits for each coupling to connect)
     if self._physValveRestores ~= nil and #self._physValveRestores > 0 and self._physTryRestoreValves ~= nil then
         self:_physTryRestoreValves()
+    end
+    if self._physHangerRestores ~= nil and #self._physHangerRestores > 0 and self._physTryRestoreHangers ~= nil then
+        self:_physTryRestoreHangers()
     end
     if self._dsRestores ~= nil and #self._dsRestores > 0 and self._dsTryResolveRestores ~= nil then
         self:_dsTryResolveRestores()

@@ -454,6 +454,29 @@
 
 	</slurryPipeSystem>
 
+    <!-- [SPS 1.0.2.3] Interactive Control click points (SPSInteractiveControlPlaceable.lua). The nodes are in
+         nodeTree.i3d and are found by NAME; "parent/name" where a name is there twice. Pipe mode only. -->
+    <interactiveControl>
+        <interactiveControls range="5">
+            <interactiveControl posText="$l10n_action_spsICValveClose" negText="$l10n_action_spsICValveOpen">
+                <function name="SPS_COUPLER_VALVE" spsCoupling="1"/>
+                <clickPoint node="IC_valveHandle01" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="$l10n_action_spsOpenClamp" negText="$l10n_action_spsCloseClamp">
+                <function name="SPS_COUPLER_CLAMP" spsCoupling="1"/>
+                <clickPoint node="IC_clampHandle" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="$l10n_action_spsICMilkValveClose" negText="$l10n_action_spsICMilkValveOpen">
+                <function name="SPS_LIQUID_VALVE" spsCoupling="1" spsLane="MILK"/>
+                <clickPoint node="SPS_milkPipeCoupler01/IC_handle" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="$l10n_action_spsICWaterValveClose" negText="$l10n_action_spsICWaterValveOpen">
+                <function name="SPS_LIQUID_VALVE" spsCoupling="1" spsLane="WATER"/>
+                <clickPoint node="SPS_waterPipeCoupler01/IC_handle" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+        </interactiveControls>
+    </interactiveControl>
+
     <i3dMappings>
         <i3dMapping id="clearAreaStart01" node="0>0|0" />
         <i3dMapping id="clearAreaWidth01" node="0>0|0|0" />

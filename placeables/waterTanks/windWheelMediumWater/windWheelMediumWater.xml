@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<placeable type="buyingStationWindTurbine" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../../shared/xml/schema/placeable.xsd">
+    <storeData>
+        <name>$l10n_shopItem_spsWindPumpWater</name>
+        <functions>
+            <function>$l10n_function_waterTower</function>
+        </functions>
+        <image>placeables/waterTanks/windWheelMediumWater/store_windWheelMediumWater.dds</image>
+        <price>10000</price>
+        <dailyUpkeep>10</dailyUpkeep>
+        <lifetime>1000</lifetime>
+        <rotation>0</rotation>
+        <brand>NONE</brand>
+        <species>PLACEABLE</species>
+        <category>waterTanks</category>
+        <brush>
+            <type>placeable</type>
+            <category>buildings</category>
+            <tab>containers</tab>
+        </brush>
+        <canBeSold>true</canBeSold>
+        <showInStore>true</showInStore>
+        <vertexBufferMemoryUsage>188672</vertexBufferMemoryUsage>
+        <indexBufferMemoryUsage>35840</indexBufferMemoryUsage>
+        <textureMemoryUsage>327680</textureMemoryUsage>
+        <instanceVertexBufferMemoryUsage>0</instanceVertexBufferMemoryUsage>
+        <instanceIndexBufferMemoryUsage>0</instanceIndexBufferMemoryUsage>
+
+        <storeIconRendering>
+            <settings cameraYRot="28" advancedBoundingBox="true"/>
+        </storeIconRendering>
+        <audioMemoryUsage>0</audioMemoryUsage>
+    </storeData>
+
+    <base>
+        <filename>placeables/waterTanks/windWheelMediumWater/windWheelMedium.i3d</filename>
+        <canBeRenamed>true</canBeRenamed>
+        <boughtWithFarmland>true</boughtWithFarmland>
+    </base>
+
+    <placement useRandomYRotation="false" useManualYRotation="true" >
+        <testAreas>
+            <testArea startNode="testAreaStart01" endNode="testAreaEnd01" />
+            <testArea startNode="testAreaStart02" endNode="testAreaEnd02" />
+        </testAreas>
+
+        <sounds>
+            <place template="siloImp" pitchScale="1.2"/>
+        </sounds>
+
+    </placement>
+
+    <clearAreas>
+        <clearArea startNode="clearAreaStart01" widthNode="clearAreaWidth01" heightNode="clearAreaHeight01"/>
+        <clearArea startNode="clearAreaStart02" widthNode="clearAreaWidth02" heightNode="clearAreaHeight02"/>
+    </clearAreas>
+
+    <leveling requireLeveling="true" maxSmoothDistance="1" maxSlope="75" maxEdgeAngle="30">
+        <levelAreas>
+            <levelArea startNode="levelAreaStart01" widthNode="levelAreaWidth01" heightNode="levelAreaHeight01"/>
+            <levelArea startNode="levelAreaStart02" widthNode="levelAreaWidth02" heightNode="levelAreaHeight02"/>
+        </levelAreas>
+
+        <paintAreas>
+            <paintArea startNode="paintAreaStart01" widthNode="paintAreaWidth01" heightNode="paintAreaHeight01" groundType="asphalt"/>
+            <paintArea startNode="paintAreaStart02" widthNode="paintAreaWidth02" heightNode="paintAreaHeight02" groundType="asphalt"/>
+        </paintAreas>
+    </leveling>
+
+    <indoorAreas>
+        <indoorArea startNode="indoorAreaStart01" widthNode="indoorAreaWidth01" heightNode="indoorAreaHeight01"/>
+        <indoorArea startNode="indoorAreaStart02" widthNode="indoorAreaWidth02" heightNode="indoorAreaHeight02"/>
+    </indoorAreas>
+
+    <tipOcclusionUpdateAreas>
+        <tipOcclusionUpdateArea startNode="tipOcclusionUpdateAreaStart01" endNode="tipOcclusionUpdateAreaEnd01" />
+    </tipOcclusionUpdateAreas>
+
+    <dynamicallyLoadedParts>
+        <dynamicallyLoadedPart node="0" linkNode="waterPumpTowerOldRef" filename="$data/placeables/mapUS/decoration/waterPumpTowerOld/waterPumpTowerOld.i3d" />
+    </dynamicallyLoadedParts>
+
+    <ai>
+        <updateAreas>
+            <updateArea startNode="tipOcclusionUpdateAreaStart01" endNode="tipOcclusionUpdateAreaEnd01" />
+        </updateAreas>
+    </ai>
+
+    <triggerMarkers>
+        <triggerMarker node="fillTrigger" filename="$data/shared/assets/marker/markerIconWater.i3d" adjustToGround="true"/>
+    </triggerMarkers>
+
+    <buyingStation node="fillTrigger" supportsExtension="false" >
+        <loadTrigger triggerNode="fillTrigger" fillTypes="WATER" fillLitersPerSecond="500" autoStart="true" />
+        <fillType name="water" priceScale="0" statsName="purchaseWater" />
+    </buyingStation>
+
+    <windTurbine headNode="headNode" headAdjustToWind="true" optimalWindSpeed="10">
+        <animationNodes>
+            <animationNode node="windBlades" rotSpeed="200" rotAxis="3" />
+        </animationNodes>
+    </windTurbine>
+
+    <!-- [SPS] water / milk hose fitting on this tank (SPSM_LiquidLanes, TANK lane). Any water tank mod can add this
+         block and a node of that name: stored tanks load and unload, buying stations load only at their own price. -->
+    <waterTankSystem>
+        <waterPipeCouplings>
+            <waterPipeCoupling id="1" mountNodeName="SPS_liquidPipeCoupler01" maxPipeLength="7.5" valveAnimation="4"/>
+        </waterPipeCouplings>
+    </waterTankSystem>
+    <interactiveControl>
+        <interactiveControls range="5">
+            <interactiveControl posText="$l10n_action_spsICWaterValveClose" negText="$l10n_action_spsICWaterValveOpen">
+                <function name="SPS_LIQUID_VALVE" spsCoupling="1"/>
+                <clickPoint node="IC_handle" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+        </interactiveControls>
+    </interactiveControl>
+    <i3dMappings>
+        <i3dMapping id="IC_handle" node="0>9|1|0|0|0" />
+        <i3dMapping id="clearAreaStart01" node="0>0|0" />
+        <i3dMapping id="clearAreaWidth01" node="0>0|0|0" />
+        <i3dMapping id="clearAreaHeight01" node="0>0|0|1" />
+        <i3dMapping id="levelAreaStart01" node="0>1|0" />
+        <i3dMapping id="levelAreaWidth01" node="0>1|0|0" />
+        <i3dMapping id="levelAreaHeight01" node="0>1|0|1" />
+        <i3dMapping id="paintAreaStart01" node="0>2|0" />
+        <i3dMapping id="paintAreaWidth01" node="0>2|0|0" />
+        <i3dMapping id="paintAreaHeight01" node="0>2|0|1" />
+        <i3dMapping id="indoorAreaStart01" node="0>3|0" />
+        <i3dMapping id="indoorAreaWidth01" node="0>3|0|0" />
+        <i3dMapping id="indoorAreaHeight01" node="0>3|0|1" />
+        <i3dMapping id="testAreaStart01" node="0>4|0" />
+        <i3dMapping id="testAreaEnd01" node="0>4|0|0" />
+        <i3dMapping id="tipOcclusionUpdateAreaStart01" node="0>5|0" />
+        <i3dMapping id="tipOcclusionUpdateAreaEnd01" node="0>5|0|0" />
+        <i3dMapping id="headNode" node="0>6|1" />
+        <i3dMapping id="windBlades" node="0>6|1|2" />
+        <i3dMapping id="waterPumpTowerOld" node="0>7" />
+        <i3dMapping id="waterPumpTowerOldRef" node="0>7|0" />
+        <i3dMapping id="clearAreaStart02" node="0>7|1|0" />
+        <i3dMapping id="clearAreaWidth02" node="0>7|1|0|0" />
+        <i3dMapping id="clearAreaHeight02" node="0>7|1|0|1" />
+        <i3dMapping id="levelAreaStart02" node="0>7|2|0" />
+        <i3dMapping id="levelAreaWidth02" node="0>7|2|0|0" />
+        <i3dMapping id="levelAreaHeight02" node="0>7|2|0|1" />
+        <i3dMapping id="paintAreaStart02" node="0>7|3|0" />
+        <i3dMapping id="paintAreaWidth02" node="0>7|3|0|0" />
+        <i3dMapping id="paintAreaHeight02" node="0>7|3|0|1" />
+        <i3dMapping id="indoorAreaStart02" node="0>7|4|0" />
+        <i3dMapping id="indoorAreaWidth02" node="0>7|4|0|0" />
+        <i3dMapping id="indoorAreaHeight02" node="0>7|4|0|1" />
+        <i3dMapping id="testAreaStart02" node="0>7|5|0" />
+        <i3dMapping id="testAreaEnd02" node="0>7|5|0|0" />
+        <i3dMapping id="fillTrigger" node="0>7|6" />
+    </i3dMappings>
+</placeable>

@@ -76,13 +76,21 @@ end
 
 function SPSPumpControlActivatable:registerCustomInput(inputContext)
     self._eventIds = {}
+    -- [SPS 1.0.2.2 IC] 2026-12-13: a key whose job has a click point on this tanker (and this player's Interactive
+    -- Control is on) is not offered here (William: any IC button hides its key)
+    local function icOwns(name)
+        return SPSInteractiveControl ~= nil and SPSInteractiveControl.owns ~= nil and SPSInteractiveControl.owns(self.vehicle, name)
+    end
 
-    local _, pumpId = g_inputBinding:registerActionEvent(
+    local pumpId
+    if not icOwns("SPS_TOGGLE_PUMP") then
+    _, pumpId = g_inputBinding:registerActionEvent(
         InputAction.SPS_TOGGLE_PUMP, self,
         function(target, actionName, inputValue, callbackState, isAnalog)
             if inputValue > 0 then target:_onPump() end
         end,
         false, true, false, true, nil, true, false)
+    end
     if pumpId ~= nil then
         g_inputBinding:setActionEventText(pumpId, self:_buildPumpText())
         g_inputBinding:setActionEventTextPriority(pumpId, GS_PRIO_VERY_HIGH)
@@ -90,12 +98,15 @@ function SPSPumpControlActivatable:registerCustomInput(inputContext)
         self._eventIds.pump = pumpId
     end
 
-    local _, flowId = g_inputBinding:registerActionEvent(
+    local flowId
+    if not icOwns("SPS_REAR_VALVE") then
+    _, flowId = g_inputBinding:registerActionEvent(
         InputAction.SPS_TOGGLE_FLOW, self,
         function(target, actionName, inputValue, callbackState, isAnalog)
             if inputValue > 0 then target:_onValve() end
         end,
         false, true, false, true, nil, true, false)
+    end
     if flowId ~= nil then
         g_inputBinding:setActionEventText(flowId, self:_buildValveText())
         g_inputBinding:setActionEventTextPriority(flowId, GS_PRIO_VERY_HIGH)
@@ -103,12 +114,15 @@ function SPSPumpControlActivatable:registerCustomInput(inputContext)
         self._eventIds.flow = flowId
     end
 
-    local _, dirId = g_inputBinding:registerActionEvent(
+    local dirId
+    if not icOwns("SPS_TOGGLE_DIRECTION") then
+    _, dirId = g_inputBinding:registerActionEvent(
         InputAction.SPS_TOGGLE_DIRECTION, self,
         function(target, actionName, inputValue, callbackState, isAnalog)
             if inputValue > 0 then target:_onDirection() end
         end,
         false, true, false, true, nil, true, false)
+    end
     if dirId ~= nil then
         local vState = g_slurryPipeManager ~= nil and g_slurryPipeManager:getVehicleState(self.vehicle) or nil
         local dirTxt = (vState and vState.direction == SPS_DIRECTION_FILL)

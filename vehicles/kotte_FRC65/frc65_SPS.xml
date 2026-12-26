@@ -366,43 +366,44 @@
             <part node="coupler03Clamp03Bone" startTime="0.4016" endTime="0.4685" startRot="-2.365 0 0" endRot="-5.292 0 0"/>
             <part node="coupler03Clamp03Bone" startTime="0.4685" endTime="0.5000" startRot="-5.292 0 0" endRot="-6.844 0 0"/>
         </animation>
-        <!-- Pipe hangers, one animation per rail group, 0 = folded, 1 = swung out 90 deg about Y. Will be driven by
-             the pipe placement and offered as a config later. -->
+        <!-- Pipe hangers, one animation per rail group, 0 = folded, 1 = swung out. [SPS 1.0.2.3] 2026-12-26: the model's
+             own pose (rotation 0) is SWUNG OUT, so the folded pose is the 90 deg one - the parts ran the wrong way round
+             (hangers looked out when bought while the rack counted them folded and took no pipe, William). -->
         <animation name="hangers01">
-            <part node="hanger01Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 90 0"/>
-            <part node="hanger02Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 90 0"/>
-            <part node="hanger03Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 90 0"/>
-            <part node="hanger04Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 90 0"/>
-            <part node="hanger05Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 90 0"/>
-            <part node="hanger06Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 90 0"/>
-            <part node="hanger07Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 90 0"/>
-            <part node="hanger08Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 90 0"/>
+            <part node="hanger01Bone" startTime="0" endTime="1" startRot="0 90 0" endRot="0 0 0"/>
+            <part node="hanger02Bone" startTime="0" endTime="1" startRot="0 90 0" endRot="0 0 0"/>
+            <part node="hanger03Bone" startTime="0" endTime="1" startRot="0 90 0" endRot="0 0 0"/>
+            <part node="hanger04Bone" startTime="0" endTime="1" startRot="0 90 0" endRot="0 0 0"/>
+            <part node="hanger05Bone" startTime="0" endTime="1" startRot="0 90 0" endRot="0 0 0"/>
+            <part node="hanger06Bone" startTime="0" endTime="1" startRot="0 90 0" endRot="0 0 0"/>
+            <part node="hanger07Bone" startTime="0" endTime="1" startRot="0 90 0" endRot="0 0 0"/>
+            <part node="hanger08Bone" startTime="0" endTime="1" startRot="0 90 0" endRot="0 0 0"/>
         </animation>
         <animation name="hangers02">
-            <part node="hanger09Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 90 0"/>
-            <part node="hanger10Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 90 0"/>
-            <part node="hanger11Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 90 0"/>
-            <part node="hanger12Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 90 0"/>
-            <part node="hanger13Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 90 0"/>
-            <part node="hanger14Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 90 0"/>
+            <part node="hanger09Bone" startTime="0" endTime="1" startRot="0 90 0" endRot="0 0 0"/>
+            <part node="hanger10Bone" startTime="0" endTime="1" startRot="0 90 0" endRot="0 0 0"/>
+            <part node="hanger11Bone" startTime="0" endTime="1" startRot="0 90 0" endRot="0 0 0"/>
+            <part node="hanger12Bone" startTime="0" endTime="1" startRot="0 90 0" endRot="0 0 0"/>
+            <part node="hanger13Bone" startTime="0" endTime="1" startRot="0 90 0" endRot="0 0 0"/>
+            <part node="hanger14Bone" startTime="0" endTime="1" startRot="0 90 0" endRot="0 0 0"/>
         </animation>
         <animation name="hangers03">
-            <part node="hanger15Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 -90 0"/>
-            <part node="hanger16Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 -90 0"/>
-            <part node="hanger17Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 -90 0"/>
-            <part node="hanger18Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 -90 0"/>
-            <part node="hanger19Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 -90 0"/>
-            <part node="hanger20Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 -90 0"/>
-            <part node="hanger21Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 -90 0"/>
-            <part node="hanger22Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 -90 0"/>
+            <part node="hanger15Bone" startTime="0" endTime="1" startRot="0 -90 0" endRot="0 0 0"/>
+            <part node="hanger16Bone" startTime="0" endTime="1" startRot="0 -90 0" endRot="0 0 0"/>
+            <part node="hanger17Bone" startTime="0" endTime="1" startRot="0 -90 0" endRot="0 0 0"/>
+            <part node="hanger18Bone" startTime="0" endTime="1" startRot="0 -90 0" endRot="0 0 0"/>
+            <part node="hanger19Bone" startTime="0" endTime="1" startRot="0 -90 0" endRot="0 0 0"/>
+            <part node="hanger20Bone" startTime="0" endTime="1" startRot="0 -90 0" endRot="0 0 0"/>
+            <part node="hanger21Bone" startTime="0" endTime="1" startRot="0 -90 0" endRot="0 0 0"/>
+            <part node="hanger22Bone" startTime="0" endTime="1" startRot="0 -90 0" endRot="0 0 0"/>
         </animation>
         <animation name="hangers04">
-            <part node="hanger23Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 -90 0"/>
-            <part node="hanger24Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 -90 0"/>
-            <part node="hanger25Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 -90 0"/>
-            <part node="hanger26Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 -90 0"/>
-            <part node="hanger27Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 -90 0"/>
-            <part node="hanger28Bone" startTime="0" endTime="1" startRot="0 0 0" endRot="0 -90 0"/>
+            <part node="hanger23Bone" startTime="0" endTime="1" startRot="0 -90 0" endRot="0 0 0"/>
+            <part node="hanger24Bone" startTime="0" endTime="1" startRot="0 -90 0" endRot="0 0 0"/>
+            <part node="hanger25Bone" startTime="0" endTime="1" startRot="0 -90 0" endRot="0 0 0"/>
+            <part node="hanger26Bone" startTime="0" endTime="1" startRot="0 -90 0" endRot="0 0 0"/>
+            <part node="hanger27Bone" startTime="0" endTime="1" startRot="0 -90 0" endRot="0 0 0"/>
+            <part node="hanger28Bone" startTime="0" endTime="1" startRot="0 -90 0" endRot="0 0 0"/>
         </animation>
     </animations>
 
@@ -482,19 +483,35 @@
     <designConfigurations title="Pipe holders">
         <designConfiguration name="None">
             <objectChange node="hangersLeft"  visibilityActive="false"/>
+            <objectChange node="hangers01_IC" visibilityActive="false"/>
+            <objectChange node="hangers02_IC" visibilityActive="false"/>
             <objectChange node="hangersRight" visibilityActive="false"/>
+            <objectChange node="hangers03_IC" visibilityActive="false"/>
+            <objectChange node="hangers04_IC" visibilityActive="false"/>
         </designConfiguration>
         <designConfiguration name="Left" price="300">
             <objectChange node="hangersLeft"  visibilityActive="true"/>
+            <objectChange node="hangers01_IC" visibilityActive="true"/>
+            <objectChange node="hangers02_IC" visibilityActive="true"/>
             <objectChange node="hangersRight" visibilityActive="false"/>
+            <objectChange node="hangers03_IC" visibilityActive="false"/>
+            <objectChange node="hangers04_IC" visibilityActive="false"/>
         </designConfiguration>
         <designConfiguration name="Right" price="300">
             <objectChange node="hangersLeft"  visibilityActive="false"/>
+            <objectChange node="hangers01_IC" visibilityActive="false"/>
+            <objectChange node="hangers02_IC" visibilityActive="false"/>
             <objectChange node="hangersRight" visibilityActive="true"/>
+            <objectChange node="hangers03_IC" visibilityActive="true"/>
+            <objectChange node="hangers04_IC" visibilityActive="true"/>
         </designConfiguration>
         <designConfiguration name="Both" price="600">
             <objectChange node="hangersLeft"  visibilityActive="true"/>
+            <objectChange node="hangers01_IC" visibilityActive="true"/>
+            <objectChange node="hangers02_IC" visibilityActive="true"/>
             <objectChange node="hangersRight" visibilityActive="true"/>
+            <objectChange node="hangers03_IC" visibilityActive="true"/>
+            <objectChange node="hangers04_IC" visibilityActive="true"/>
         </designConfiguration>
     </designConfigurations>
 
@@ -504,64 +521,128 @@
     <design2Configurations title="Couplers">
         <design2Configuration name="None">
             <objectChange node="coupler01" visibilityActive="false"/>
+            <objectChange node="coupler01Clamp01LeftBone_IC" visibilityActive="false"/>
+            <objectChange node="coupler01Valve01LeftBone_IC" visibilityActive="false"/>
+            <objectChange node="coupler01Clamp01RightBone_IC" visibilityActive="false"/>
+            <objectChange node="coupler01Valve01RightBone_IC" visibilityActive="false"/>
             <objectChange node="coupler02" visibilityActive="false"/>
+            <objectChange node="coupler02Clamp01Bone_IC" visibilityActive="false"/>
+            <objectChange node="coupler02Valve01Bone_IC" visibilityActive="false"/>
             <objectChange node="coupler03" visibilityActive="false"/>
+            <objectChange node="coupler03Clamp01Bone_IC" visibilityActive="false"/>
+            <objectChange node="coupler03Valve01Bone_IC" visibilityActive="false"/>
             <objectChange node="wheelChockLower" visibilityActive="true"/>
             <objectChange node="wheelChockUpper" visibilityActive="false"/>
             <objectChange node="wheelChock" translationActive="0 0 0"/>
         </design2Configuration>
         <design2Configuration name="Front (C1)" price="1500">
             <objectChange node="coupler01" visibilityActive="true"/>
+            <objectChange node="coupler01Clamp01LeftBone_IC" visibilityActive="true"/>
+            <objectChange node="coupler01Valve01LeftBone_IC" visibilityActive="true"/>
+            <objectChange node="coupler01Clamp01RightBone_IC" visibilityActive="true"/>
+            <objectChange node="coupler01Valve01RightBone_IC" visibilityActive="true"/>
             <objectChange node="coupler02" visibilityActive="false"/>
+            <objectChange node="coupler02Clamp01Bone_IC" visibilityActive="false"/>
+            <objectChange node="coupler02Valve01Bone_IC" visibilityActive="false"/>
             <objectChange node="coupler03" visibilityActive="false"/>
+            <objectChange node="coupler03Clamp01Bone_IC" visibilityActive="false"/>
+            <objectChange node="coupler03Valve01Bone_IC" visibilityActive="false"/>
             <objectChange node="wheelChockLower" visibilityActive="true"/>
             <objectChange node="wheelChockUpper" visibilityActive="false"/>
             <objectChange node="wheelChock" translationActive="0 0 0"/>
         </design2Configuration>
         <design2Configuration name="Rear left (C2)" price="900">
             <objectChange node="coupler01" visibilityActive="false"/>
+            <objectChange node="coupler01Clamp01LeftBone_IC" visibilityActive="false"/>
+            <objectChange node="coupler01Valve01LeftBone_IC" visibilityActive="false"/>
+            <objectChange node="coupler01Clamp01RightBone_IC" visibilityActive="false"/>
+            <objectChange node="coupler01Valve01RightBone_IC" visibilityActive="false"/>
             <objectChange node="coupler02" visibilityActive="true"/>
+            <objectChange node="coupler02Clamp01Bone_IC" visibilityActive="true"/>
+            <objectChange node="coupler02Valve01Bone_IC" visibilityActive="true"/>
             <objectChange node="coupler03" visibilityActive="false"/>
+            <objectChange node="coupler03Clamp01Bone_IC" visibilityActive="false"/>
+            <objectChange node="coupler03Valve01Bone_IC" visibilityActive="false"/>
             <objectChange node="wheelChockLower" visibilityActive="true"/>
             <objectChange node="wheelChockUpper" visibilityActive="false"/>
             <objectChange node="wheelChock" translationActive="0 0 0"/>
         </design2Configuration>
         <design2Configuration name="Rear right (C3)" price="900">
             <objectChange node="coupler01" visibilityActive="false"/>
+            <objectChange node="coupler01Clamp01LeftBone_IC" visibilityActive="false"/>
+            <objectChange node="coupler01Valve01LeftBone_IC" visibilityActive="false"/>
+            <objectChange node="coupler01Clamp01RightBone_IC" visibilityActive="false"/>
+            <objectChange node="coupler01Valve01RightBone_IC" visibilityActive="false"/>
             <objectChange node="coupler02" visibilityActive="false"/>
+            <objectChange node="coupler02Clamp01Bone_IC" visibilityActive="false"/>
+            <objectChange node="coupler02Valve01Bone_IC" visibilityActive="false"/>
             <objectChange node="coupler03" visibilityActive="true"/>
+            <objectChange node="coupler03Clamp01Bone_IC" visibilityActive="true"/>
+            <objectChange node="coupler03Valve01Bone_IC" visibilityActive="true"/>
             <objectChange node="wheelChockLower" visibilityActive="false"/>
             <objectChange node="wheelChockUpper" visibilityActive="true"/>
             <objectChange node="wheelChock" translationActive="0 1 0"/>
         </design2Configuration>
         <design2Configuration name="Front + rear left (C1 + C2)" price="2400">
             <objectChange node="coupler01" visibilityActive="true"/>
+            <objectChange node="coupler01Clamp01LeftBone_IC" visibilityActive="true"/>
+            <objectChange node="coupler01Valve01LeftBone_IC" visibilityActive="true"/>
+            <objectChange node="coupler01Clamp01RightBone_IC" visibilityActive="true"/>
+            <objectChange node="coupler01Valve01RightBone_IC" visibilityActive="true"/>
             <objectChange node="coupler02" visibilityActive="true"/>
+            <objectChange node="coupler02Clamp01Bone_IC" visibilityActive="true"/>
+            <objectChange node="coupler02Valve01Bone_IC" visibilityActive="true"/>
             <objectChange node="coupler03" visibilityActive="false"/>
+            <objectChange node="coupler03Clamp01Bone_IC" visibilityActive="false"/>
+            <objectChange node="coupler03Valve01Bone_IC" visibilityActive="false"/>
             <objectChange node="wheelChockLower" visibilityActive="true"/>
             <objectChange node="wheelChockUpper" visibilityActive="false"/>
             <objectChange node="wheelChock" translationActive="0 0 0"/>
         </design2Configuration>
         <design2Configuration name="Front + rear right (C1 + C3)" price="2400">
             <objectChange node="coupler01" visibilityActive="true"/>
+            <objectChange node="coupler01Clamp01LeftBone_IC" visibilityActive="true"/>
+            <objectChange node="coupler01Valve01LeftBone_IC" visibilityActive="true"/>
+            <objectChange node="coupler01Clamp01RightBone_IC" visibilityActive="true"/>
+            <objectChange node="coupler01Valve01RightBone_IC" visibilityActive="true"/>
             <objectChange node="coupler02" visibilityActive="false"/>
+            <objectChange node="coupler02Clamp01Bone_IC" visibilityActive="false"/>
+            <objectChange node="coupler02Valve01Bone_IC" visibilityActive="false"/>
             <objectChange node="coupler03" visibilityActive="true"/>
+            <objectChange node="coupler03Clamp01Bone_IC" visibilityActive="true"/>
+            <objectChange node="coupler03Valve01Bone_IC" visibilityActive="true"/>
             <objectChange node="wheelChockLower" visibilityActive="false"/>
             <objectChange node="wheelChockUpper" visibilityActive="true"/>
             <objectChange node="wheelChock" translationActive="0 1 0"/>
         </design2Configuration>
         <design2Configuration name="Rear left + right (C2 + C3)" price="1800">
             <objectChange node="coupler01" visibilityActive="false"/>
+            <objectChange node="coupler01Clamp01LeftBone_IC" visibilityActive="false"/>
+            <objectChange node="coupler01Valve01LeftBone_IC" visibilityActive="false"/>
+            <objectChange node="coupler01Clamp01RightBone_IC" visibilityActive="false"/>
+            <objectChange node="coupler01Valve01RightBone_IC" visibilityActive="false"/>
             <objectChange node="coupler02" visibilityActive="true"/>
+            <objectChange node="coupler02Clamp01Bone_IC" visibilityActive="true"/>
+            <objectChange node="coupler02Valve01Bone_IC" visibilityActive="true"/>
             <objectChange node="coupler03" visibilityActive="true"/>
+            <objectChange node="coupler03Clamp01Bone_IC" visibilityActive="true"/>
+            <objectChange node="coupler03Valve01Bone_IC" visibilityActive="true"/>
             <objectChange node="wheelChockLower" visibilityActive="false"/>
             <objectChange node="wheelChockUpper" visibilityActive="true"/>
             <objectChange node="wheelChock" translationActive="0 1 0"/>
         </design2Configuration>
         <design2Configuration name="All three (C1 + C2 + C3)" price="3300">
             <objectChange node="coupler01" visibilityActive="true"/>
+            <objectChange node="coupler01Clamp01LeftBone_IC" visibilityActive="true"/>
+            <objectChange node="coupler01Valve01LeftBone_IC" visibilityActive="true"/>
+            <objectChange node="coupler01Clamp01RightBone_IC" visibilityActive="true"/>
+            <objectChange node="coupler01Valve01RightBone_IC" visibilityActive="true"/>
             <objectChange node="coupler02" visibilityActive="true"/>
+            <objectChange node="coupler02Clamp01Bone_IC" visibilityActive="true"/>
+            <objectChange node="coupler02Valve01Bone_IC" visibilityActive="true"/>
             <objectChange node="coupler03" visibilityActive="true"/>
+            <objectChange node="coupler03Clamp01Bone_IC" visibilityActive="true"/>
+            <objectChange node="coupler03Valve01Bone_IC" visibilityActive="true"/>
             <objectChange node="wheelChockLower" visibilityActive="false"/>
             <objectChange node="wheelChockUpper" visibilityActive="true"/>
             <objectChange node="wheelChock" translationActive="0 1 0"/>
@@ -593,7 +674,7 @@
         <pipeCouplings>
             <pipeCoupling
                 id="1"
-                mountNodeName="SPS_pipeCoupler01"
+                mountNodeName="SPS_pipeCoupler01" socketNodeName="coupler01Clamp03LeftBone"
                 configType="design2"
                 cylinderedConfigIndex="1,4,5,7"
                 valveType="MANUAL"
@@ -607,7 +688,7 @@
 
             <pipeCoupling
                 id="2"
-                mountNodeName="SPS_pipeCoupler02"
+                mountNodeName="SPS_pipeCoupler02" socketNodeName="coupler01Clamp03RightBone"
                 configType="design2"
                 cylinderedConfigIndex="1,4,5,7"
                 valveType="MANUAL"
@@ -621,7 +702,7 @@
 
             <pipeCoupling
                 id="3"
-                mountNodeName="SPS_pipeCoupler03"
+                mountNodeName="SPS_pipeCoupler03" socketNodeName="coupler02Clamp03Bone"
                 configType="design2"
                 cylinderedConfigIndex="2,4,6,7"
                 valveType="MANUAL"
@@ -635,7 +716,7 @@
 			
 			<pipeCoupling
                 id="4"
-                mountNodeName="SPS_pipeCoupler04"
+                mountNodeName="SPS_pipeCoupler04" socketNodeName="coupler03Clamp03Bone"
                 configType="design2"
                 cylinderedConfigIndex="3,5,6,7"
                 valveType="MANUAL"
@@ -652,25 +733,26 @@
              SPS_PipePlacement: holder nodes baked in frc65_SPS.i3d under pipeHolders > frc65_vis > pipeHolder).
              SPS_pipeHolder01 = +X (left) rail, SPS_pipeHolder02 = -X (right) rail. Six slots each: slurry01-04 (4 m
              pipes, 13 points) and slurryLong01-02 (6 m pipes, 19 points; a Long slot shares the place of the 4 m slot
-             with the same number). Gated on the "Pipe holders" design config (0 none, 1 left, 2 right, 3 both): a rail
+             with the same number - WRONG on this rail: in the model slurryLong01 lies where slurry03 does and
+             slurryLong02 where slurry04 does, hence position="3" / "4" on them, 2026-12-26). Gated on the "Pipe holders" design config (0 none, 1 left, 2 right, 3 both): a rail
              the buyer did not take has no holder, so nothing can be parked on it. radius = how close the carried
              pipe's middle must be to the holder node (rail centre) for the "stow" prompt. -->
         <pipeHolders>
             <pipeHolder id="1" nodeName="SPS_pipeHolder01" radius="1.5" configType="design" cylinderedConfigIndex="1,3">
-                <placement node="slurry01"     pipes="FM FF MM"/>
-                <placement node="slurry02"     pipes="FM FF MM"/>
-                <placement node="slurry03"     pipes="FM FF MM"/>
-                <placement node="slurry04"     pipes="FM FF MM"/>
-                <placement node="slurryLong01" pipes="FM FF MM"/>
-                <placement node="slurryLong02" pipes="FM FF MM"/>
+                <placement node="slurry01"     pipes="FM FF MM" hangerAnimation="hangers02"/>
+                <placement node="slurry02"     pipes="FM FF MM" hangerAnimation="hangers02"/>
+                <placement node="slurry03"     pipes="FM FF MM" hangerAnimation="hangers01"/>
+                <placement node="slurry04"     pipes="FM FF MM" hangerAnimation="hangers01"/>
+                <placement node="slurryLong01" pipes="FM FF MM" position="3" hangerAnimation="hangers01"/>
+                <placement node="slurryLong02" pipes="FM FF MM" position="4" hangerAnimation="hangers01"/>
             </pipeHolder>
             <pipeHolder id="2" nodeName="SPS_pipeHolder02" radius="1.5" configType="design" cylinderedConfigIndex="2,3">
-                <placement node="slurry01"     pipes="FM FF MM"/>
-                <placement node="slurry02"     pipes="FM FF MM"/>
-                <placement node="slurry03"     pipes="FM FF MM"/>
-                <placement node="slurry04"     pipes="FM FF MM"/>
-                <placement node="slurryLong01" pipes="FM FF MM"/>
-                <placement node="slurryLong02" pipes="FM FF MM"/>
+                <placement node="slurry01"     pipes="FM FF MM" hangerAnimation="hangers04"/>
+                <placement node="slurry02"     pipes="FM FF MM" hangerAnimation="hangers04"/>
+                <placement node="slurry03"     pipes="FM FF MM" hangerAnimation="hangers03"/>
+                <placement node="slurry04"     pipes="FM FF MM" hangerAnimation="hangers03"/>
+                <placement node="slurryLong01" pipes="FM FF MM" position="3" hangerAnimation="hangers03"/>
+                <placement node="slurryLong02" pipes="FM FF MM" position="4" hangerAnimation="hangers03"/>
             </pipeHolder>
         </pipeHolders>
 
@@ -693,7 +775,78 @@
 
     </slurryPipeSystem>
 
+    <!-- [SPS 1.0.2.2] Interactive Control click points (William 2026-12-13): hand clamp + valve on each slurry coupler
+         (1 = front left, 2 = front right, 3 = rear left, 4 = rear right) and one button per pipe hanger row
+         (hangers01 = left top, 02 = left bottom, 03 = right top, 04 = right bottom). The click nodes are shown / hidden
+         with their coupler / rail by the design options above. -->
+    <interactiveControl>
+        <interactiveControls>
+            <outdoorTrigger linkNode="spsICRoot" filename="SHARED_INTERACTIVE_TRIGGER" translation="-1.25 0.6 0.3" width="6" height="5" length="14"/>
+            <interactiveControl posText="Open the clamp" negText="Close the clamp">
+                <function name="SPS_COUPLER_CLAMP" spsCoupling="1"/>
+                <clickPoint node="coupler01Clamp01LeftBone_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Close the valve" negText="Open the valve">
+                <function name="SPS_COUPLER_VALVE" spsCoupling="1"/>
+                <clickPoint node="coupler01Valve01LeftBone_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Open the clamp" negText="Close the clamp">
+                <function name="SPS_COUPLER_CLAMP" spsCoupling="2"/>
+                <clickPoint node="coupler01Clamp01RightBone_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Close the valve" negText="Open the valve">
+                <function name="SPS_COUPLER_VALVE" spsCoupling="2"/>
+                <clickPoint node="coupler01Valve01RightBone_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Open the clamp" negText="Close the clamp">
+                <function name="SPS_COUPLER_CLAMP" spsCoupling="3"/>
+                <clickPoint node="coupler02Clamp01Bone_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Close the valve" negText="Open the valve">
+                <function name="SPS_COUPLER_VALVE" spsCoupling="3"/>
+                <clickPoint node="coupler02Valve01Bone_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Open the clamp" negText="Close the clamp">
+                <function name="SPS_COUPLER_CLAMP" spsCoupling="4"/>
+                <clickPoint node="coupler03Clamp01Bone_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Close the valve" negText="Open the valve">
+                <function name="SPS_COUPLER_VALVE" spsCoupling="4"/>
+                <clickPoint node="coupler03Valve01Bone_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Fold in the left top pipe hangers" negText="Fold out the left top pipe hangers">
+                <function name="SPS_PIPE_HANGERS" spsAnimation="hangers01"/>
+                <clickPoint node="hangers01_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Fold in the left bottom pipe hangers" negText="Fold out the left bottom pipe hangers">
+                <function name="SPS_PIPE_HANGERS" spsAnimation="hangers02"/>
+                <clickPoint node="hangers02_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Fold in the right top pipe hangers" negText="Fold out the right top pipe hangers">
+                <function name="SPS_PIPE_HANGERS" spsAnimation="hangers03"/>
+                <clickPoint node="hangers03_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Fold in the right bottom pipe hangers" negText="Fold out the right bottom pipe hangers">
+                <function name="SPS_PIPE_HANGERS" spsAnimation="hangers04"/>
+                <clickPoint node="hangers04_IC" size="0.04" type="OUTDOOR"/>
+            </interactiveControl>
+        </interactiveControls>
+    </interactiveControl>
+
     <i3dMappings>
+        <i3dMapping id="coupler01Clamp01LeftBone_IC" node="0>0|7|1|0|0|2" />
+        <i3dMapping id="coupler01Valve01LeftBone_IC" node="0>0|7|1|0|2|2" />
+        <i3dMapping id="coupler01Clamp01RightBone_IC" node="0>0|7|1|0|1|2" />
+        <i3dMapping id="coupler01Valve01RightBone_IC" node="0>0|7|1|0|3|2" />
+        <i3dMapping id="coupler02Clamp01Bone_IC" node="0>0|7|2|0|0|1" />
+        <i3dMapping id="coupler02Valve01Bone_IC" node="0>0|7|2|0|1|1" />
+        <i3dMapping id="coupler03Clamp01Bone_IC" node="0>0|7|3|0|0|1" />
+        <i3dMapping id="coupler03Valve01Bone_IC" node="0>0|7|3|0|1|1" />
+        <i3dMapping id="hangers01_IC" node="0>0|7|4|30" />
+        <i3dMapping id="hangers02_IC" node="0>0|7|4|31" />
+        <i3dMapping id="hangers03_IC" node="0>0|7|4|32" />
+        <i3dMapping id="hangers04_IC" node="0>0|7|4|33" />
+        <i3dMapping id="spsICRoot" node="0>0|7|4" />
         <i3dMapping id="frc65_main_component1" node="0>" />
         <i3dMapping id="frc65_vis" node="0>0" />
         <i3dMapping id="attacherJoint" node="0>0|0|0" />

@@ -102,8 +102,21 @@ function SlurryPipeManager:siloValveShown(sc)
     return sc ~= nil and sc.manualValve == true and sc.physPipe ~= nil
 end
 
+-- [SPS 1.0.2.3] the hand valve is on every sprayer fitting with a handle: a store's coupler, or a sprayer VEHICLE's
+-- own (never an IBC, never a tanker's bridge - that one's valve is its 80 mm fitting's). entry is nil for a vehicle.
+function SlurryPipeManager:handValveFindCoupling(object, couplingId)
+    local entry, sc = self:siloFillFindCoupling(object, couplingId)
+    if sc ~= nil then return entry, sc end
+    local vEntry = object ~= nil and self.getSprayerVehicleEntry ~= nil and self:getSprayerVehicleEntry(object) or nil
+    if vEntry == nil or vEntry.isLiquidLaneBridge then return nil end
+    for _, c in ipairs(vEntry.couplings or {}) do
+        if c.id == couplingId then return nil, c end
+    end
+    return nil
+end
+
 function SlurryPipeManager:applySiloValve(placeable, couplingId, open)
-    local entry, sc = self:siloFillFindCoupling(placeable, couplingId)
+    local entry, sc = self:handValveFindCoupling(placeable, couplingId)
     if sc == nil then return end
     open = open == true
     if (sc.ballValveOpen == true) == open then return end
@@ -111,7 +124,7 @@ function SlurryPipeManager:applySiloValve(placeable, couplingId, open)
     local anim = sc.valveAnim or sc.connectorAnim
     if SPSCouplerAnimator ~= nil and anim ~= nil then SPSCouplerAnimator.play(anim, open and 1 or -1) end
     print(string.format("[SPS PHYS] silo hand valve %s: coupler id=%s of %s", open and "OPEN" or "CLOSED", tostring(sc.id), tostring(placeable.configFileName)))
-    if not open and g_server ~= nil and self._siloFills ~= nil and self._siloFills[sc] ~= nil then
+    if not open and entry ~= nil and g_server ~= nil and self._siloFills ~= nil and self._siloFills[sc] ~= nil then
         self:_siloFillSet(entry, sc, false, SlurryPipeManager.SILO_FILL_REASON.STOPPED)
     end
 end
@@ -119,7 +132,7 @@ end
 -- R at the coupler (server): set the valve, tell everyone
 function SlurryPipeManager:siloValveRequest(placeable, couplingId, open)
     if g_server == nil then return end
-    local _, sc = self:siloFillFindCoupling(placeable, couplingId)
+    local _, sc = self:handValveFindCoupling(placeable, couplingId)
     if sc == nil or not self:siloValveShown(sc) then return end
     self:applySiloValve(placeable, couplingId, open)
     g_server:broadcastEvent(SPSSiloValveEvent.new(placeable, couplingId, open))
@@ -233,6 +246,14 @@ function SlurryPipeManager:siloFillSendJoinState(connection)
     for _, e in ipairs(self.registeredSprayerPlaceables or {}) do
         if not e.isSourceVehicle and e.object ~= nil then
             for _, sc in ipairs(e.couplings) do
+                if sc.manualValve and sc.ballValveOpen then connection:sendEvent(SPSSiloValveEvent.new(e.object, sc.id, true)) end
+            end
+        end
+    end
+    -- [SPS 1.0.2.3] the hand valves of sprayer vehicles
+    for _, e in ipairs(self.registeredSprayerVehicles or {}) do
+        if not e.isLiquidLaneBridge and e.object ~= nil and not e.object.isDeleted then
+            for _, sc in ipairs(e.couplings or {}) do
                 if sc.manualValve and sc.ballValveOpen then connection:sendEvent(SPSSiloValveEvent.new(e.object, sc.id, true)) end
             end
         end

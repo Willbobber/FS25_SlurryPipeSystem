@@ -237,6 +237,9 @@ function SPSLiquidLaneControl:update(dt)
             -- [SPS 1.0.2.0] ...and with no pipe (William 2026-11-02: valves work at any time in pipe mode)
             local visible = coupling.hasValve ~= false   -- [SPS MKS8] a fitting without a valve has no R
             if coupling.doseRole ~= nil then visible = false end   -- [SPS 1.0.2.1] dosing bowser: every valve is at its own fitting
+            -- [SPS 1.0.2.2 IC] a click point works this fitting's valve: no R (William 2026-12-13)
+            if visible and SPSInteractiveControl ~= nil and SPSInteractiveControl.owns ~= nil
+               and SPSInteractiveControl.owns(self.object, "SPS_LIQUID_VALVE", coupling.id) then visible = false end
             g_inputBinding:setActionEventTextVisibility(self._eventIds.activate, visible)
             if visible then
                 g_inputBinding:setActionEventText(self._eventIds.activate,
@@ -460,6 +463,9 @@ function SPSLiquidLaneControl:_onActivate()
         -- [SPS 1.0.2.0] (or the bare fitting's valve - pipe or no pipe)
         if coupling.hasValve == false then return end   -- [SPS MKS8] nothing to turn
         if coupling.doseRole ~= nil then return end      -- [SPS 1.0.2.1] dosing bowser: R is at the fittings
+        -- [SPS 1.0.2.2 IC] a click point works this fitting's valve: R does nothing here
+        if SPSInteractiveControl ~= nil and SPSInteractiveControl.owns ~= nil
+           and SPSInteractiveControl.owns(self.object, "SPS_LIQUID_VALVE", coupling.id) then return end
         if g_slurryPipeManager.onLaneFittingValveToggle ~= nil then
             log("_onActivate: fitting valve toggle id=%s", tostring(coupling.id))
             g_slurryPipeManager:onLaneFittingValveToggle(coupling)

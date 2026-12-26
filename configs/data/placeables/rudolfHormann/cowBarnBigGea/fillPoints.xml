@@ -43,7 +43,7 @@
             <milkPipeCoupling 
 				id="1" 
 				mountNodeName="SPS_milkPipeCoupler01"
-                maxPipeLength="7.5" />
+                maxPipeLength="7.5" valve="false" />
         </milkPipeCouplings>
     </milkPipeSystem>
 </slurryPipeSystem>

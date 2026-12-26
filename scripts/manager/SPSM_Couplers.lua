@@ -159,6 +159,12 @@ function SlurryPipeManager:getCouplingLidObject(coupling)
             if mgr:_lidLockedByCouplings(ao) then
                 return false
             end
+            -- [SPS 1.0.2.3] 2026-12-26 (William) the lid prompt and the hands' pick up / drop can sit on the same
+            -- button: no lid while this player carries an SPS pipe, so the click that drops it cannot move the lid.
+            if SPSHoseItemHands ~= nil and SPSHoseItemHands.localPlayerHoldsPipe ~= nil
+               and SPSHoseItemHands.localPlayerHoldsPipe() then
+                return false
+            end
             return true
         end)
     end
@@ -186,6 +192,20 @@ function SlurryPipeManager:_driveCouplingLid(coupling, dir)
     ao:setDirection(dir)
 end
 
+-- [SPS 1.0.2.3] 2026-12-26 ORIGINAL pipes: a pipe laid from a building's coupler does not mark that coupler
+-- connected (SPSPipeChain lockLivePipe, on purpose), so the lid lock could not see it. True while a chain anchored
+-- on this coupler has a pipe laid, a pipe being walked, or a docking station.
+function SlurryPipeManager:_couplingHasLaidChain(coupling)
+    if coupling == nil or self.pipeChains == nil then return false end
+    for _, chain in ipairs(self.pipeChains) do
+        if chain.anchorCoupling == coupling
+        and ((chain.segments ~= nil and #chain.segments > 0) or chain.liveSegment ~= nil or chain.dockingStation ~= nil) then
+            return true
+        end
+    end
+    return false
+end
+
 -- True when any OTHER store coupling on the same placeable shares this
 -- coupling's lid saveId and is still deployed or connected.
 function SlurryPipeManager:_lidGroupHasActive(coupling)
@@ -195,7 +215,8 @@ function SlurryPipeManager:_lidGroupHasActive(coupling)
             for _, sc in ipairs(pEntry.storeCouplings) do
                 if sc ~= coupling
                 and sc.deployAnimObjectSaveId == coupling.deployAnimObjectSaveId
-                and (sc.isDeployed or sc.isConnected) then
+                and ((sc.deployable and sc.isDeployed) or sc.isConnected or sc.physPipe ~= nil
+                     or self:_couplingHasLaidChain(sc)) then   -- [SPS 1.0.2.3] a plugged bought pipe / a laid original pipe counts
                     return true
                 end
             end
@@ -211,7 +232,11 @@ function SlurryPipeManager:_lidLockedByCouplings(ao)
     for _, pEntry in ipairs(self.registeredPlaceables) do
         if pEntry.storeCouplings ~= nil then
             for _, sc in ipairs(pEntry.storeCouplings) do
-                if sc.deployAnimObject == ao and (sc.isDeployed or sc.isConnected) then
+                -- [SPS 1.0.2.3] 2026-12-26 a bought pipe plugged in with its far end free sets physPipe, not isConnected.
+                -- isDeployed is ALWAYS true on a deployable="false" coupler (registration: isDeployed = not deployable),
+                -- so it only counts on a deployable one - else the lid stayed locked for good (William's test).
+                if sc.deployAnimObject == ao and ((sc.deployable and sc.isDeployed) or sc.isConnected or sc.physPipe ~= nil
+                                                  or self:_couplingHasLaidChain(sc)) then
                     return true
                 end
             end
@@ -1486,3 +1511,163 @@ SlurryPipeManager.registerPlaceableDetachHandler("Couplers", function(mgr, place
         end
     end
 end)
+
+-- ---------------------------------------------------------------------------
+-- [SPS 1.0.2.3] 2026-12-26 Door rule (for milk fittings behind a door).
+-- A liquid-lane coupling of a building may name one of the building's own doors:
+--   <milkPipeCoupling ... doorAnimatedObjectSaveId="tankerDoor" doorPipeRule="hide"/>
+-- "Pipe in the way" = a pipe is plugged / connected on that coupling, the local player carries an SPS pipe, or
+-- a bought pipe has a body inside the door's own trigger shape (the door trigger's mask 0x110000 takes vehicle
+-- bodies, and a pipe body is group 0x10004).
+--   block (default): the door opens as usual; it will not CLOSE while a pipe is in the way (blinking warning).
+--   hide           : the fitting sits inside the door's trigger, so the door prompt is gone altogether while a
+--                    pipe is in the way (the pipe's pick up / drop click cannot move the door).
+-- Client side by design: the prompt and the toggle live on the player's machine (AnimatedObjectActivatable).
+-- ---------------------------------------------------------------------------
+function SlurryPipeManager:_doorPipeInWay(ao)
+    if ao == nil or not ao.spsDoorRuleInstalled then return false end
+    -- [SPS 1.0.2.3] every door of every building has the rule now (scanDoorPipeRules); the couplings named for a door
+    -- are an extra, not a condition
+    for _, c in ipairs(ao.spsDoorRules or {}) do
+        if c.isConnected or c.physPipe ~= nil then return true end
+    end
+    if SPSHoseItemHands ~= nil and SPSHoseItemHands.localPlayerHoldsPipe ~= nil and SPSHoseItemHands.localPlayerHoldsPipe() then
+        return true
+    end
+    -- a bought pipe INSIDE the door's own trigger (William 2026-12-26: "it needs to be the pipe in the trigger, as
+    -- soon as it leaves it can close"). The trigger's enter / leave of each pipe body is kept by the triggerCallback
+    -- wrap in installDoorPipeRule; a body that no longer exists (pipe sold) is dropped here.
+    local nodes = ao.spsDoorPipeNodes
+    if nodes ~= nil then
+        for node in pairs(nodes) do
+            if entityExists(node) then return true end
+            nodes[node] = nil
+        end
+    end
+    return false
+end
+
+-- Returns true when the rule is installed (or can never be), false to try again later.
+function SlurryPipeManager:installDoorPipeRule(coupling)
+    if coupling == nil or coupling.doorAnimObjectSaveId == nil or coupling.doorRuleInstalled then return true end
+    local placeable = coupling.doorPlaceable or coupling.placeable
+    if placeable == nil or placeable.isDeleted then return true end
+    if placeable.getAnimatedObjectBySaveId == nil or placeable.spec_animatedObjects == nil
+    or placeable.spec_animatedObjects.animatedObjects == nil then
+        return false
+    end
+    local ao = placeable:getAnimatedObjectBySaveId(coupling.doorAnimObjectSaveId)
+    if ao == nil or ao.activatable == nil then return false end
+    coupling.doorRuleInstalled = true
+    ao.spsDoorRules = ao.spsDoorRules or {}
+    table.insert(ao.spsDoorRules, coupling)
+    if coupling.doorPipeRule == "hide" then ao.spsDoorHide = true end
+    spsInfo(string.format("[SPS] door rule: door '%s' follows coupling id=%s (%s) on %s",
+        tostring(coupling.doorAnimObjectSaveId), tostring(coupling.id), tostring(coupling.doorPipeRule),
+        tostring(placeable.configFileName)))
+    self:installDoorPipeRuleOn(ao)
+    return true
+end
+
+-- [SPS 1.0.2.3] 2026-12-26 (William: "we should make it that we cant close doors when a pipe is in a trigger" - the
+-- Rudolf Hormann barns closed their door while he worked on the pipe). The rule itself, on ANY animated object of a
+-- building that has a trigger and a prompt: it will not CLOSE while the local player carries an SPS pipe or a bought
+-- pipe has a body inside its trigger. So that the trigger reports pipe bodies at all, the pipe-only group bit
+-- (SPSHoseItem.PIPE_GROUP_BIT, on every pipe body, registered by nothing in the game) is added to the trigger's mask:
+-- nothing else gains a callback, and the door's own callback only ever looks at the player.
+function SlurryPipeManager:installDoorPipeRuleOn(ao)
+    if ao == nil or ao.activatable == nil then return false end
+    if ao.spsDoorRuleInstalled then return true end
+    ao.spsDoorRuleInstalled = true
+    local pipeBit = SPSHoseItem ~= nil and SPSHoseItem.PIPE_GROUP_BIT or nil
+    local tn = ao.triggerNode
+    if pipeBit ~= nil and tn ~= nil and tn ~= 0 and entityExists(tn) then
+        local function addBit(node)
+            if getHasClassId(node, ClassIds.SHAPE) and getCollisionFilterMask ~= nil then
+                setCollisionFilterMask(node, bit32.bor(getCollisionFilterMask(node), pipeBit))
+            end
+        end
+        addBit(tn)
+        for i = 0, getNumOfChildren(tn) - 1 do addBit(getChildAt(tn, i)) end
+    end
+    local mgr = self
+    ao.getCanBeTriggered = Utils.overwrittenFunction(ao.getCanBeTriggered, function(_, superFunc)
+        if not superFunc(ao) then return false end
+        if ao.spsDoorHide and mgr:_doorPipeInWay(ao) then return false end
+        return true
+    end)
+    -- pipe bodies in the door's trigger: the door's own callback only looks at the player, the rest passes through
+    ao.spsDoorPipeNodes = {}
+    local baseCallback = ao.triggerCallback
+    ao.triggerCallback = function(a, triggerId, otherId, onEnter, onLeave, onStay, ...)
+        if (onEnter or onLeave) and otherId ~= nil and g_currentMission ~= nil and g_currentMission.nodeToObject ~= nil then
+            local obj = g_currentMission.nodeToObject[otherId]
+            if obj ~= nil and obj.spsGetEnd ~= nil then
+                ao.spsDoorPipeNodes[otherId] = onEnter and true or nil
+                SlurryPipeManager.log("door rule: pipe body %s %s the trigger of door '%s'",
+                    tostring(otherId), onEnter and "entered" or "left", tostring(ao.saveId))
+            end
+        end
+        return baseCallback(a, triggerId, otherId, onEnter, onLeave, onStay, ...)
+    end
+    local act = ao.activatable
+    local baseToggle = act.onAnimationInputToggle
+    act.onAnimationInputToggle = function(a, ...)
+        local anim = ao.animation
+        if anim ~= nil then
+            local dir = (anim.direction or 0) * -1
+            local closing = dir < 0 or (dir == 0 and (anim.time or 0) > 0)
+            if closing and mgr:_doorPipeInWay(ao) then
+                if g_currentMission ~= nil and g_currentMission.showBlinkingWarning ~= nil then
+                    g_currentMission:showBlinkingWarning(g_i18n:getText("warning_spsPipeInWay"), 2000)
+                end
+                return
+            end
+        end
+        return baseToggle(a, ...)
+    end
+    return true
+end
+
+-- [SPS 1.0.2.3] Every door of every placed building gets the rule: a scan every 3 s picks up doors of buildings
+-- placed or loaded since (each door is done once).
+function SlurryPipeManager:scanDoorPipeRules(dt)
+    self._doorScanTimer = (self._doorScanTimer or 3000) + dt
+    if self._doorScanTimer < 3000 then return end
+    self._doorScanTimer = 0
+    local ps = g_currentMission ~= nil and g_currentMission.placeableSystem or nil
+    if ps == nil or ps.placeables == nil then return end
+    local n = 0
+    for _, placeable in ipairs(ps.placeables) do
+        local spec = placeable.spec_animatedObjects
+        if spec ~= nil and spec.animatedObjects ~= nil and not placeable.isDeleted then
+            for _, ao in ipairs(spec.animatedObjects) do
+                if not ao.spsDoorRuleInstalled and ao.activatable ~= nil and ao.triggerNode ~= nil then
+                    if self:installDoorPipeRuleOn(ao) then n = n + 1 end
+                end
+            end
+        end
+    end
+    if n > 0 then spsInfo(string.format("[SPS] door rule: %d more door(s) will not close on a pipe", n)) end
+end
+
+-- Doors that were not loaded when their building registered: one try a second, 30 tries, then a warning.
+function SlurryPipeManager:tickDoorPipeRules(dt)
+    local pending = self._doorRulePending
+    if pending == nil then return end
+    self._doorRuleTimer = (self._doorRuleTimer or 0) + dt
+    if self._doorRuleTimer < 1000 then return end
+    self._doorRuleTimer = 0
+    for i = #pending, 1, -1 do
+        local p = pending[i]
+        p.tries = p.tries + 1
+        if self:installDoorPipeRule(p.coupling) then
+            table.remove(pending, i)
+        elseif p.tries >= 30 then
+            Logging.warning("[SPS] coupling id=%s: doorAnimatedObjectSaveId '%s' not found on the building - door rule off",
+                tostring(p.coupling.id), tostring(p.coupling.doorAnimObjectSaveId))
+            table.remove(pending, i)
+        end
+    end
+    if #pending == 0 then self._doorRulePending = nil end
+end

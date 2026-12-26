@@ -280,6 +280,13 @@ function SlurryPipeManager:onIbcSpawnedForConnect(vehicles, loadState, args)
     -- and ends at the sprayer (inNode). applySprayerConnect always draws
     -- couplingA.outNode -> couplingB.inNode, so the IBC is couplingA and the
     -- sprayer is couplingB here (sprayer end = inNode, IBC end = outNode).
+    -- [SPS 1.0.2.2] 2026-12-13 PIPE MODE (William): the IBC is only dropped at its spawn point - the player plugs a
+    -- bought pipe between it and the sprayer by hand, like everything else in pipe mode. Original pipes: unchanged below.
+    if self.physicalPipesEnabled == true then
+        SlurryPipeManager.log("onIbcSpawnedForConnect: pipe mode - IBC %s dropped, not connected", tostring(ibc.configFileName))
+        if spsInfo ~= nil then spsInfo(string.format("[SPS IBC] pipe mode: empty IBC dropped for %s, left unconnected", tostring(sprayerObject and sprayerObject.configFileName))) end
+        return
+    end
     self:applySprayerConnectById(ibc, ibcCouplingId, sprayerObject, couplingId)
     SPSSprayerConnectEvent.sendEvent(ibc, ibcCouplingId, sprayerObject, couplingId)
     -- [SPS MP] The freshly spawned IBC is often not yet network-known on clients

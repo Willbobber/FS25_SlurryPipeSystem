@@ -127,7 +127,7 @@ function SlurryTractorCapability._readTier2(tractor)
     if tractor == nil or tractor.configFileName == nil then return nil end
     SlurryTractorCapability._ensureList()
 
-    local cfn = tractor.configFileName:lower():gsub("\\", "/")
+    local cfn = SPSConfigPath.matchPath(tractor.configFileName)   -- [1.0.2.3] a replaced XML (MoreRealistic) matches on its original
     for matchPathLower, entry in pairs(SlurryTractorCapability._vehList) do
         if cfn:sub(-#matchPathLower) == matchPathLower then
             return entry.caps, entry.matchPath

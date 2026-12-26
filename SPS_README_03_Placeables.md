@@ -379,6 +379,12 @@ Both resolve against your placeable's own i3d.
 `hideNodes` sets visibility off (restored on mod removal). `hideCollisions` removes the node
 from physics, by `name` (deep search, all matches) or by `node` index/mapping path.
 
+`<node name="..." animated="true"/>` (1.0.2.3) is for a part that the building's own animation keeps switching
+on, for example a hose that an animated lid shows when it opens. Hiding it once would not last. With
+`animated="true"` SPS keeps the part out of sight for good, and shows the SPS nodes linked onto the same parent
+node whenever the animation would show the part. So the SPS connector appears and disappears with the lid, and
+the building's model and animation need no change. Without SPS the part shows as normal.
+
 ---
 
 ## 6. Agitation / thickening / crust — `agitator` + `<crust>`
@@ -822,6 +828,134 @@ Walk-up controls at the panel node: start/stop, and cycle screw tightness 0–10
 steps (tighter = more DM captured per pass, slower throughput). State is server-
 authoritative, MP-synced, saved, and join-in-progress safe. The placeable's manure heap
 fills with the pressed solids like any vanilla heap.
+
+---
+
+## 10B. Interactive Control click points on a placeable (1.0.2.3)
+
+The Interactive Control mod (FS25_interactiveControl) only handles vehicles. With SPS and Interactive
+Control both installed, SPS reads an `<interactiveControl>` block from **any placeable's own XML** and runs its
+click points for a player on foot. Nothing is needed in the Interactive Control mod, and without it the block is
+ignored.
+
+### Click points SPS adds by itself
+
+A building that uses the standard SPS connector parts gets its click points with no XML at all. SPS looks under
+each coupling's mount node for these shapes of the SPS connector library:
+
+| Shape under the mount node                          | Click point |
+|-----------------------------------------------------|-------------|
+| `slurryPipeConnectors04Coupler` > `clampHandle01`   | coupler clamp (coupling has `connectorAnimation`) |
+| `slurryPipeConnectors04Coupler` > `valveHandle01`   | coupler valve (coupling has `valveType="MANUAL"`) |
+| `waterHoseConnector01` > `ballValve` > `handle`     | milk / water fitting ball valve, or the hand valve of a `manualValve="true"` sprayer coupling |
+
+Other connector models get no automatic click point. The log names what was added and what was left out:
+
+```
+[SPS IC-P] <your placeable>.xml: 3 Interactive Control(s) loaded (0 from its XML, added by SPS: clamp 1, valve 1, MILK fitting 1), range 5.0 m
+```
+
+A click point you declare yourself for a fitting (below) replaces the automatic one for that fitting.
+
+### Your own click points
+
+Same layout as on a vehicle, under `<placeable>`:
+
+```xml
+<interactiveControl>
+    <interactiveControls range="5">
+        <interactiveControl posText="$l10n_myCloseValve" negText="$l10n_myOpenValve">
+            <function name="SPS_COUPLER_VALVE" spsCoupling="1"/>
+            <clickPoint node="IC_valveHandle01" size="0.04" type="OUTDOOR"/>
+        </interactiveControl>
+        <interactiveControl posText="$l10n_myCloseMilk" negText="$l10n_myOpenMilk">
+            <function name="SPS_LIQUID_VALVE" spsCoupling="1" spsLane="MILK"/>
+            <clickPoint node="SPS_milkPipeCoupler01/IC_handle" size="0.04" type="OUTDOOR"/>
+        </interactiveControl>
+    </interactiveControls>
+</interactiveControl>
+```
+
+- `range` — metres from a click point at which the controls wake up (default 5). It replaces the vehicle's
+  `<outdoorTrigger>`, which a placeable does not have.
+- `node` — an i3dMapping id or index path as usual, **or the node's name**. Nodes of an SPS nodeTree have no
+  mapping, so name them; when a name is there more than once write `parentName/nodeName`.
+- `posText` is shown while the control is on (valve open, clamp shut), `negText` while it is off.
+- Click points and buttons must be `type="OUTDOOR"`.
+
+| IC function name     | `spsCoupling` is the id of | What the click does |
+|----------------------|----------------------------|---------------------|
+| `SPS_COUPLER_CLAMP`  | `<pipeCoupling>`           | slurry coupler clamp. The coupler becomes a hand clamp, rules in README 01 §12B |
+| `SPS_COUPLER_VALVE`  | `<pipeCoupling>`           | slurry coupler's own manual valve |
+| `SPS_LIQUID_VALVE`   | milk / water / tank fitting | the fitting's ball valve. Add `spsLane="MILK"` / `"WATER"` / `"TANK"` when two fittings of the placeable share an id |
+| `SPS_SILO_VALVE`     | `<sprayerPipeCoupling manualValve="true">` | the coupler's hand valve (only with a pipe on it) |
+
+All four work with bought pipes only; with original pipes the keys do everything. Where a click point does a
+job and the player's Interactive Control is not switched off, the R prompt for the coupler valve and the fitting
+valve is hidden. A player with Interactive Control switched off keeps the prompts and gets the hand clamp on R
+at the coupler.
+
+**What does not work on a placeable** (Interactive Control keeps these for vehicles): `<animation>`,
+`<outdoorTrigger>`, configuration restrictions, indoor click points. `<objectChange>` and
+`<dependingInteractiveControl>` work, but a control with only an `<objectChange>` is not saved and is not sent to
+a player who joins later.
+
+---
+
+## 10C. Water tank with a hose fitting — `<waterTankSystem>` (1.0.2.3)
+
+A water tank placeable can carry an 80 mm water hose fitting, so a tanker, bowser or sprayer with a water fitting
+connects to it with a hose. SPS ships five examples in `placeables/waterTanks/` (two stored tanks, two paid supply
+tanks and the wind pump); any water tank mod can do the same.
+
+```xml
+<waterTankSystem>
+    <waterPipeCouplings>
+        <waterPipeCoupling id="1" mountNodeName="SPS_liquidPipeCoupler01" maxPipeLength="7.5" valveAnimation="4"/>
+    </waterPipeCouplings>
+</waterTankSystem>
+```
+
+- `mountNodeName` is a node in the placeable's i3d that holds the fitting (the SPS tanks use the library fitting
+  `SPS_liquidPipeCoupler01` with `waterHoseConnector01 > ballValve > handle`).
+- `valveAnimation="4"` is the ball valve handle of the connector library.
+- The block works on a placeable that is a silo, a silo extension or a buying station. It does not work on an animal
+  building; those use `<animalWaterSystem>` (README 05).
+
+| The tank is | What the fitting does |
+|---|---|
+| a silo / silo extension that stores WATER | loads and unloads: the direction is chosen on the vehicle, as between two tankers |
+| a buying station that sells WATER | loads only; each litre is paid at the station's own price (`priceScale`, 0 = free, as on the wind pump) |
+
+- Water only on this lane. Pumping anything else into the tank is refused.
+- A vehicle fitting that serves the WATER lane also serves a tank; nothing changes on the vehicle.
+- Only a farm that may use the tank can draw from it.
+- Gravity: on a stored tank, with the pump off and both valves open, water runs from the higher level to the
+  lower one, either way. Name two nodes for the tank's water level, `tankBottomNodeName` and `tankTopNodeName`
+  (the floor and the full level of the water inside the tank), on the coupling; without them the tank is pump only.
+- A buying station (paid supply, wind pump) works as a tap: both valves open and water runs into the tanker at
+  the station's price. It never takes water back.
+- `valve="false"` on a milk / water fitting of a building: the fitting has no valve. It counts as open while a pipe
+  is plugged in and shut otherwise, and no valve prompt is shown. Works on `<milkPipeCoupling>` and
+  `<waterPipeCoupling>` of any building.
+- With Interactive Control installed the valve handle gets a click point (section 10B).
+
+## 10D. A door that must not close on a pipe (1.0.2.3)
+
+SPS stops every door and gate of every building from closing while a bought pipe is lying in its trigger; the
+player sees "Pipe in the way". Nothing has to be set up for that.
+
+A milk / water fitting can also name one door of the same building:
+
+```xml
+<milkPipeCoupling id="1" mountNodeName="SPS_milkPipeCoupler01" maxPipeLength="7.5" valveAnimation="4"
+                  doorAnimatedObjectSaveId="dairyDoor" doorPipeRule="block"/>
+```
+
+- `doorAnimatedObjectSaveId` is the `saveId` of an `<animatedObject>` in the same placeable.
+- `doorPipeRule="block"` (default): that door also will not close while a pipe is plugged onto this fitting.
+- `doorPipeRule="hide"`: for a fitting that sits inside the door's own trigger. The door prompt is hidden while a
+  pipe is held or lying in the trigger, so the door key does not get in the way of the pipe.
 
 ---
 

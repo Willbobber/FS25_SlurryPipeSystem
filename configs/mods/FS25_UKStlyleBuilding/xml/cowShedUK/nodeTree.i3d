@@ -94,15 +94,21 @@
               <TransformGroup name="SPS_milkPipeCoupler01Arc02" translation="-1.5 0 2.5" nodeId="909"/>
             </TransformGroup>
             <Shape name="sprayerConnector" shapeId="3" clipDistance="150" nodeId="910" castsShadows="true" receiveShadows="true" materialIds="868">
-              <Shape name="sprayerConnectorHandle" translation="-1.70742e-09 0.06 0.082729" shapeId="4" clipDistance="150" nodeId="911" castsShadows="true" receiveShadows="true" materialIds="871"/>
+              <Shape name="sprayerConnectorHandle" translation="-1.70742e-09 0.06 0.082729" shapeId="4" clipDistance="150" nodeId="911" castsShadows="true" receiveShadows="true" materialIds="871">
+                <TransformGroup name="IC_handle" translation="0.139806 0.0428907 -0.00401874" nodeId="928"/>
+              </Shape>
               <TransformGroup name="inNode" translation="2.49905e-08 1.64534e-08 0.205501" rotation="0 180 0" nodeId="912"/>
               <TransformGroup name="outNode" translation="2.49905e-08 1.64534e-08 0.205501" nodeId="913"/>
             </Shape>
             <Shape name="sprayerConnector" translation="-2.1679 -0.00289838 -1.24993" shapeId="3" clipDistance="150" nodeId="916" castsShadows="true" receiveShadows="true" materialIds="868">
-              <Shape name="sprayerConnectorHandle" translation="-1.70742e-09 0.06 0.082729" shapeId="4" clipDistance="150" nodeId="917" castsShadows="true" receiveShadows="true" materialIds="871"/>
+              <Shape name="sprayerConnectorHandle" translation="-1.70742e-09 0.06 0.082729" shapeId="4" clipDistance="150" nodeId="917" castsShadows="true" receiveShadows="true" materialIds="871">
+                <TransformGroup name="IC_handle" translation="0.139806 0.0428907 -0.00401874" nodeId="929"/>
+              </Shape>
             </Shape>
             <Shape name="sprayerConnector" translation="2.16387 -0.00217171 1.2501" shapeId="3" clipDistance="150" nodeId="926" castsShadows="true" receiveShadows="true" materialIds="868">
-              <Shape name="sprayerConnectorHandle" translation="-1.70742e-09 0.06 0.082729" shapeId="4" clipDistance="150" nodeId="927" castsShadows="true" receiveShadows="true" materialIds="871"/>
+              <Shape name="sprayerConnectorHandle" translation="-1.70742e-09 0.06 0.082729" shapeId="4" clipDistance="150" nodeId="927" castsShadows="true" receiveShadows="true" materialIds="871">
+                <TransformGroup name="IC_handle" translation="0.139806 0.0428907 -0.00401874" nodeId="930"/>
+              </Shape>
             </Shape>
           </TransformGroup>
         </TransformGroup>

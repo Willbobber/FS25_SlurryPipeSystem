@@ -390,12 +390,22 @@ end
 -- Lever pose (direction-animation time) that the SPS state stands for: 0 = FILL (vacuum),
 -- 1 = DISCHARGE (pressure), 0.5 for a centre-off lever while the pump is off. Derived from
 -- state, not from the animation, so it is also right on a dedicated server (no visuals).
+-- [SPS 1.0.2.2 IC] 2026-12-13 (William, Kotte TSA SPS): with an Interactive Control click point for the direction the
+-- changeover lever IS the control - it shows fill / empty as soon as it is clicked and the pump does not move it.
+-- Without one: unchanged, centred while the pump is off.
+function SlurryPipeManager:directionLeverCentresOff(vehicle, entry)
+    if entry == nil or not entry.directionAnimationCentreOff then return false end
+    if SPSInteractiveControl ~= nil and SPSInteractiveControl.has ~= nil
+       and SPSInteractiveControl.has(vehicle, "SPS_TOGGLE_DIRECTION") then return false end
+    return true
+end
+
 function SlurryPipeManager:getDirectionPoseTime(vehicle)
     local entry = self:getVehicleEntry(vehicle)
     local state = self:getVehicleState(vehicle)
     if state == nil then return nil end
     local toPressure = state.direction == SPS_DIRECTION_DISCHARGE
-    if entry ~= nil and entry.directionAnimationCentreOff and state.pumpRunning ~= true then
+    if self:directionLeverCentresOff(vehicle, entry) and state.pumpRunning ~= true then
         return 0.5
     end
     return toPressure and 1 or 0
@@ -496,6 +506,7 @@ function SlurryPipeManager:updateDirectionAnimation(vehicle, instant)
     -- [SPS 1.0.2.0] three-position lever: centre (0.5) while the pump is off
     if entry.directionAnimationCentreOff then
         local pumpOn = state ~= nil and state.pumpRunning == true
+        if not self:directionLeverCentresOff(vehicle, entry) then pumpOn = true end   -- IC lever: always shows the direction
         local target = (not pumpOn) and 0.5 or (toPressure and 1 or 0)
         entry._dirAnimKey = tostring(pumpOn) .. "/" .. tostring(toPressure)
         if instant then
@@ -678,6 +689,11 @@ function SlurryPipeManager:snapOwnedAnimations(vehicle)
     if entry == nil or not vehicle.isClient or vehicle.setAnimationTime == nil then return end
     local function snap(name)
         if name ~= nil and vehicle.getAnimationExists ~= nil and vehicle:getAnimationExists(name) then
+            -- [SPS 1.0.2.2] 2026-12-13 (Profi II clamp, William: bought with the handle in the file's closed pose, the
+            -- click then ran it the wrong way). A fresh animation is already AT time 0, so setAnimationTime(0) moves
+            -- nothing (AnimatedVehicle:setRealAnimationTime -> updateAnimationCurrentTime: dtToUse comes out 0) and the
+            -- parts keep the pose the i3d was saved in. Go to the end first, then back: the start pose is really applied.
+            vehicle:setAnimationTime(name, 1, true)
             vehicle:setAnimationTime(name, 0, true)
         end
     end
@@ -1002,6 +1018,17 @@ function SlurryPipeManager:resolveCouplingFlow(vehicle, state, pumpRunning, hasC
                 return state.direction, sL
             end
             return state.direction, 1.0
+        end
+        -- [SPS 1.0.2.2] 2026-12-13 pump tanker (HVP), pump OFF, an open coupler with nothing sealed on it (William,
+        -- Kaweco Profi II SPS: "the poo is not coming out by gravity when the valve is open"): the same gravity pour a
+        -- vacuum tanker has had since 1.0.2.0 - onto the ground or into a pit under the mouth. Only with such a hole;
+        -- a connected pipe and a running pump are untouched.
+        local entryG = hasContent == true and self:getVehicleEntry(vehicle) or nil
+        -- pump tankers only (usesLinePressure): conduit pumps, open-top vessels and sprayers stay as they were
+        if entryG ~= nil and self.usesLinePressure ~= nil and self:usesLinePressure(entryG) and self:hasOpenPourHole(vehicle) then
+            local gG = (entryG ~= nil and entryG.pressure ~= nil and entryG.pressure.gravityFlowScalar)
+                       or SlurryPipeManager.DEFAULT_GRAVITY_FLOW_SCALAR
+            if gG > 0 then return SPS_DIRECTION_DISCHARGE, gG end
         end
         return nil, 0.0
     end
@@ -2268,8 +2295,34 @@ function SlurryPipeManager:tickFlow(session, dt)
             SlurryPipeManager.log("tickFlow[conduit]: %s dir=%s srcLevel=%.0f free=%.0f",
                 tostring(vehicle.configFileName), tostring(state.direction), sourceLevel or 0, freeCapacity or 0)
         end
+        -- [SPS 1.0.2.3] 2026-12-26 (GitHub issue 48) the pump moved the litres but not what they are: thickness and
+        -- crust of the source go with them, as on a direct fill. Read BEFORE the draw. A tanker blends what arrives
+        -- (applyFill*Blend); a store takes both from the delivering machine (addToSource: getTankerThickness /
+        -- getTankerCrust of farmVehicle), so for the length of that call the pump "carries" what it is pumping.
+        local srcThk, srcCrust = self:getSourceThickness(srcEntry), self:getSourceCrust(srcEntry)
+        local dstTank = nil
+        if (dstEntry.type == SlurryNodeUtil.SOURCE_TYPE_FILL_VOLUME or dstEntry.type == "FILL_UNIT_ONLY")
+        and dstEntry.vehicle ~= nil and dstEntry.fillUnitIndex ~= nil and dstEntry.vehicle.getFillUnitFillLevel ~= nil then
+            dstTank = dstEntry.vehicle
+        end
+        local dstOld = dstTank ~= nil and (dstTank:getFillUnitFillLevel(dstEntry.fillUnitIndex) or 0) or 0
         self:removeFromSource(srcEntry, amount, fillType, vehicle)
-        self:addToSource(dstEntry, amount, fillType, vehicle)
+        local pumpState = self:getVehicleState(vehicle)   -- the machine addToSource reads (not a coupler host's state)
+        if pumpState ~= nil then
+            local keptThk, keptCrust = pumpState.thickness, pumpState.crust
+            pumpState.thickness, pumpState.crust = srcThk, srcCrust
+            self:addToSource(dstEntry, amount, fillType, vehicle)
+            pumpState.thickness, pumpState.crust = keptThk, keptCrust
+        else
+            self:addToSource(dstEntry, amount, fillType, vehicle)
+        end
+        if dstTank ~= nil then
+            local added = (dstTank:getFillUnitFillLevel(dstEntry.fillUnitIndex) or 0) - dstOld
+            if added > 0 then
+                self:applyFillThicknessBlend(dstTank, dstOld, added, srcThk)
+                self:applyFillCrustBlend(dstTank, dstOld, added, srcCrust)
+            end
+        end
         session.totalTransferred = (session.totalTransferred or 0) + amount
         return
     end
@@ -2656,6 +2709,10 @@ function SlurryPipeManager:_destAcceptsFillType(dstEntry, fillType, farmVehicle)
         -- [SPS 1.0.2.0] ...unless the config says the station BUYS this type (sellPriceScale / sellFillTypes).
         return dstEntry.sellScales ~= nil and dstEntry.sellScales[fillType] ~= nil
     elseif dstEntry.type == SPS_SOURCE_TYPE_GROUND_SPILL then
+        if dstEntry.pourTarget ~= nil then   -- [SPS 1.0.2.3] water into a fill point: only while it has room
+            local fid = farmVehicle ~= nil and farmVehicle.getOwnerFarmId ~= nil and farmVehicle:getOwnerFarmId() or nil
+            return fillType == FillType.WATER and self:pourTargetFree(dstEntry.pourTarget, fid) > 0
+        end
         return true   -- [SPS 1.0.2.0] leak onto the ground
     end
     return false
@@ -2809,6 +2866,10 @@ function SlurryPipeManager:transferDischarge(vehicle, session, delta, fillType)
         freeCapacity = 999999  -- Infinite capacity
     elseif extDest.type == SPS_SOURCE_TYPE_GROUND_SPILL then
         freeCapacity = 999999  -- [SPS 1.0.2.0] the ground takes everything (leak)
+        if extDest.pourTarget ~= nil then   -- [SPS 1.0.2.3] a fill point takes water until it is full
+            freeCapacity = (fillType == FillType.WATER)
+                and self:pourTargetFree(extDest.pourTarget, vehicle.getOwnerFarmId ~= nil and vehicle:getOwnerFarmId() or nil) or 0
+        end
     elseif extDest.type == SPS_SOURCE_TYPE_BUYING_STATION then
         -- [SPS 1.0.2.0] a buying station that also BUYS the farm's slurry (<buyingStation sellPriceScale=...>)
         -- takes everything of a type it pays for; otherwise it stays FILL-only (0)
@@ -3227,6 +3288,14 @@ function SlurryPipeManager:resolveExternalSource(vehicle, outflow)   -- [SPS 1.0
             local sx, sy, sz = self:physFreeEndSpillPos(coupling)
             if sx ~= nil then
                 return { type = SPS_SOURCE_TYPE_GROUND_SPILL, x = sx, y = sy, z = sz, coupling = coupling }
+            end
+            -- [SPS 1.0.2.3] 2026-12-26 water into a fill point (a trough): the same hole, but the litres go into
+            -- the target (pourTarget) and it stops when the target is full. Works with "Pipe leakage" off.
+            if self.physPourTarget ~= nil then
+                local pt, px, py, pz = self:physPourTarget(coupling)
+                if pt ~= nil then
+                    return { type = SPS_SOURCE_TYPE_GROUND_SPILL, x = px, y = py, z = pz, coupling = coupling, pourTarget = pt }
+                end
             end
         end
     end
@@ -3930,7 +3999,11 @@ function SlurryPipeManager:addToSource(sourceEntry, amount, fillType, farmVehicl
     elseif sourceEntry.type == SPS_SOURCE_TYPE_GROUND_SPILL then
         -- [SPS 1.0.2.0] LEAK: the litres are gone; they feed the puddle under the free pipe end (server; SPSSpill
         -- broadcasts the puddle to every client).
-        if SPSSpill ~= nil and SPSSpill.addLitres ~= nil then
+        if sourceEntry.pourTarget ~= nil then
+            -- [SPS 1.0.2.3] 2026-12-26 water into a fill point (trough), no puddle
+            self:pourInto(sourceEntry.pourTarget, amount,
+                farmVehicle ~= nil and farmVehicle.getOwnerFarmId ~= nil and farmVehicle:getOwnerFarmId() or nil)
+        elseif SPSSpill ~= nil and SPSSpill.addLitres ~= nil then
             SPSSpill.addLitres(sourceEntry.x, sourceEntry.y, sourceEntry.z, amount, fillType)
         end
         if farmVehicle ~= nil and not farmVehicle._spsSpillLogged then

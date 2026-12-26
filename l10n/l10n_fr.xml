@@ -125,6 +125,21 @@
         <text name="function_spsSprayerSilo"        text="Quatre cuves séparées derrière un seul raccord SPS. Entrez dans le boîtier pour choisir la cuve ; engrais liquide ou herbicide, chaque cuve reste verrouillée sur son contenu jusqu'à vidange. Tuyau uniquement : pas de remplissage en passant dessous." />
         <text name="shopItem_spsWashoutStation"     text="Aire de rinçage pour pulvérisateur (SPS)" />
         <text name="function_spsWashoutStation"     text="Une aire grillagée avec un raccord de tuyau de 80 mm. Branchez le tuyau d'eau du pulvérisateur en vidange : l'eau de rinçage s'écoule par la grille et est traitée avec le temps. Le pulvérisateur peut aussi y reprendre de l'eau de rinçage." />
+        <text name="shopItem_spsWaterTank01Storage" text="Réservoir d&apos;eau (petit, stockage, SPS)" />
+        <text name="shopItem_spsWaterTank01Supply" text="Réservoir d&apos;eau (petit, alimentation payante, SPS)" />
+        <text name="shopItem_spsWaterTank02Supply" text="Réservoir d&apos;eau (grand, alimentation payante, SPS)" />
+        <text name="shopItem_spsWaterTank02Storage" text="Réservoir d&apos;eau (grand, stockage, SPS)" />
+        <text name="shopItem_spsWindPumpWater" text="Éolienne de pompage (eau gratuite, SPS)" />
+        <text name="sps_laneWaterTank" text="Réservoir d&apos;eau" />
+		<text name="action_spsICWaterValveOpen"		text="Ouvrir la vanne d'eau" />
+		<text name="action_spsICWaterValveClose"		text="Fermer la vanne d'eau" />
+		<text name="action_spsICValveOpen"		text="Ouvrir la vanne" />
+		<text name="action_spsICValveClose"		text="Fermer la vanne" />
+		<text name="action_spsICMilkValveOpen"		text="Ouvrir la vanne de lait" />
+		<text name="action_spsICMilkValveClose"		text="Fermer la vanne de lait" />
+        <text name="warning_spsWaterTankEmpty" text="Le réservoir d&apos;eau est vide" />
+        <text name="warning_spsWaterTankFull" text="Le réservoir d&apos;eau est plein" />
+        <text name="warning_spsWaterTankWaterOnly" text="Seule de l&apos;eau peut être pompée dans le réservoir d&apos;eau" />
 		
 		<!-- Water -->
 		<text name="warning_spsPipeTooShort"			text="Tuyau trop court (minimum 2 m)" />
@@ -368,6 +383,7 @@
 		<text name="warning_spsAnimalWaterEmpty"		text="La citerne est vide" />
 		<text name="warning_spsMilkOnly"				text="Seul le lait passe par ce raccord" />
 		<text name="warning_spsMilkBarnEmpty"			text="L'étable n'a pas de lait à collecter" />
+		<text name="warning_spsPipeInWay"				text="Tuyau dans le passage" />
 		<text name="warning_spsLiquidTankFull"			text="La citerne est pleine" />
 		<text name="warning_spsLiquidBarnFull"			text="L'eau d'abreuvement est pleine" />
 		<text name="warning_spsLiquidDirectionFixed"	text="Le sens est fixe sur ce raccord" />
@@ -376,6 +392,10 @@
 		<text name="action_spsFittingValveClose"		text="Fermer la vanne" />
 		<text name="warning_spsFittingValveClosed"		text="Ouvrez d'abord les vannes des deux raccords" />
 		<text name="warning_spsCloseValveFirst"		text="Fermez la vanne avant de débrancher le tuyau" />
+		<text name="action_spsCloseClamp" text="Fermer le collier" />
+		<text name="action_spsOpenClamp" text="Ouvrir le collier" />
+		<text name="warning_spsOpenClampFirst" text="Ouvrez le collier avant de retirer le tuyau" />
+		<text name="warning_spsHangersHoldPipe" text="Retirez d'abord les tuyaux de ces supports"/>
 		<!-- [SPS 1.0.2.1] dosing bowser (SPSM_Dosing) -->
 		<text name="sps_doseIbcLine"	text="IBC %d : %s, %d l, vanne %s" />
 		<text name="sps_doseValveOpen"	text="ouverte" />
@@ -406,6 +426,8 @@
 		<text name="sps_siloFillNoAccess"	text="Pas d&apos;accès à ce silo" />
 		<text name="sps_siloFillBuyStation"	text="Un IBC ne peut pas être rempli à une station d&apos;achat" />
 		<text name="warning_spsSiloValveClosed"	text="Ouvrez d&apos;abord la vanne du silo" />
+		<text name="warning_spsSprayerValveClosed"	text="Ouvrez d&apos;abord la vanne du pulvérisateur" />
+		<text name="warning_spsSprayerNoWater" text="Mélange chimique (pulvérisateurs) désactivé : ce tuyau ne transporte que de l&apos;eau" />
 		<text name="sps_tubFillSourceEmpty"	text="%s est vide" />
 		<text name="sps_tubFillTubFull"	text="%s est plein" />
 		<text name="sps_tubFillWrongProduct"	text="%s ne peut pas contenir : %s" />
@@ -449,6 +471,8 @@
 		<text name="spsBowserPipe_wash"		text="Wash hose" />
 		<text name="spsBowserPipe_small"		text="Small water hose (sprayer / tanker)" />
 		<text name="warning_spsBowserEndNotInWater"		text="Lay the suction pipe's end in the water first" />
+		<text name="shopItem_spsSpillPipe"		text="Bec verseur d'eau" />
+		<text name="function_spsSpillPipe"		text="Bec court pour le raccord à lisier d'une tonne ou l'extrémité libre d'un tuyau à lisier. Éloigne la sortie de la tonne pour verser l'eau plus facilement dans un abreuvoir." />
 		<text name="shopItem_spsCage"		text="Water Cage" />
 		<text name="function_spsCage"		text="Strainer cage for a pipe end lying in a lake, river or pond. A pipe only draws water with a cage fitted on its free end and the cage under the surface; pushing water out needs none. Small cage: 80 mm water and milk pipes, either end. Large cage: the male end of a slurry pipe. Carry it to the pipe end and join it like another pipe." />
 		<text name="spsCage_small"		text="Small cage (water / milk pipe)" />

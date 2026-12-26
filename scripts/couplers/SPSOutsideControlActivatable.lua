@@ -123,7 +123,11 @@ function SPSOutsideControlActivatable:registerCustomInput(inputContext)
         end
     end
 
-    if self.allowDirection then
+    -- [SPS 1.0.2.2 IC] a click point on this vehicle changes the direction (Farmtech Supercis 800 pump lever) and this
+    -- player's Interactive Control is on: no key and no prompt here (William 2026-12-13)
+    local icHasDir = SPSInteractiveControl ~= nil and SPSInteractiveControl.owns ~= nil
+        and SPSInteractiveControl.owns(self.vehicle, "SPS_TOGGLE_DIRECTION")
+    if self.allowDirection and not icHasDir then
         local _, dirId = g_inputBinding:registerActionEvent(
             InputAction.SPS_TOGGLE_DIRECTION, self,
             function(target, actionName, inputValue, callbackState, isAnalog)

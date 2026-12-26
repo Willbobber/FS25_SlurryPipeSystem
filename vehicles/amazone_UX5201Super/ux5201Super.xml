@@ -210,6 +210,10 @@
 
     <sprayer fillUnitIndex="1">
         <usageScales workAreaIndex="1" scale="1"/>
+        <pulseWidthModulationConfigurations isYesNoOption="true">
+            <pulseWidthModulationConfiguration name="$l10n_configuration_valueNo"/>
+            <pulseWidthModulationConfiguration name="$l10n_configuration_valueYes"/>
+        </pulseWidthModulationConfigurations>
         <effects>
             <!-- centerNodes -->
             <effectNode effectNode="effectBackArm" delay="0" materialType="sprayer"/>
@@ -261,6 +265,13 @@
             <work template="slurry03" pitchScale="0.6" linkNode="ux5201Super_main_component1" volumeScale="0.5"/>
         </sounds>
     </sprayer>
+
+    <weedSpotSpray>
+        <weedSpotSprayConfigurations isYesNoOption="true" title="PTx Trimble - WeedSeeker&#174; 2">
+            <weedSpotSprayConfiguration name="$l10n_configuration_valueNo"/>
+            <weedSpotSprayConfiguration name="$l10n_configuration_valueYes"/>
+        </weedSpotSprayConfigurations>
+    </weedSpotSpray>
 
     <variableWorkWidth>
         <variableWorkWidthConfigurations>
@@ -443,6 +454,131 @@
                 <objectChange node="rightArm02_m30_collision01" compoundChildActive="true" compoundChildInactive="false"/>
                 <objectChange node="rightArm04_m30_collision"   compoundChildActive="true" compoundChildInactive="false"/>
                 <foliageBendingModifier indices="10 11 12 13 14 15 16 17 18 19 20 21 22 23" isActive="false"/>
+                <sprayerNozzles>
+                    <nozzle node="leftArm04_m30" translation="2.732 -0.199 0.000" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m30" translation="2.231 -0.199 0.000" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m30" translation="1.731 -0.199 0.000" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m30" translation="1.231 -0.199 0.000" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m30" translation="0.733 -0.199 0.000" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m30" translation="0.233 -0.199 0.000" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m30" translation="5.737 -0.163 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m30" translation="5.235 -0.163 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m30" translation="4.737 -0.163 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m30" translation="4.235 -0.163 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m30" translation="3.739 -0.163 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m30" translation="3.238 -0.163 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m30" translation="2.738 -0.163 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m30" translation="2.235 -0.163 0.085" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m30" translation="1.740 -0.163 0.085" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m30" translation="1.238 -0.163 0.085" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m30" translation="0.739 -0.163 0.085" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m30" translation="0.240 -0.163 0.090" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m30" translation="5.103 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m30" translation="4.600 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m30" translation="4.099 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m30" translation="3.602 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m30" translation="3.105 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m30" translation="2.605 -0.147 0.020" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m30" translation="2.104 -0.147 0.020" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m30" translation="1.605 -0.147 0.020" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m30" translation="1.101 -0.147 0.025" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m30" translation="0.601 -0.147 0.025" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="boomAligmentFrame" translation="0.757 -0.764 -0.238" rotation="0.007 -0.013 -0.014"/>
+                    <nozzle node="boomAligmentFrame" translation="0.258 -0.764 -0.238" rotation="0.007 -0.013 -0.014"/>
+                    <nozzle node="boomAligmentFrame" translation="-0.245 -0.763 -0.239" rotation="0.007 -0.013 -0.014"/>
+                    <nozzle node="boomAligmentFrame" translation="-0.743 -0.763 -0.239" rotation="0.007 -0.013 -0.014"/>
+                    <nozzle node="rightArm01_m30" translation="-0.615 -0.147 0.025" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m30" translation="-1.115 -0.147 0.025" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m30" translation="-1.619 -0.147 0.020" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m30" translation="-2.118 -0.147 0.020" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m30" translation="-2.619 -0.147 0.020" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m30" translation="-3.119 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m30" translation="-3.616 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m30" translation="-4.113 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m30" translation="-4.615 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m30" translation="-5.118 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m30" translation="-0.255 -0.163 0.090" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m30" translation="-0.753 -0.163 0.085" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m30" translation="-1.252 -0.163 0.085" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m30" translation="-1.754 -0.163 0.085" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m30" translation="-2.250 -0.163 0.085" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m30" translation="-2.752 -0.163 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m30" translation="-3.252 -0.163 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m30" translation="-3.753 -0.163 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m30" translation="-4.250 -0.163 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m30" translation="-4.752 -0.163 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m30" translation="-5.249 -0.163 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m30" translation="-5.751 -0.163 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m30" translation="-0.247 -0.199 0.000" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m30" translation="-0.747 -0.199 0.000" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m30" translation="-1.245 -0.199 0.000" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m30" translation="-1.746 -0.199 0.000" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m30" translation="-2.245 -0.199 0.000" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m30" translation="-2.746 -0.199 0.000" rotation="0.000 0.000 0.000"/>
+                </sprayerNozzles>
+
+                <weedSpotSpraySensors>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m30" translation="2.712 -0.050 -0.042" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m30" translation="2.228 0.019 -0.042" rotation="0.000 0.000 -9.609"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m30" translation="1.700 0.108 -0.042" rotation="0.000 0.000 -9.609"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m30" translation="1.315 0.174 -0.042" rotation="0.000 0.000 -9.609"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m30" translation="0.708 -0.050 -0.042" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m30" translation="0.356 -0.046 -0.042" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m30" translation="4.774 0.378 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m30" translation="4.263 0.414 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m30" translation="3.757 0.450 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m30" translation="3.264 0.485 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m30" translation="2.913 0.510 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m30" translation="2.277 0.556 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m30" translation="1.772 0.592 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m30" translation="1.266 0.628 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m30" translation="0.806 0.661 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m30" translation="0.281 0.698 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm02_m30" translation="5.112 0.404 0.049" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm02_m30" translation="5.432 -0.014 0.031" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m30" translation="5.070 0.733 0.177" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m30" translation="4.642 0.733 0.152" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m30" translation="4.147 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m30" translation="3.640 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m30" translation="3.139 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m30" translation="2.544 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m30" translation="2.089 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m30" translation="1.626 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m30" translation="1.130 0.731 0.067" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m30" translation="0.608 0.731 0.067" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="boomAligmentFrame" translation="0.738 -0.638 -0.038" rotation="0.007 -0.013 -0.014"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="boomAligmentFrame" translation="-0.745 -0.637 -0.038" rotation="0.007 -0.013 -0.014"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="boomAligmentFrame" translation="0.250 -0.565 -0.122" rotation="0.007 -0.013 -0.014"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="boomAligmentFrame" translation="-0.256 -0.565 -0.122" rotation="0.007 -0.013 -0.014"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m30" translation="-0.623 0.731 0.067" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m30" translation="-1.144 0.731 0.067" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m30" translation="-1.640 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m30" translation="-2.104 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m30" translation="-2.558 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m30" translation="-3.154 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m30" translation="-3.654 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m30" translation="-4.161 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m30" translation="-4.656 0.733 0.152" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m30" translation="-5.085 0.733 0.177" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m30" translation="-0.296 0.698 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m30" translation="-0.820 0.661 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m30" translation="-1.280 0.628 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m30" translation="-1.786 0.592 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m30" translation="-2.292 0.556 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m30" translation="-2.952 0.509 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m30" translation="-3.303 0.483 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m30" translation="-3.772 0.450 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m30" translation="-4.277 0.414 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m30" translation="-4.789 0.378 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm02_m30" translation="-5.127 0.404 0.049" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm02_m30" translation="-5.447 -0.014 0.031" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m30" translation="-0.370 -0.046 -0.042" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m30" translation="-0.722 -0.050 -0.042" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m30" translation="-1.329 0.174 -0.042" rotation="0.000 0.000 9.609"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m30" translation="-1.715 0.108 -0.042" rotation="0.000 0.000 9.609"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m30" translation="-2.243 0.019 -0.042" rotation="0.000 0.000 9.609"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m30" translation="-2.726 -0.050 -0.042" rotation="0.000 0.000 0.000"/>
+                </weedSpotSpraySensors>
             </foldingConfiguration>
             <foldingConfiguration name="36m" price="12000" workingWidth="36">
                 <foldingParts startMoveDirection="1" turnOnFoldMaxLimit="0.157" turnOnFoldMinLimit="0">
@@ -460,6 +596,155 @@
                 <objectChange node="rightArm02_m36_collision01" compoundChildActive="true" compoundChildInactive="false"/>
                 <objectChange node="rightArm04_m36_collision"   compoundChildActive="true" compoundChildInactive="false"/>
                 <foliageBendingModifier indices="4 5 6 7 8 9 16 17 18 19 20 21 22 23" isActive="false"/>
+                <sprayerNozzles>
+                    <nozzle node="leftArm04_m36" translation="5.745 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m36" translation="5.250 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m36" translation="4.744 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m36" translation="4.248 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m36" translation="3.747 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m36" translation="3.247 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m36" translation="2.750 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m36" translation="2.246 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m36" translation="1.747 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m36" translation="1.247 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m36" translation="0.744 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m36" translation="0.247 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m36" translation="5.737 -0.197 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m36" translation="5.235 -0.197 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m36" translation="4.737 -0.197 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m36" translation="4.235 -0.197 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m36" translation="3.739 -0.197 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m36" translation="3.238 -0.197 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m36" translation="2.738 -0.197 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m36" translation="2.235 -0.197 0.085" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m36" translation="1.740 -0.197 0.085" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m36" translation="1.238 -0.197 0.085" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m36" translation="0.739 -0.197 0.085" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m36" translation="0.240 -0.197 0.090" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m36" translation="5.103 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m36" translation="4.600 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m36" translation="4.099 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m36" translation="3.602 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m36" translation="3.105 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m36" translation="2.605 -0.147 0.020" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m36" translation="2.104 -0.147 0.020" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m36" translation="1.605 -0.147 0.020" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m36" translation="1.101 -0.147 0.025" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m36" translation="0.601 -0.147 0.025" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="boomAligmentFrame" translation="0.757 -0.764 -0.238" rotation="0.007 -0.013 -0.014"/>
+                    <nozzle node="boomAligmentFrame" translation="0.258 -0.764 -0.238" rotation="0.007 -0.013 -0.014"/>
+                    <nozzle node="boomAligmentFrame" translation="-0.245 -0.763 -0.239" rotation="0.007 -0.013 -0.014"/>
+                    <nozzle node="boomAligmentFrame" translation="-0.743 -0.763 -0.239" rotation="0.007 -0.013 -0.014"/>
+                    <nozzle node="rightArm01_m36" translation="-0.615 -0.147 0.025" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m36" translation="-1.115 -0.147 0.025" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m36" translation="-1.619 -0.147 0.020" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m36" translation="-2.118 -0.147 0.020" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m36" translation="-2.619 -0.147 0.020" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m36" translation="-3.119 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m36" translation="-3.616 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m36" translation="-4.113 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m36" translation="-4.615 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m36" translation="-5.118 -0.147 0.012" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m36" translation="-0.255 -0.197 0.090" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m36" translation="-0.753 -0.197 0.085" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m36" translation="-1.252 -0.197 0.085" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m36" translation="-1.754 -0.197 0.085" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m36" translation="-2.250 -0.197 0.085" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m36" translation="-2.752 -0.197 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m36" translation="-3.252 -0.197 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m36" translation="-3.753 -0.197 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m36" translation="-4.250 -0.197 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m36" translation="-4.752 -0.197 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m36" translation="-5.249 -0.197 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m36" translation="-5.751 -0.197 0.080" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m36" translation="-0.261 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m36" translation="-0.758 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m36" translation="-1.262 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m36" translation="-1.761 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m36" translation="-2.261 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m36" translation="-2.764 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m36" translation="-3.261 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m36" translation="-3.761 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m36" translation="-4.262 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m36" translation="-4.758 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m36" translation="-5.264 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m36" translation="-5.760 -0.199 0.002" rotation="0.000 0.000 0.000"/>
+                </sprayerNozzles>
+
+                <weedSpotSpraySensors>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m36" translation="0.298 -0.045 -0.040" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m36" translation="0.725 -0.049 -0.040" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m36" translation="1.241 0.270 -0.037" rotation="0.000 0.000 -4.552"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m36" translation="1.764 0.228 -0.037" rotation="0.000 0.000 -4.552"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m36" translation="2.254 0.189 -0.037" rotation="0.000 0.000 -4.552"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m36" translation="2.752 0.149 -0.037" rotation="0.000 0.000 -4.552"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m36" translation="3.232 0.111 -0.037" rotation="0.000 0.000 -4.552"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m36" translation="3.745 0.070 -0.037" rotation="0.000 0.000 -4.552"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m36" translation="4.257 0.029 -0.037" rotation="0.000 0.000 -4.552"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m36" translation="4.732 -0.008 -0.037" rotation="0.000 0.000 -4.552"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m36" translation="5.227 -0.050 -0.037" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m36" translation="5.552 -0.050 -0.037" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m36" translation="4.682 0.351 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m36" translation="4.263 0.380 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m36" translation="3.757 0.415 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m36" translation="3.264 0.451 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m36" translation="2.913 0.476 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m36" translation="2.277 0.521 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m36" translation="1.772 0.558 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m36" translation="1.266 0.594 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m36" translation="0.806 0.627 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m36" translation="0.281 0.664 0.026" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm02_m36" translation="5.112 0.370 0.049" rotation="0.000 0.000 -4.290"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm02_m36" translation="5.432 -0.049 0.031" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m36" translation="5.070 0.733 0.177" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m36" translation="4.642 0.733 0.152" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m36" translation="4.147 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m36" translation="3.640 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m36" translation="3.139 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m36" translation="2.544 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m36" translation="2.089 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m36" translation="1.626 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m36" translation="1.130 0.731 0.067" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="leftArm01_m36" translation="0.608 0.731 0.067" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="boomAligmentFrame" translation="0.738 -0.638 -0.038" rotation="0.007 -0.013 -0.014"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="boomAligmentFrame" translation="-0.745 -0.637 -0.038" rotation="0.007 -0.013 -0.014"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="boomAligmentFrame" translation="0.250 -0.565 -0.122" rotation="0.007 -0.013 -0.014"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="boomAligmentFrame" translation="-0.256 -0.565 -0.122" rotation="0.007 -0.013 -0.014"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m36" translation="-0.623 0.731 0.067" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m36" translation="-1.144 0.731 0.067" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m36" translation="-1.640 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m36" translation="-2.104 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m36" translation="-2.558 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m36" translation="-3.154 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m36" translation="-3.654 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m36" translation="-4.161 0.733 0.137" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m36" translation="-4.656 0.733 0.152" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP" node="rightArm01_m36" translation="-5.085 0.733 0.177" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m36" translation="-0.296 0.664 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m36" translation="-0.820 0.627 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m36" translation="-1.280 0.594 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m36" translation="-1.786 0.558 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m36" translation="-2.292 0.521 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m36" translation="-2.952 0.474 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m36" translation="-3.303 0.449 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m36" translation="-3.772 0.415 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m36" translation="-4.277 0.380 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m36" translation="-4.682 0.344 0.026" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm02_m36" translation="-5.127 0.370 0.049" rotation="0.000 0.000 4.290"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm02_m36" translation="-5.447 -0.049 0.031" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m36" translation="-0.313 -0.045 -0.040" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m36" translation="-0.739 -0.049 -0.040" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m36" translation="-1.256 0.270 -0.037" rotation="0.000 0.000 4.552"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m36" translation="-1.778 0.228 -0.037" rotation="0.000 0.000 4.552"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m36" translation="-2.268 0.189 -0.037" rotation="0.000 0.000 4.552"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m36" translation="-2.766 0.149 -0.037" rotation="0.000 0.000 4.552"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m36" translation="-3.246 0.111 -0.037" rotation="0.000 0.000 4.552"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m36" translation="-3.760 0.070 -0.037" rotation="0.000 0.000 4.552"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m36" translation="-4.271 0.029 -0.037" rotation="0.000 0.000 4.552"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m36" translation="-4.747 -0.008 -0.037" rotation="0.000 0.000 4.552"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m36" translation="-5.242 -0.050 -0.037" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m36" translation="-5.552 -0.050 -0.037" rotation="0.000 0.000 0.000"/>
+                </weedSpotSpraySensors>
             </foldingConfiguration>
             <foldingConfiguration name="40m" price="20000" workingWidth="40">
                 <foldingParts startMoveDirection="1" turnOnFoldMaxLimit="0.157" turnOnFoldMinLimit="0">
@@ -479,6 +764,171 @@
                 <objectChange node="rightArm03_m40_collision"   compoundChildActive="true" compoundChildInactive="false"/>
                 <objectChange node="rightArm04_m40_collision01" compoundChildActive="true" compoundChildInactive="false"/>
                 <foliageBendingModifier indices="4 5 6 7 8 9 10 11 12 13 14 15" isActive="false"/>
+                <sprayerNozzles>
+                    <nozzle node="leftArm04_m40" translation="3.773 -0.209 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m40" translation="3.280 -0.209 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m40" translation="2.776 -0.209 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m40" translation="2.278 -0.209 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m40" translation="1.774 -0.209 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m40" translation="1.276 -0.209 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m40" translation="0.774 -0.209 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm04_m40" translation="0.275 -0.209 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm03_m40" translation="4.207 -0.427 -0.071" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm03_m40" translation="3.715 -0.427 -0.071" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm03_m40" translation="3.208 -0.427 -0.071" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm03_m40" translation="2.710 -0.427 -0.071" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm03_m40" translation="2.217 -0.427 -0.071" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm03_m40" translation="1.712 -0.427 -0.071" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm03_m40" translation="1.211 -0.427 -0.071" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm03_m40" translation="0.711 -0.427 -0.071" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm03_m40" translation="0.213 -0.427 -0.071" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m40" translation="5.211 -0.530 0.078" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m40" translation="4.709 -0.530 0.078" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m40" translation="4.205 -0.530 0.078" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m40" translation="3.709 -0.530 0.078" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m40" translation="3.209 -0.530 0.078" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m40" translation="2.704 -0.530 0.078" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m40" translation="2.208 -0.530 0.078" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m40" translation="1.705 -0.530 0.078" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m40" translation="1.207 -0.530 0.078" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m40" translation="0.708 -0.530 0.078" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm02_m40" translation="0.206 -0.530 0.078" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m40" translation="4.837 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m40" translation="4.341 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m40" translation="3.840 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m40" translation="3.335 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m40" translation="2.841 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m40" translation="2.341 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m40" translation="1.839 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m40" translation="1.339 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m40" translation="0.840 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="leftArm01_m40" translation="0.340 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="boomAligmentFrame" translation="0.754 -0.764 -0.240" rotation="0.007 -0.013 -0.014"/>
+                    <nozzle node="boomAligmentFrame" translation="0.253 -0.764 -0.240" rotation="0.007 -0.013 -0.014"/>
+                    <nozzle node="boomAligmentFrame" translation="-0.247 -0.763 -0.240" rotation="0.007 -0.013 -0.014"/>
+                    <nozzle node="boomAligmentFrame" translation="-0.746 -0.763 -0.240" rotation="0.007 -0.013 -0.014"/>
+                    <nozzle node="rightArm01_m40" translation="-0.348 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m40" translation="-0.849 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m40" translation="-1.348 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m40" translation="-1.848 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m40" translation="-2.349 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m40" translation="-2.850 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m40" translation="-3.343 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m40" translation="-3.848 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m40" translation="-4.349 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm01_m40" translation="-4.846 -0.147 0.028" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m40" translation="-0.214 -0.530 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m40" translation="-0.716 -0.530 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m40" translation="-1.215 -0.530 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m40" translation="-1.714 -0.530 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m40" translation="-2.216 -0.530 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m40" translation="-2.713 -0.530 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m40" translation="-3.217 -0.530 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m40" translation="-3.717 -0.530 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m40" translation="-4.213 -0.530 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m40" translation="-4.718 -0.530 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm02_m40" translation="-5.220 -0.530 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm03_m40" translation="-0.222 -0.443 -0.071" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm03_m40" translation="-0.719 -0.443 -0.071" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm03_m40" translation="-1.219 -0.443 -0.071" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm03_m40" translation="-1.720 -0.443 -0.071" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm03_m40" translation="-2.226 -0.443 -0.071" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm03_m40" translation="-2.718 -0.443 -0.071" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm03_m40" translation="-3.216 -0.443 -0.071" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm03_m40" translation="-3.723 -0.443 -0.071" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm03_m40" translation="-4.215 -0.443 -0.071" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m40" translation="-0.284 -0.209 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m40" translation="-0.783 -0.209 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m40" translation="-1.285 -0.209 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m40" translation="-1.782 -0.209 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m40" translation="-2.287 -0.209 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m40" translation="-2.785 -0.209 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m40" translation="-3.288 -0.209 0.075" rotation="0.000 0.000 0.000"/>
+                    <nozzle node="rightArm04_m40" translation="-3.782 -0.209 0.075" rotation="0.000 0.000 0.000"/>
+                </sprayerNozzles>
+
+                <weedSpotSpraySensors>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m40" translation="3.760 -0.038 0.050" rotation="0.000 0.000 -3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m40" translation="3.289 -0.006 0.050" rotation="0.000 0.000 -3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m40" translation="2.768 0.029 0.050" rotation="0.000 0.000 -3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m40" translation="2.286 0.061 0.050" rotation="0.000 0.000 -3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m40" translation="1.770 0.096 0.050" rotation="0.000 0.000 -3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m40" translation="1.306 0.127 0.050" rotation="0.000 0.000 -3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m40" translation="0.782 0.163 0.050" rotation="0.000 0.000 -3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm04_m40" translation="0.322 0.194 0.050" rotation="0.000 0.000 -3.865"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm03_m40" translation="1.135 0.149 -0.118" rotation="0.000 0.000 -3.865"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm03_m40" translation="0.727 0.178 -0.118" rotation="0.000 0.000 -3.865"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm03_m40" translation="0.278 0.208 -0.118" rotation="0.000 0.000 -3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm03_m40" translation="4.187 -0.013 -0.096" rotation="0.000 0.000 -3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm03_m40" translation="3.738 0.017 -0.096" rotation="0.000 0.000 -3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm03_m40" translation="3.206 0.055 -0.096" rotation="0.000 0.000 -3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm03_m40" translation="2.734 0.088 -0.096" rotation="0.000 0.000 -3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm03_m40" translation="2.213 0.124 -0.096" rotation="0.000 0.000 -3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm03_m40" translation="1.741 0.157 -0.096" rotation="0.000 0.000 -3.865"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm02_m40" translation="5.273 0.121 0.125" rotation="0.000 0.000 -2.288"/>
+                    <sensorNode id="FLATMOUNT_BACK" node="leftArm02_m40" translation="4.664 0.175 0.153" rotation="0.000 0.000 -2.288"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm02_m40" translation="4.231 0.216 0.124" rotation="0.000 0.000 -2.516"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm02_m40" translation="0.369 0.385 0.124" rotation="0.000 0.000 -2.516"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm02_m40" translation="0.656 0.372 0.124" rotation="0.000 0.000 -2.516"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm02_m40" translation="1.173 0.349 0.124" rotation="0.000 0.000 -2.516"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm02_m40" translation="1.711 0.326 0.124" rotation="0.000 0.000 -2.516"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm02_m40" translation="2.222 0.303 0.124" rotation="0.000 0.000 -2.516"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm02_m40" translation="2.719 0.281 0.124" rotation="0.000 0.000 -2.516"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm02_m40" translation="3.212 0.260 0.124" rotation="0.000 0.000 -2.516"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm02_m40" translation="3.726 0.237 0.124" rotation="0.000 0.000 -2.516"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm01_m40" translation="4.869 0.730 0.157" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="leftArm01_m40" translation="4.321 0.730 0.157" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm01_m40" translation="3.874 0.780 0.156" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm01_m40" translation="3.370 0.780 0.156" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm01_m40" translation="2.856 0.780 0.156" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm01_m40" translation="2.377 0.780 0.156" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm01_m40" translation="1.860 0.780 0.156" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm01_m40" translation="1.371 0.788 0.116" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm01_m40" translation="0.808 0.788 0.071" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="leftArm01_m40" translation="0.276 0.788 0.034" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="boomAligmentFrame" translation="0.711 -0.637 -0.056" rotation="0.007 -0.013 -0.014"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="boomAligmentFrame" translation="0.355 -0.625 -0.138" rotation="0.007 -0.013 -0.014"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="boomAligmentFrame" translation="-0.362 -0.625 -0.138" rotation="0.007 -0.013 -0.014"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="boomAligmentFrame" translation="-0.717 -0.636 -0.057" rotation="0.007 -0.013 -0.014"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm01_m40" translation="-4.329 0.730 0.157" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm01_m40" translation="-4.878 0.730 0.157" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm01_m40" translation="-3.883 0.780 0.156" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm01_m40" translation="-3.378 0.780 0.156" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm01_m40" translation="-2.865 0.780 0.156" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm01_m40" translation="-2.386 0.780 0.156" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm01_m40" translation="-1.868 0.780 0.156" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm01_m40" translation="-1.380 0.788 0.116" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm01_m40" translation="-0.816 0.788 0.071" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm01_m40" translation="-0.284 0.788 0.034" rotation="0.000 0.000 0.000"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm02_m40" translation="-5.282 0.121 0.122" rotation="0.000 0.000 2.288"/>
+                    <sensorNode id="FLATMOUNT_BACK" node="rightArm02_m40" translation="-4.672 0.175 0.150" rotation="0.000 0.000 2.288"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm02_m40" translation="-4.239 0.216 0.121" rotation="0.000 0.000 2.516"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm02_m40" translation="-0.378 0.385 0.121" rotation="0.000 0.000 2.516"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm02_m40" translation="-0.665 0.372 0.121" rotation="0.000 0.000 2.516"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm02_m40" translation="-1.181 0.349 0.121" rotation="0.000 0.000 2.516"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm02_m40" translation="-1.720 0.326 0.121" rotation="0.000 0.000 2.516"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm02_m40" translation="-2.230 0.303 0.121" rotation="0.000 0.000 2.516"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm02_m40" translation="-2.728 0.281 0.121" rotation="0.000 0.000 2.516"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm02_m40" translation="-3.220 0.260 0.121" rotation="0.000 0.000 2.516"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm02_m40" translation="-3.734 0.237 0.121" rotation="0.000 0.000 2.516"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm03_m40" translation="-1.143 0.133 -0.118" rotation="0.000 0.000 3.865"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm03_m40" translation="-0.735 0.162 -0.118" rotation="0.000 0.000 3.865"/>
+                    <sensorNode id="FLATMOUNT_TOP_BACK" node="rightArm03_m40" translation="-0.287 0.192 -0.118" rotation="0.000 0.000 3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm03_m40" translation="-4.195 -0.029 -0.096" rotation="0.000 0.000 3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm03_m40" translation="-3.747 0.001 -0.096" rotation="0.000 0.000 3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm03_m40" translation="-3.214 0.039 -0.096" rotation="0.000 0.000 3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm03_m40" translation="-2.743 0.072 -0.096" rotation="0.000 0.000 3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm03_m40" translation="-2.221 0.108 -0.096" rotation="0.000 0.000 3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm03_m40" translation="-1.750 0.141 -0.096" rotation="0.000 0.000 3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m40" translation="-0.331 0.194 0.050" rotation="0.000 0.000 3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m40" translation="-0.791 0.163 0.050" rotation="0.000 0.000 3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m40" translation="-1.314 0.127 0.050" rotation="0.000 0.000 3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m40" translation="-1.779 0.096 0.050" rotation="0.000 0.000 3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m40" translation="-2.294 0.061 0.050" rotation="0.000 0.000 3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m40" translation="-2.777 0.029 0.050" rotation="0.000 0.000 3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m40" translation="-3.298 -0.006 0.050" rotation="0.000 0.000 3.865"/>
+                    <sensorNode id="FLATMOUNT_BOTTOM" node="rightArm04_m40" translation="-3.768 -0.038 0.050" rotation="0.000 0.000 3.865"/>
+                </weedSpotSpraySensors>
             </foldingConfiguration>
         </foldingConfigurations>
     </foldable>
@@ -1087,14 +1537,66 @@
         </sounds>
         <sprayerPipeCouplings>
             <sprayerPipeCoupling id="1" mountNodeName="SPS_sprayerPipeCoupler01" flowDirection="BOTH" pipeType="sprayerPipe"
-                                 maxPipeLength="7.5" fillUnitIndex="1" valveFromRearControl="true" connectorAnimation="3"/>
+                                 maxPipeLength="7.5" fillUnitIndex="1" valveFromRearControl="true"/>
         </sprayerPipeCouplings>
         <sprayerPumpControls>
             <sprayerPumpControl id="1" nodeName="sprayerControlNode" radius="1.5"/>
         </sprayerPumpControls>
     </sprayerPipeSystem>
 
+    <!-- [SPS 1.0.2.2] Interactive Control click points at the chem station (William 2026-12-13). Each does what the
+         SPS key at the sprayer's control spot does, and that key's prompt is hidden while the player's Interactive
+         Control is on. Door / bowl / lever buttons ride on their parts; the other four sit on the panel. -->
+    <interactiveControl>
+        <interactiveControls>
+            <outdoorTrigger linkNode="spsICRoot" filename="SHARED_INTERACTIVE_TRIGGER" translation="1.6 1.2 1.3" width="4" height="4" length="4"/>
+            <interactiveControl posText="Close the chem station door" negText="Open the chem station door">
+                <function name="SPS_TOGGLE_ANIMATION_SPRAYER"/>
+                <clickPoint node="ChemStationDoorRotNode_IC" size="0.03" type="OUTDOOR"/>
+                <clickPoint node="ChemStationDoorRotNode_IC2" size="0.03" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Fold in chem bowl" negText="Fold out chem bowl">
+                <function name="SPS_TOGGLE_ANIMATION_CONTROL"/>
+                <clickPoint node="chemStationBowl_IC" size="0.03" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Direction: set to fill" negText="Direction: set to empty">
+                <function name="SPS_SPRAYER_DIRECTION"/>
+                <clickPoint node="leverRotNode_IC" size="0.03" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Stop the pump" negText="Start the pump">
+                <function name="SPS_SPRAYER_FLOW"/>
+                <clickPoint node="pumpStartStop_IC" size="0.03" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Stop the washout" negText="Wash out the sprayer">
+                <function name="SPS_SPRAYER_WASHOUT"/>
+                <clickPoint node="washout_IC" size="0.03" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Tank to fill: set to main tank" negText="Tank to fill: set to rinse tank">
+                <function name="SPS_SPRAYER_FILL_TANK"/>
+                <clickPoint node="selectTank_IC" size="0.03" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Mix calculator" negText="Mix calculator">
+                <function name="SPS_SPRAYER_MIX_CALC"/>
+                <clickPoint node="Calc_IC" size="0.03" type="OUTDOOR"/>
+            </interactiveControl>
+            <interactiveControl posText="Disconnect the tank" negText="Connect a tank / add an IBC">
+                <function name="SPS_SPRAYER_IBC"/>
+                <clickPoint node="addIBC_IC" size="0.03" type="OUTDOOR"/>
+            </interactiveControl>
+        </interactiveControls>
+    </interactiveControl>
+
     <i3dMappings>
+        <i3dMapping id="spsICRoot" node="0>0|3|3" />
+        <i3dMapping id="ChemStationDoorRotNode_IC" node="0>0|3|3|0|0|4" />
+        <i3dMapping id="ChemStationDoorRotNode_IC2" node="0>0|3|3|0|0|5" />
+        <i3dMapping id="chemStationBowl_IC" node="0>0|3|3|2|4" />
+        <i3dMapping id="leverRotNode_IC" node="0>0|3|3|1|1" />
+        <i3dMapping id="pumpStartStop_IC" node="0>0|3|3|3" />
+        <i3dMapping id="washout_IC" node="0>0|3|3|4" />
+        <i3dMapping id="selectTank_IC" node="0>0|3|3|5" />
+        <i3dMapping id="Calc_IC" node="0>0|3|3|6" />
+        <i3dMapping id="addIBC_IC" node="0>0|3|3|7" />
         <i3dMapping id="ux5201Super_main_component1" node="0>" />
         <i3dMapping id="ux5201Super_vis" node="0>0" />
         <i3dMapping id="wheelLeftRepr" node="0>0|0|0|0" />

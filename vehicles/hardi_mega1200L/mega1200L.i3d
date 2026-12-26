@@ -740,6 +740,7 @@
             <Shape name="chemBowlLid" shapeId="133" clipDistance="300" nodeId="7645" castsShadows="true" receiveShadows="true" materialIds="7132,7130"/>
           </TransformGroup>
           <TransformGroup name="icLance" translation="1.10031 0.910537 0.486328" nodeId="7774"/>
+          <TransformGroup name="addIBC_IC" translation="1.1 0.368 0.676" nodeId="7775"/>
         </TransformGroup>
         <TransformGroup name="SPS_mega1200L" nodeId="7646">
           <TransformGroup name="sprayerPipeCouplers" nodeId="7647">

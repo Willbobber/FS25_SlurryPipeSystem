@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<vehicle type="spsHose" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../shared/xml/schema/vehicle.xsd">
+    <!-- [SPS 1.0.2.3] 2026-12-26 WATER SPILL PIPE (William): a short rigid spout. Its start end (male, like a slurry pipe's
+         male end) plugs onto a tanker's slurry coupler - or joins the free female end of a slurry pipe - and the liquid then
+         leaves at its mouth (WSP_hoseEnd) instead of at the coupler: reach to pour water into a trough (SPSM_PhysPipes
+         physPourTarget). A one-ended, one-body spsHose item like the water cage: end 2 is the open mouth (gender "none",
+         never mates). i3d: vehicles/hoses/waterSpillPipe.i3d (William's model, exported from Blender). -->
+
+    <storeData>
+        <name>$l10n_shopItem_spsSpillPipe</name>
+        <functions>
+            <function>$l10n_function_spsSpillPipe</function>
+        </functions>
+        <image>vehicles/hoses/icon_wsp.png</image>
+        <price>45</price>
+        <lifetime>600</lifetime>
+        <rotation>0</rotation>
+        <brand>SPS</brand>
+        <allowLeasing>false</allowLeasing>
+        <category>slurryTools</category>
+        <shopTranslationOffset>0 0.15 -0.32</shopTranslationOffset>
+        <shopRotationOffset>0 0 0</shopRotationOffset>
+        <shopIgnoreLastComponentPositions>true</shopIgnoreLastComponentPositions>
+    </storeData>
+
+    <base>
+        <typeDesc>$l10n_typeDesc_spsHose</typeDesc>
+        <filename>vehicles/hoses/waterSpillPipe.i3d</filename>
+        <size width="0.4" length="0.8" height="0.4" lengthOffset="0.32"/>
+        <input allowed="false"/>
+        <canBeReset>false</canBeReset>
+        <supportsPickUp>true</supportsPickUp>
+        <components>
+            <component mass="3" solverIterationCount="20"/>
+        </components>
+        <showInVehicleMenu>true</showInVehicleMenu>
+        <mapHotspot type="TOOL"/>
+    </base>
+
+    <!-- dirt + wear like a pipe (SPSHoseItem drives them by use) -->
+    <washable dirtDuration="90" washDuration="1" workMultiplier="4" fieldMultiplier="2"/>
+    <wearable wearDuration="600" showOnHud="false"/>
+
+    <spsHose tintable="false" startComponent="1" endComponent="1">
+        <variant config="1" hoseKey="WSP" meshNode="WSP_mesh" startNode="WSP_hoseStart" endNode="WSP_hoseEnd" startGender="male" endGender="none" endComponent="1" tintable="false" dirtScale="0.5"/>
+    </spsHose>
+
+    <i3dMappings>
+        <i3dMapping id="WSP_col01"     node="0>"/>
+        <i3dMapping id="WSP_hoseEnd"   node="0>0"/>
+        <i3dMapping id="WSP_hoseStart" node="0>1"/>
+        <i3dMapping id="startGrab"     node="0>2"/>
+        <i3dMapping id="WSP_mesh"      node="0>3"/>
+    </i3dMappings>
+</vehicle>

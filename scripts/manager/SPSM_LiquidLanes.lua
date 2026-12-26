@@ -63,7 +63,9 @@ SPS_LIQUID_LANES = {
         xmlRoot       = "milkPipeSystem",
         couplingsKey  = "milkPipeCouplings.milkPipeCoupling",
         direction     = "FROM_BARN",
-        fillTypeNames = { "MILK", "BUFFALOMILK" },
+        -- [SPS 1.0.2.3] 2026-12-26 GOATMILK (a goat parlour tank) is last, so a barn that
+        -- holds nothing still falls to MILK; a type the game does not know resolves to nothing (llLaneFillTypes)
+        fillTypeNames = { "MILK", "BUFFALOMILK", "GOATMILK" },
         titleKey      = "sps_laneMilk",
         flowOnKey     = "action_spsMilkFlowOn",
         flowOffKey    = "action_spsMilkFlowOff",
@@ -80,7 +82,7 @@ SPS_LIQUID_LANES = {
         direction     = "BOTH",
         fillTypeNames = { "LIQUIDFERTILIZER", "HERBICIDE" },
         categoryNames = { "sprayer" },
-        excludeNames  = { "WATER", "MILK", "BUFFALOMILK" },
+        excludeNames  = { "WATER", "MILK", "BUFFALOMILK", "GOATMILK" },
         titleKey      = "sps_laneSprayer",
         bridge        = true,
     },
@@ -94,12 +96,27 @@ SPS_LIQUID_LANES = {
         xmlRoot       = nil,
         couplingsKey  = nil,
         direction     = "TRANSFER",
-        fillTypeNames = { "WATER", "MILK", "BUFFALOMILK" },
+        fillTypeNames = { "WATER", "MILK", "BUFFALOMILK", "GOATMILK" },
         titleKey      = "sps_laneTransfer",
         transfer      = true,
     },
+    -- [SPS 1.0.2.3] TANK (William 2026-12-21): a water / milk hose fitting ON a water tank placeable - a silo
+    -- extension / silo (stored water: load and unload, Y = direction) or a buying station (endless water at the
+    -- station's own price scale: load only). Block in the tank's own XML, so any tank mod can add one:
+    --   <waterTankSystem><waterPipeCouplings><waterPipeCoupling id="1" mountNodeName="SPS_liquidPipeCoupler01" .../>
+    -- A tanker fitting that serves WATER serves this lane too (registerLiquidLaneVehicle).
+    TANK = {
+        key           = "TANK",
+        id            = 5,                 -- wire id (UIntN 3 in SPSLiquidLaneConnectEvent)
+        xmlRoot       = "waterTankSystem",
+        couplingsKey  = "waterPipeCouplings.waterPipeCoupling",
+        direction     = "TANK",
+        fillTypeNames = { "WATER" },
+        titleKey      = "sps_laneWaterTank",
+        tank          = true,
+    },
 }
-SPS_LL_LANE_ORDER = { "WATER", "MILK", "SPRAYER", "TRANSFER" }
+SPS_LL_LANE_ORDER = { "WATER", "MILK", "SPRAYER", "TRANSFER", "TANK" }
 
 -- Vehicle-side block (one generic connector)
 SPS_LL_VEHICLE_ROOT         = "liquidPipeSystem"
@@ -256,7 +273,7 @@ end
 -- cached per configFileName and never captures mission vehicles.
 -- ---------------------------------------------------------------------------
 local function llSuffixMatch(configFileName, map)
-    local cfn = configFileName:lower():gsub("\\", "/")
+    local cfn = SPSConfigPath.matchPath(configFileName)   -- [1.0.2.3] a replaced XML (MoreRealistic) matches on its original
     for matchPathLower, config in pairs(map) do
         if cfn:sub(-#matchPathLower) == matchPathLower then return config end
     end
@@ -508,6 +525,13 @@ local function llParseCouplings(xmlFile, kp, listKey, owner, isVehicle, lane, fi
                 tankTopNode              = findLinkedNode(xmlFile:getString(cKey .. "#tankTopNodeName")),
                 tankBottomNode           = findLinkedNode(xmlFile:getString(cKey .. "#tankBottomNodeName")),
             }
+            -- [SPS 1.0.2.3] 2026-12-26 door rule (SPSM_Couplers.lua installDoorPipeRule): a door of the SAME
+            -- building that must not close on a pipe. doorPipeRule "block" (default) / "hide".
+            if not isVehicle then
+                c.doorAnimObjectSaveId = xmlFile:getString(cKey .. "#doorAnimatedObjectSaveId")
+                c.doorPipeRule         = string.lower(xmlFile:getString(cKey .. "#doorPipeRule", "block"))
+                c.hasValve = xmlFile:getBool(cKey .. "#valve", true)   -- [SPS 1.0.2.3] 2026-12-26 valve="false" on a building's fitting (Rudolf Hormann barns)
+            end
             if isVehicle then
                 c.fillUnitIndex = xmlFile:getInt(cKey .. "#fillUnitIndex", 1)
                 -- [SPS MKS8 2026-11-10] <tank> children: see _llApplyTankToCoupling
@@ -716,6 +740,8 @@ function SlurryPipeManager:registerLiquidLaneVehicle(vehicle)
                 end
             end
         end
+        -- [SPS 1.0.2.3] a fitting that serves WATER also meets a water tank's fitting (lanes="WATER" in a config included)
+        if c.lanes.WATER then c.lanes.TANK = true end
         if isRealSprayer and c.lanes.SPRAYER then
             c.lanes.SPRAYER = nil
             print(string.format("%s %s is a sprayer itself — its liquid connector will not serve the SPRAYER lane",
@@ -945,6 +971,18 @@ end
 -- Per-lane fitness check. Returns ok, reason.
 local function llPlaceableLaneOk(placeable, storage, lane)
     local fts = llLaneFillTypes(lane)
+    -- [SPS 1.0.2.3] a water tank's fitting is for tanks, the barn lanes for animal buildings
+    if lane.tank then
+        if placeable.spec_husbandry ~= nil then
+            return false, "this is an animal building (use <animalWaterSystem>)"
+        end
+    elseif placeable.spec_husbandry == nil then
+        -- [SPS 1.0.2.3] 2026-12-26 a milk tank on a silo-type building (another mod's milking sheds and
+        -- parlours keep their milk in a silo storage): the MILK lane takes it. The water lane stays animal-only.
+        if not (lane.key == "MILK" and placeable.spec_silo ~= nil) then
+            return false, "this lane is for animal buildings (a water tank uses <waterTankSystem>)"
+        end
+    end
     if lane.key == "WATER" then
         local waterSpec = placeable.spec_husbandryWater
         if waterSpec == nil or waterSpec.automaticWaterSupply ~= false then
@@ -963,7 +1001,9 @@ end
 
 function SlurryPipeManager:registerLiquidLanePlaceable(placeable)
     self:_llEnsureTables()
-    if placeable == nil or placeable.spec_husbandry == nil then return end
+    -- [SPS 1.0.2.3] ...and water tanks (silo extension / silo / buying station) for the TANK lane
+    if placeable == nil or (placeable.spec_husbandry == nil and placeable.spec_siloExtension == nil
+        and placeable.spec_silo == nil and placeable.spec_buyingStation == nil) then return end
     for _, entry in ipairs(self.registeredLiquidLanePlaceables) do
         if entry.object == placeable then return end
     end
@@ -973,8 +1013,44 @@ function SlurryPipeManager:registerLiquidLanePlaceable(placeable)
     local label   = tostring(placeable.configFileName)
     local sh      = placeable.spec_husbandry
     local storage = (sh ~= nil and sh.storage ~= nil and type(sh.storage.getFillLevel) == "function") and sh.storage or nil
+    local tankBuy = nil
+    if storage == nil and sh == nil then
+        if placeable.spec_siloExtension ~= nil and placeable.spec_siloExtension.storage ~= nil then
+            storage = placeable.spec_siloExtension.storage
+        elseif placeable.spec_silo ~= nil and placeable.spec_silo.storages ~= nil then
+            for _, s in ipairs(placeable.spec_silo.storages) do
+                if s.getIsFillTypeSupported ~= nil and s:getIsFillTypeSupported(FillType.WATER) then storage = s break end
+            end
+            -- [SPS 1.0.2.3] 2026-12-26 no water store: a silo storage that holds a milk type is a milk tank (the
+            -- MILK lane draws it by storage:setFillLevel, _llMoveLiquid)
+            if storage == nil then
+                local milkTypes = llLaneFillTypes(SPS_LIQUID_LANES.MILK)
+                for _, s in ipairs(placeable.spec_silo.storages) do
+                    if s.getIsFillTypeSupported ~= nil then
+                        for _, ft in ipairs(milkTypes) do
+                            if s:getIsFillTypeSupported(ft) then storage = s break end
+                        end
+                    end
+                    if storage ~= nil then break end
+                end
+            end
+        elseif placeable.spec_buyingStation ~= nil and placeable.spec_buyingStation.buyingStation ~= nil then
+            -- endless water: no Storage object. A stand-in that holds nothing (so nothing can leak or be pushed in);
+            -- the TANK lane reads entry.tankBuy instead (_llEvaluate / _llMoveLiquid).
+            local station = placeable.spec_buyingStation.buyingStation
+            if station.providedFillTypes ~= nil and station.providedFillTypes[FillType.WATER] then
+                tankBuy = { station = station }
+                storage = {
+                    getFillLevel           = function() return 0 end,
+                    getFreeCapacity        = function() return 0 end,
+                    setFillLevel           = function() end,
+                    getIsFillTypeSupported = function(_, ft) return ft == FillType.WATER end,
+                }
+            end
+        end
+    end
     if storage == nil then
-        print(string.format("%s WARNING: %s has a liquid-lane block but no husbandry storage — skipped", SPS_LL_TAG, label))
+        print(string.format("%s WARNING: %s has a liquid-lane block but no husbandry storage / water store — skipped", SPS_LL_TAG, label))
         return
     end
 
@@ -1004,6 +1080,7 @@ function SlurryPipeManager:registerLiquidLanePlaceable(placeable)
         linkedNodes = {},
         couplings   = {},
         storage     = storage,
+        tankBuy     = tankBuy,   -- [SPS 1.0.2.3] set on a buying-station water tank (endless, paid by its price scale)
         lanes       = {},   -- lane key -> true for every lane that registered
     }
 
@@ -1068,6 +1145,14 @@ function SlurryPipeManager:registerLiquidLanePlaceable(placeable)
     for _, k in ipairs(SPS_LL_LANE_ORDER) do if entry.lanes[k] then table.insert(laneNames, k) end end
     spsInfo(string.format("%s registerLiquidLanePlaceable: registered %s (%d coupling(s): %s)",
         SPS_LL_TAG, label, #entry.couplings, table.concat(laneNames, " ")))
+    -- [SPS 1.0.2.3] 2026-12-26 door rule: resolved now, or by tickDoorPipeRules if the doors are not loaded yet
+    for _, c in ipairs(entry.couplings) do
+        if c.doorAnimObjectSaveId ~= nil then
+            c.doorPlaceable = placeable
+            self._doorRulePending = self._doorRulePending or {}
+            table.insert(self._doorRulePending, { coupling = c, tries = 0 })
+        end
+    end
     self:_tryResolveLiquidLaneConnects()
 end
 
@@ -1121,8 +1206,11 @@ function SlurryPipeManager:liquidLaneHasConnectedPipe(vehicle)
     return false
 end
 
-function SlurryPipeManager:_findLiquidLaneCouplingById(object, couplingId)
+-- laneId (optional, [SPS 1.0.2.3]): on a BUILDING only the fitting of that lane counts (milk and water fittings of
+-- one barn can share an id). nil / 0 = the first fitting with that id, as before.
+function SlurryPipeManager:_findLiquidLaneCouplingById(object, couplingId, laneId)
     if object == nil or couplingId == nil then return nil end
+    if laneId == 0 then laneId = nil end
     local vEntry = self:getLiquidLaneVehicleEntry(object)
     if vEntry ~= nil then
         for _, c in ipairs(vEntry.couplings) do
@@ -1132,7 +1220,7 @@ function SlurryPipeManager:_findLiquidLaneCouplingById(object, couplingId)
     local pEntry = self:getLiquidLanePlaceableEntry(object)
     if pEntry ~= nil then
         for _, c in ipairs(pEntry.couplings) do
-            if c.id == couplingId then return c end
+            if c.id == couplingId and (laneId == nil or (c.lane ~= nil and c.lane.id == laneId)) then return c end
         end
     end
     return nil
@@ -1583,6 +1671,18 @@ function SlurryPipeManager:_llBarnMilkType(placeable, storage, lane)
     return bestFt or firstSupported, bestLvl
 end
 
+-- [SPS 1.0.2.3] TANK lane direction for a tanker on a water tank's fitting: a buying-station tank only loads;
+-- a stored tank follows the tanker's Y (the transfer direction state, default Load).
+function SlurryPipeManager:_llTankDirection(vehicle, c)
+    local partner = c ~= nil and c.connectedPartnerCoupling or nil
+    local pEntry  = partner ~= nil and partner.placeable ~= nil and self:getLiquidLanePlaceableEntry(partner.placeable) or nil
+    if pEntry ~= nil and pEntry.tankBuy ~= nil then return SPS_SPRAYER_DIRECTION_FILL, true end
+    local entry = self:getLiquidLaneVehicleEntry(vehicle)
+    -- gravity through open valves (_llTickGravity) sets the way the water runs for its own evaluate / move
+    if entry ~= nil and entry.state._gravTankDir ~= nil then return entry.state._gravTankDir, false end
+    return (entry ~= nil and entry.state.transferDirection) or SPS_SPRAYER_DIRECTION_FILL, false
+end
+
 -- Returns ok, warningKey, fillType, srcLevel, dstFree — everything the valve toggle
 -- and the tick need to decide whether this connection can move liquid right now.
 function SlurryPipeManager:_llEvaluate(vehicle, c)
@@ -1597,6 +1697,34 @@ function SlurryPipeManager:_llEvaluate(vehicle, c)
     local tankLvl = vehicle.getFillUnitFillLevel ~= nil and (vehicle:getFillUnitFillLevel(fui) or 0) or 0
     local tankFt  = vehicle.getFillUnitFillType ~= nil and vehicle:getFillUnitFillType(fui) or nil
 
+    if lane.tank then
+        -- [SPS 1.0.2.3] water tank fitting: Load = tank -> tanker, Unload = tanker -> tank (stored tanks only)
+        local ft = FillType.WATER
+        if g_currentMission.accessHandler ~= nil and vehicle.getOwnerFarmId ~= nil
+        and not g_currentMission.accessHandler:canFarmAccess(vehicle:getOwnerFarmId(), placeable) then
+            return false, "warning_spsStoreNoAccess", ft, 0, 0
+        end
+        if self:_llTankDirection(vehicle, c) == SPS_SPRAYER_DIRECTION_FILL then
+            if vehicle.getFillUnitAllowsFillType ~= nil and not vehicle:getFillUnitAllowsFillType(fui, ft) then
+                return false, "warning_spsTransferType", ft, 0, 0
+            end
+            if tankLvl > 0.001 and tankFt ~= ft and not SlurryPipeManager.llWaterDilutes(vehicle, ft, fui) then
+                return false, "warning_spsTransferType", ft, 0, 0
+            end
+            local srcLvl = pEntry.tankBuy ~= nil and math.huge or (storage:getFillLevel(ft) or 0)
+            if srcLvl <= 0.001 then return false, "warning_spsWaterTankEmpty", ft, 0, 0 end
+            local free = vehicle.getFillUnitFreeCapacity ~= nil and (vehicle:getFillUnitFreeCapacity(fui) or 0) or 0
+            if free <= 0.001 then return false, "warning_spsLiquidTankFull", ft, srcLvl, 0 end
+            return true, nil, ft, srcLvl, free
+        end
+        if pEntry.tankBuy ~= nil then return false, "warning_spsLiquidDirectionFixed", ft, 0, 0 end
+        if tankLvl <= 0.001 then return false, "warning_spsAnimalWaterEmpty", ft, 0, 0 end
+        if tankFt ~= ft then return false, "warning_spsWaterTankWaterOnly", ft, tankLvl, 0 end
+        local free = storage:getFreeCapacity(ft) or 0
+        if free <= 0.001 then return false, "warning_spsWaterTankFull", ft, tankLvl, 0 end
+        return true, nil, ft, tankLvl, free
+    end
+
     if lane.direction == "TO_BARN" then
         local ft = llLaneFillTypes(lane)[1]
         if ft == nil then return false, nil end
@@ -1608,6 +1736,12 @@ function SlurryPipeManager:_llEvaluate(vehicle, c)
     else -- FROM_BARN
         local ft, barnLvl = self:_llBarnMilkType(placeable, storage, lane)
         if ft == nil then return false, nil end
+        -- [SPS 1.0.2.3] 2026-12-26 a silo-type milk tank is drawn straight from its storage, which asks no farm
+        -- (the husbandry draw does): same access check as the water tank lane
+        if placeable.removeHusbandryFillLevel == nil and g_currentMission.accessHandler ~= nil and vehicle.getOwnerFarmId ~= nil
+        and not g_currentMission.accessHandler:canFarmAccess(vehicle:getOwnerFarmId(), placeable) then
+            return false, "warning_spsStoreNoAccess", ft, 0, 0
+        end
         if barnLvl <= 0.001 then return false, "warning_spsMilkBarnEmpty", ft, 0, 0 end
         if tankLvl > 0.001 and tankFt ~= ft then return false, "warning_spsMilkOnly", ft, barnLvl, 0 end
         if vehicle.getFillUnitAllowsFillType ~= nil and not vehicle:getFillUnitAllowsFillType(fui, ft) then
@@ -1757,7 +1891,7 @@ function SlurryPipeManager:onLiquidLaneToggleDirection(vehicle)
                 end
             end
             if self.onSprayerToggleDirection ~= nil then self:onSprayerToggleDirection(vehicle) end
-        elseif c.activeLane ~= nil and c.activeLane.transfer then
+        elseif c.activeLane ~= nil and (c.activeLane.transfer or c.activeLane.tank) then
             if g_server ~= nil then self:applyLiquidLaneTransferDirection(vehicle, nxt.dir) end
             SPSLiquidLaneTransferDirectionEvent.sendEvent(vehicle, nxt.dir)
         end
@@ -1768,6 +1902,9 @@ end
 function SlurryPipeManager:_llDirectionSteps(vehicle, c)
     local dirs
     if c.bridgeCoupling ~= nil or (c.activeLane ~= nil and c.activeLane.transfer) then
+        dirs = { SPS_SPRAYER_DIRECTION_FILL, SPS_SPRAYER_DIRECTION_DISCHARGE }
+    elseif c.activeLane ~= nil and c.activeLane.tank and not select(2, self:_llTankDirection(vehicle, c)) then
+        -- [SPS 1.0.2.3] a stored water tank: load and unload (a buying-station tank stays load only)
         dirs = { SPS_SPRAYER_DIRECTION_FILL, SPS_SPRAYER_DIRECTION_DISCHARGE }
     else
         local _, d = self:getLiquidLaneDisplayState(vehicle)
@@ -1913,11 +2050,12 @@ function SlurryPipeManager:onLaneFittingValveToggle(coupling)
     if owner == nil then return end
     local open = not coupling.ballValveOpen
     if g_server ~= nil then self:applyLaneFittingValve(coupling, open) end
-    SPSLaneFittingValveEvent.sendEvent(owner, coupling.id, open)
+    local laneId = (not coupling.isVehicleSide and coupling.lane ~= nil) and coupling.lane.id or 0
+    SPSLaneFittingValveEvent.sendEvent(owner, coupling.id, open, laneId)
 end
 
-function SlurryPipeManager:applyLaneFittingValveById(object, couplingId, open)
-    local c = self:_findLiquidLaneCouplingById(object, couplingId)
+function SlurryPipeManager:applyLaneFittingValveById(object, couplingId, open, laneId)
+    local c = self:_findLiquidLaneCouplingById(object, couplingId, laneId)
     if c ~= nil then self:applyLaneFittingValve(c, open) end
 end
 
@@ -2026,7 +2164,10 @@ function SlurryPipeManager:getLiquidLaneDisplayState(vehicle)
     if lane ~= nil and lane.transfer then
         return entry.state.valveOpen == true, entry.state.transferDirection or SPS_SPRAYER_DIRECTION_FILL, lane
     end
-    local dir  = (lane ~= nil and lane.direction == "TO_BARN") and SPS_SPRAYER_DIRECTION_DISCHARGE or SPS_SPRAYER_DIRECTION_FILL
+    if lane ~= nil and lane.tank then   -- [SPS 1.0.2.3] water tank fitting
+        return entry.state.valveOpen == true, (self:_llTankDirection(vehicle, c)), lane
+    end
+    local dir  =(lane ~= nil and lane.direction == "TO_BARN") and SPS_SPRAYER_DIRECTION_DISCHARGE or SPS_SPRAYER_DIRECTION_FILL
     return entry.state.valveOpen == true, dir, lane
 end
 
@@ -2191,6 +2332,33 @@ function SlurryPipeManager:_llMoveLiquid(entry, c, lane, pEntry, fillType, srcLe
     local amount = math.min(lps * dt * 0.001, srcLevel, dstFree)
     if amount <= 0 then return false, nil end
     local farmId = vehicle.getOwnerFarmId ~= nil and vehicle:getOwnerFarmId() or nil
+
+    if lane.tank then
+        -- [SPS 1.0.2.3] water tank fitting
+        if self:_llTankDirection(vehicle, c) == SPS_SPRAYER_DIRECTION_FILL then
+            if pEntry.tankBuy ~= nil then
+                -- endless water at the station's own price (BuyingStation:getEffectiveFillTypePrice, scale 0 = free)
+                local station = pEntry.tankBuy.station
+                local price = (station.getEffectiveFillTypePrice ~= nil and station:getEffectiveFillTypePrice(fillType) or 0) * amount
+                if price > 0 then
+                    g_currentMission:addMoney(-price, farmId or 1, MoneyType.PURCHASE_WATER, true)
+                end
+            else
+                local old = pEntry.storage:getFillLevel(fillType) or 0
+                pEntry.storage:setFillLevel(math.max(0, old - amount), fillType)
+                amount = old - (pEntry.storage:getFillLevel(fillType) or 0)
+                if amount <= 0 then return false, "the water tank gave nothing" end
+            end
+            self:addToSource({ type = "FILL_UNIT_ONLY", vehicle = vehicle, fillUnitIndex = fui }, amount, fillType, vehicle)
+        else
+            local old = pEntry.storage:getFillLevel(fillType) or 0
+            pEntry.storage:setFillLevel(old + amount, fillType)
+            local moved = (pEntry.storage:getFillLevel(fillType) or 0) - old
+            if moved <= 0 then return false, "the water tank took nothing" end
+            self:removeFromSource({ type = "FILL_UNIT_ONLY", vehicle = vehicle, fillUnitIndex = fui }, moved, fillType, vehicle)
+        end
+        return true
+    end
 
     if lane.direction == "TO_BARN" then
         local moved = 0
@@ -2374,6 +2542,55 @@ function SlurryPipeManager:_llTickGravity(entry, dt)
     if partner.placeable == nil then return end
     local pEntry = self:getLiquidLanePlaceableEntry(partner.placeable)
     if pEntry == nil or pEntry.storage == nil then return end
+    -- [SPS 1.0.2.3] a stored water tank: pump off, both valves open = the higher surface runs into the lower one
+    -- (William 2026-12-26: "the water tanks yes need gravity"). A paid / free supply tank has no level - pump only.
+    if lane.tank then
+        if pEntry.tankBuy ~= nil then
+            -- a supply tank (paid / wind pump) is a tap: both valves open = it runs into the tanker, at its price
+            entry.state._gravTankDir = SPS_SPRAYER_DIRECTION_FILL
+            local ok, warnKey, fillType, srcLevel, dstFree = self:_llEvaluate(vehicle, c)
+            if not ok then
+                entry.state._gravTankDir = nil
+                return self:_llGravityState(entry, false, tostring(warnKey or "cannot flow"))
+            end
+            self:_llGravityState(entry, true, "TANK lane supply tank -> tanker (tap)")
+            local moved, reason = self:_llMoveLiquid(entry, c, lane, pEntry, fillType, srcLevel, dstFree, dt, 1.0)
+            entry.state._gravTankDir = nil
+            if not moved and reason ~= nil then self:_llGravityState(entry, false, reason) end
+            return
+        end
+        local yV, how = self:_llVehicleSurfaceY(vehicle, c)
+        if yV == nil then return self:_llGravityState(entry, false, "vehicle has no tankTop / tankBottom nodes and no fill volume") end
+        local yB = self:_llBarnSurfaceY(partner, pEntry.storage, FillType.WATER)
+        if yB == nil then return self:_llGravityState(entry, false, "water tank fitting has no tankTop / tankBottom nodes") end
+        local yHi = math.max(yV, yB)
+        local head = math.abs(yV - yB)
+        if head <= deadband then
+            return self:_llGravityState(entry, false, string.format("level (tanker y=%.2f water tank y=%.2f)", yV, yB))
+        end
+        if c.headHeightNode ~= nil and entityExists(c.headHeightNode) then
+            local _, hy, _ = getWorldTranslation(c.headHeightNode)
+            if yHi <= hy then return self:_llGravityState(entry, false, string.format("driving surface %.2f below the vehicle head height node %.2f", yHi, hy)) end
+        end
+        if partner.headHeightNode ~= nil and entityExists(partner.headHeightNode) then
+            local _, hy, _ = getWorldTranslation(partner.headHeightNode)
+            if yHi <= hy then return self:_llGravityState(entry, false, string.format("driving surface %.2f below the water tank head height node %.2f", yHi, hy)) end
+        end
+        local toTanker = yB > yV
+        entry.state._gravTankDir = toTanker and SPS_SPRAYER_DIRECTION_FILL or SPS_SPRAYER_DIRECTION_DISCHARGE
+        local ok, warnKey, fillType, srcLevel, dstFree = self:_llEvaluate(vehicle, c)
+        if not ok then
+            entry.state._gravTankDir = nil
+            return self:_llGravityState(entry, false, tostring(warnKey or "cannot flow"))
+        end
+        local factor = math.clamp(head / taper, 0.1, 1.0)
+        self:_llGravityState(entry, true, string.format("TANK lane %s, tanker y=%.2f (%s) water tank y=%.2f head=%.2f m rate x%.2f",
+            toTanker and "water tank -> tanker" or "tanker -> water tank", yV, tostring(how), yB, head, factor))
+        local moved, reason = self:_llMoveLiquid(entry, c, lane, pEntry, fillType, srcLevel, dstFree, dt, factor)
+        entry.state._gravTankDir = nil
+        if not moved and reason ~= nil then self:_llGravityState(entry, false, reason) end
+        return
+    end
 
     local ok, warnKey, fillType, srcLevel, dstFree = self:_llEvaluate(vehicle, c)
     if not ok then return self:_llGravityState(entry, false, tostring(warnKey or "cannot flow")) end
@@ -2490,6 +2707,13 @@ function SlurryPipeManager:updateLiquidLanes(dt)
                     SPSLiquidLaneOrigPipeEvent.sendEvent(v, c.id, kind, false, 0, 0, 0, -1)
                 end
             end
+        end
+    end
+    -- [SPS 1.0.2.3] 2026-12-26 a BUILDING's fitting with valve="false" (Rudolf Hormann cow barns: the model has no
+    -- valve, William): open while a pipe is plugged in, shut otherwise - as the valve-less vehicle fittings above
+    for _, pEntry in ipairs(self.registeredLiquidLanePlaceables) do
+        for _, c in ipairs(pEntry.couplings) do
+            if c.hasValve == false then c.ballValveOpen = c.physPipe ~= nil end
         end
     end
     if g_server == nil then return end
@@ -3210,7 +3434,7 @@ function SlurryPipeManager:sendLiquidLaneJoinState(connection)
         for _, entry in ipairs(self.registeredLiquidLanePlaceables or {}) do
             for _, c in ipairs(entry.couplings or {}) do
                 if c.ballValveOpen and entry.object ~= nil then
-                    connection:sendEvent(SPSLaneFittingValveEvent.new(entry.object, c.id, true))
+                    connection:sendEvent(SPSLaneFittingValveEvent.new(entry.object, c.id, true, c.lane ~= nil and c.lane.id or 0))
                 end
             end
         end

@@ -416,6 +416,63 @@ function SPSChemMix.installGlobalHooks()
         Sprayer.onEndWorkAreaProcessing = Utils.prependedFunction(Sprayer.onEndWorkAreaProcessing, SPSChemMix.onEndWorkAreaProcessingPre)
         Sprayer.onEndWorkAreaProcessing = Utils.appendedFunction(Sprayer.onEndWorkAreaProcessing, SPSChemMix.onEndWorkAreaProcessingPost)
     end
+    -- [SPS 1.0.2.3] 2026-12-26 hand-carried chemical containers of other mods get a pour point (see handPourPointPre)
+    if Dischargeable ~= nil and Dischargeable.onLoad ~= nil then
+        Dischargeable.onLoad = Utils.prependedFunction(Dischargeable.onLoad, SPSChemMix.handPourPointPre)
+    end
+end
+
+-- ---------------------------------------------------------------------------
+-- [SPS 1.0.2.3] 2026-12-26 HAND POUR POINT FOR OTHER MODS' CONTAINERS (GitHub issue 49, Field Health bottles / canisters).
+-- A chem bowl is filled by the game's own pour: the container's <dischargeable> dischargeNode (as SPS's 5 l bottle,
+-- vehicles/chemBottle/chemBottle.xml). A mod container without one cannot pour. Recognised by what it is, not by a
+-- file list (William): a pallet-kind vehicle (FillUnit, no Attachable / Motorized / Sprayer) that can be picked up
+-- by hand, whose first fill unit starts full of a sprayer chemical SPS books, and that has NO discharge node of its
+-- own. It then gets one in memory - nothing on disk, the other mod's files are untouched: straight down from the
+-- container's root, never onto the ground, starts by itself over a target.
+-- Hook: a prepend on Dischargeable.onLoad (SpecializationUtil.raiseEvent looks spec[eventName] up at call time), so
+-- it runs right before the game reads vehicle.dischargeable - only for vehicles that have the specialization.
+-- The node index goes in with the raw engine call: the schema setter of a NODE_INDEX wants a live node, the reader
+-- wants the index string (method from the issue's adapter).
+-- ---------------------------------------------------------------------------
+SPSChemMix.HAND_POUR_SECONDS = 60    -- a full container empties in about this long ...
+SPSChemMix.HAND_POUR_MIN_LPS = 1     -- ... but never slower / faster than this (SPS's own bottle: 1 l/s)
+SPSChemMix.HAND_POUR_MAX_LPS = 20
+SPSChemMix._handPourLogged = {}
+
+function SPSChemMix.handPourPointPre(self)
+    local xml = self.xmlFile
+    if xml == nil or xml.hasProperty == nil or xml.getHandle == nil or setXMLString == nil then return end
+    if xml:hasProperty("vehicle.dischargeable.dischargeNode(0)")
+    or xml:hasProperty("vehicle.dischargeable.dischargeableConfigurations") then return end
+    if not SPSChemMix.isPalletType(self.type) then return end
+    local h = xml:getHandle()
+    if getXMLBool(h, "vehicle.base.supportsPickUp") ~= true then return end
+    local fuKey = SPSChemMix.PALLET_FILLUNIT_KEY .. "(0)"
+    local startName = getXMLString(h, fuKey .. "#startFillType")
+    if startName == nil or (getXMLFloat(h, fuKey .. "#startFillLevel") or 0) <= 0 then return end
+    local ft = g_fillTypeManager:getFillTypeIndexByName(startName)
+    if ft == nil or not SPSChemMix.isChemBase(ft) then return end
+    if self.components == nil or self.components[1] == nil then return end
+
+    local cap = getXMLFloat(h, fuKey .. "#capacity") or 0
+    local lps = math.max(SPSChemMix.HAND_POUR_MIN_LPS, math.min(SPSChemMix.HAND_POUR_MAX_LPS, cap / SPSChemMix.HAND_POUR_SECONDS))
+    local key = "vehicle.dischargeable.dischargeNode(0)"
+    setXMLBool(h,   "vehicle.dischargeable#requiresTipOcclusionArea", false)
+    setXMLString(h, key .. "#node", "0>")
+    setXMLFloat(h,  key .. "#emptySpeed", lps)
+    setXMLInt(h,    key .. "#fillUnitIndex", 1)
+    setXMLFloat(h,  key .. "#maxDistance", 3)
+    setXMLBool(h,   key .. "#canStartDischargeAutomatically", true)
+    setXMLBool(h,   key .. "#canDischargeToGround", false)
+    setXMLBool(h,   key .. ".raycast#useWorldNegYDirection", true)
+    setXMLFloat(h,  key .. ".info#width", 0.2)
+    setXMLFloat(h,  key .. ".info#length", 0.2)
+    local name = tostring(self.configFileName)
+    if not SPSChemMix._handPourLogged[name] then
+        SPSChemMix._handPourLogged[name] = true
+        print(string.format("[SPS] chem mix: hand pour point added to %s (%s, %.0f l, %.1f l/s)", name, startName, cap, lps))
+    end
 end
 
 local function extendFillUnit(vehicle, entry, isPallet)
@@ -447,6 +504,13 @@ local function extendFillUnit(vehicle, entry, isPallet)
                 for _, c in ipairs(add) do table.insert(mats, c) end
             end
         end
+    end
+    -- [SPS 1.0.2.3] a fert / herb sprayer's chem tank takes WATER with Chem Mixing on OR off (William 2026-12-26: the
+    -- bowser must fill it with water either way); never a slurry tank / spreader. The mixing rules stay behind isOn().
+    if isChemTank and not isPallet and vehicle.spec_sprayer ~= nil and not sft[FillType.WATER]
+    and not (sft[FillType.LIQUIDMANURE] or sft[FillType.DIGESTATE] or sft[FillType.MANURE]) then
+        sft[FillType.WATER] = true
+        entry.spsChemAddedWater = true
     end
     if not isChemTank or not SPSChemMix.isOn() then return end
     if isPallet then
@@ -556,12 +620,10 @@ function SPSChemMix.applyWaterSupportAll()
         local fui = SPSChemMix.isChemSprayer(v) and SPSChemMix.getChemFillUnit(v) or nil
         local fu = fui ~= nil and v.spec_fillUnit.fillUnits[fui] or nil
         if fu ~= nil then
-            if on and not fu.supportedFillTypes[FillType.WATER] then
+            -- [SPS 1.0.2.3] water stays allowed with the setting off (the bowser fills a sprayer with water either way)
+            if not fu.supportedFillTypes[FillType.WATER] then
                 fu.supportedFillTypes[FillType.WATER] = true
                 fu.spsChemAddedWater = true
-            elseif not on and fu.spsChemAddedWater and v:getFillUnitFillType(fui) ~= FillType.WATER then
-                fu.supportedFillTypes[FillType.WATER] = nil
-                fu.spsChemAddedWater = nil
             end
         end
     end

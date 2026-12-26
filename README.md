@@ -7,7 +7,27 @@ physically connect tanker fill arms or pipes, run a PTO-driven pump, build press
 flow direction, and watch slurry move through real plumbing — with a slurry that actually
 thickens, crusts and blocks if you neglect it.
 
-Current version: **1.0.2.2** — full list of changes in `RELEASE_NOTES_V1.0.2.2.md` inside the mod.
+Current version: **1.0.2.3** — full list of changes in `RELEASE_NOTES_V1.0.2.3.md` inside the mod.
+
+---
+
+## What's new in 1.0.2.3
+
+- **Water tanks with a hose fitting** — five placeables: storage tanks that load, unload and run by
+  gravity, paid supply tanks and a free wind pump that work as a tap.
+- **Fill a water trough from a tanker** — park the open valve over the trough, or lay the free end of
+  a pipe in it. Works on any water fill point.
+- **Water Spill Pipe** — a short spout for a tanker's coupler, to reach over a trough.
+- **Doors do not close on a pipe** — "Pipe in the way" until the pipe is moved.
+- **Kotte FRC 65 SPS pipe hangers** fold in and out.
+- **Interactive Control** — hand clamp and valve click points on the SPS tankers, "Add an IBC" on the
+  sprayers, and click points on building couplers and fittings, when FS25_interactiveControl is installed.
+- **Other mods' IBCs, bottles and canisters** — recognised by what they hold: IBCs get the hose,
+  hand-carried chemical containers pour into a chem bowl.
+- **Goat milk** on the milk lane, **Danish** texts (thanks to Plys1969).
+- **Fixes** — thickness and crust now travel through the PTO Slurry Pump (issue 48), no milk from the
+  Rudolf Hormann cow barns with bought pipes, a 4 m pipe stowed onto a 6 m pipe on the FRC 65 rack,
+  vehicles replaced by MoreRealistic finding their SPS set-up.
 
 ---
 
@@ -192,6 +212,7 @@ Use the SPS Tower Mixer | **SPS_README_07_Tower_Mixer.md**
 Use the MKS 8 tanker, coupler reach and arcs, settings (new in 1.0.2.0) | **SPS_README_08_New_in_1.0.2.0.md**
 Fill tubs and IBCs, "Fill to" amount, silo hand valve, dosing bowser (new in 1.0.2.1) | **SPS_README_09_New_in_1.0.2.1.md**
 Mix calculator, doses, Hardi Mega 1200L SPS, 5 L chem bottle, new keys (new in 1.0.2.2) | **SPS_README_10_New_in_1.0.2.2.md**
+Water tanks, filling a trough, spill pipe, doors, click points on buildings (new in 1.0.2.3) | **SPS_README_11_New_in_1.0.2.3.md**
 Understand thickness, crust and mixing | **SlurryPipeSystem_SlurryGuide.md**
 
 ---
@@ -231,8 +252,8 @@ and is **not** a supported way to add your own content — use the embedded path
 ```
 FS25_SlurryPipeSystem/
 ├── modDesc.xml
-├── RELEASE_NOTES_V1.0.2.2.md                  ← everything since 1.0.2.1
-├── SPS_README_01 … 10_*.md                    ← player / modder guides (see documentation map)
+├── RELEASE_NOTES_V1.0.2.3.md                  ← everything since 1.0.2.2
+├── SPS_README_01 … 11_*.md                    ← player / modder guides (see documentation map)
 ├── SlurryPipeSystem_SlurryGuide.md            ← thickness, crust and mixing explained
 │
 ├── configs/
